@@ -21,7 +21,7 @@ This takes about six minutes; with `quick` at the end a few seconds, but without
 | `ends.py` | Buffers, coupling, hoses, wipers, steps, what hangs under the floor |
 | `bogie.py` | Bogie and wheelset |
 | `roof.py` | Roof, pantographs and high voltage equipment |
-| `textures.py` | Where everything is in `paint.png`, dirt, shadows, the fine textures of the cab |
+| `textures.py` | Where everything is in `paint.png`, shadows, the fine textures of the cab |
 | `scene.py` | Materials and Blender objects |
 | `shapes.py` | Surfaces with holes, tubes, springs and so on |
 
@@ -62,5 +62,7 @@ blender --background --factory-startup --python-exit-code 1 --python liveries.py
 The railways are invented, with their names, signs and numbers; only the colours remind of real ones. No logo and no lettering is copied.
 The number on the frame ends with the check digit of the UIC, and the weights beside it are those in `physics.json`. The writing is in
 Inter, which comes with Blender (SIL Open Font License), and FLEXI-TRAIN and GLEISPOOL in the font built into Blender.
+
+Everything is painted clean, also the faces of the buffers in the model: the game adds dirt, grease and scratches, as much as `wear` in the `livery.json` says.
 
 `language` in the `livery.json` chooses the language of the screens: `de` or `cs`, with the words in `displays.py`, or English without it.
