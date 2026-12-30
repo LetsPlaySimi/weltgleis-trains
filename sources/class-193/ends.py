@@ -15,12 +15,49 @@ def bolt(m, p, axis, r=0.014, h=0.012, tint=STEEL):
     m.lathe([(r, 0), (r, h), (0, h)], U, p, axis, 6, tint=tint)
 
 
+def grating(m, a, b, z, fields, saws, pitch=(0.044, 0.036), r=0.016):
+    """Sheet to step on, from corner a to corner b (x, y), top at z. Its holes are pressed upwards and have teeth, so that no shoe slips.
+
+    fields: (x0, y0, x1, y1), each filled with rows of holes, every second row moved by half a hole.
+    saws: lines ((x, y), (x, y)) along which the edge of the sheet stands up as a saw. Sizes from [3].
+    """
+    m.add([V(a[0], a[1], z), V(b[0], a[1], z), V(b[0], b[1], z), V(a[0], b[1], z)], "tread")
+    turn = np.arange(6) * math.pi / 3
+    for x0, y0, x1, y1 in fields:
+        rows = max(1, int((y1 - y0) / pitch[1] + 1e-6))
+        for j in range(rows):
+            y = (y0 + y1) / 2 + (j - (rows - 1) / 2) * pitch[1]
+            n = max(1, int((x1 - x0) / pitch[0] + 1e-6)) - j % 2
+            for i in range(n):
+                c = V((x0 + x1) / 2 + (i - (n - 1) / 2) * pitch[0], y, z)
+                foot = [c + V(r * 1.18 * math.cos(t), r * 1.18 * math.sin(t), 0) for t in turn]
+                rim = [c + V(r * math.cos(t), r * math.sin(t), 0.0065 if k % 2 else 0.002) for k, t in enumerate(turn)]
+                for k in range(6):
+                    q = (k + 1) % 6
+                    m.add([foot[k], foot[q], rim[q], rim[k]], "tread")
+                m.add([V(p[0], p[1], z + 0.002) for p in rim], "hole")
+    for p, q in saws:
+        p, q = V(*p, z - 0.002), V(*q, z - 0.002)
+        n = max(1, round(np.linalg.norm(q - p) / 0.015))
+        for i in range(n):
+            t = [p + (q - p) * i / n, p + (q - p) * (i + 1) / n, p + (q - p) * (i + 0.5) / n + V(0, 0, 0.0105)]
+            m.add(t, "tread")
+            m.add(t[::-1], "tread")
+
+
 def buffer_side(m):
     """x > 0"""
     # The box that the buffer sits on, with its deck
     m.box((0.70, -9.205, 0.81), (1.345, -8.42, 1.24), U, 0.03, tint=GREY)
     m.box((0.67, -9.235, 1.235), (1.362, -8.41, 1.352), U, 0.012, tint=GREY)
-    m.box((0.685, -9.22, 1.352), (1.35, -8.93, 1.366), "grille", 0.0)
+    # Three fields side by side with screws between them, and one along the outer edge, which goes on below the front
+    grating(m, (0.678, -9.229), (1.356, -8.42), 1.3535,
+            [(0.685, -9.215, 0.785, -8.93), (0.81, -9.215, 1.085, -8.93), (1.11, -9.215, 1.20, -8.93)]
+            + [(1.215, y, 1.35, y + 0.125) for y in (-9.13, -8.93, -8.73)],
+            [((0.68, -9.232), (1.352, -9.232)), ((0.673, -9.225), (0.673, -8.93)), ((1.359, -9.225), (1.359, -8.50))])
+    for x in (0.797, 1.097):
+        for y in (-9.17, -8.98):
+            bolt(m, (x, y, 1.3535), (0, 0, 1), 0.007, 0.004)
     m.box((1.17, -9.262, 1.262), (1.26, -9.23, 1.325), U, 0.008, tint=GREY)
     # Side plate with two openings
     plate = rounded([(-8.905, 0.53), (-8.405, 0.53), (-8.405, 1.24), (-8.905, 1.24)], [0.015, 0.015, 0, 0], 2)
@@ -100,7 +137,8 @@ def middle(m):
     m.box((-0.62, -9.03, 0.915), (0.62, -8.96, 1.0), U, 0.008, tint=GREY)
     # Step in the middle
     m.box((-0.17, -9.10, 1.30), (0.17, -8.93, 1.335), U, 0.006, tint=GREY)
-    m.box((-0.165, -9.095, 1.335), (0.165, -8.93, 1.34), "grille")
+    grating(m, (-0.165, -9.095), (0.165, -8.93), 1.3365, [(-0.155, -9.088, 0.155, -8.93)],
+            [((-0.166, -9.097), (0.166, -9.097)), ((-0.167, -9.095), (-0.167, -8.94)), ((0.167, -9.095), (0.167, -8.94))])
     # Hook
     hook = rounded([(-8.95, 1.09), (-9.14, 1.09), (-9.20, 1.15), (-9.245, 1.15), (-9.275, 1.07), (-9.23, 0.99), (-9.12, 0.965), (-8.95, 0.985)], [0, 0.03, 0.02, 0.03, 0.05, 0.05, 0.05, 0], 3)
     m.prism(hook, U, (-0.027, 0, 0), (0, 1, 0), (0, 0, 1), 0.054, 0.008, tint=CAST, smooth=50)
@@ -179,7 +217,8 @@ def below(m):
     for z in (0.83, 0.525):
         m.box((1.27, y0, z - 0.02), (1.425, y1, z + 0.012), U, 0.004, tint=GREY)
         m.box((1.425, y0 + 0.016, z - 0.016), (1.43, y1 - 0.016, z + 0.014), "metal")
-        m.box((1.275, y0 + 0.02, z + 0.012), (1.425, y1 - 0.02, z + 0.018), "grille")
+        grating(m, (1.275, y0 + 0.02), (1.424, y1 - 0.02), z + 0.0135, [(1.28, y0 + 0.03, 1.418, y1 - 0.03)],
+                [((1.428, y0 + 0.02), (1.428, y1 - 0.02))], pitch=(0.044, 0.050))
     tri = [(y0, 0.79), (y1, 0.79), (y1, 0.62), (y0, 0.62)]
     mid = (y0 + y1) / 2
     holes = [[(y0 + 0.05, 0.755), (mid - 0.05, 0.705), (y0 + 0.05, 0.655)], [(y1 - 0.05, 0.755), (mid + 0.05, 0.705), (y1 - 0.05, 0.655)]]
