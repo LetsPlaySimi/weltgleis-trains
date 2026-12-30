@@ -6,18 +6,13 @@ u is to the right of the driver (-x), v forwards (-y). What moves is a part of i
 import math
 import numpy as np
 from mathutils import Matrix
-import body
-from body import CHEEK, LAMP_BOX, MASK, S_END, SECTION, SIDE_LINE, both, offset, panes, upper
+import room
 from measures import *
+from scene import TILED
 from shapes import *
 from sheet import COLOURS, SCALE, WHITE, Sheet
 
-FLOOR, BACK, CEILING = 1.62, -6.02, 3.66
 DESK, TOP = 2.44, 2.725  # height of the desk and of the panels behind it
-EYE = -0.62, -7.47, 2.88
-WALL, LIGHT, BLUE, HOOD, GROUND, KICK = (0.74, 0.71, 0.63), (0.36, 0.37, 0.38), (0.012, 0.115, 0.36), (0.50, 0.51, 0.51), (0.10, 0.12, 0.14), (0.03, 0.03, 0.032)
-IN = 0.045  # the lining inside the skin
-BEHIND = BACK + 0.06  # ceiling and walls go on behind the rear wall, or the sun would shine through the joint
 
 # Where the panels stand on the desk, from the left to the right of the driver
 L, C, R1, R0 = (-0.31, 8.05), (0.31, 8.53), (0.93, 8.50), (1.335, 8.26)
@@ -57,23 +52,28 @@ class Kit:
 
     def __init__(self):
         self.base, self.parts, self.sheet = Mesh(), [], Sheet()
+        # Flat pieces that do not move: the panels, and what lies on them. The shadows of the levers are baked there.
+        self.flat = Mesh(), Mesh()
 
     def part(self, name, matrix):
         m = Mesh()
         self.parts.append((name, m, matrix))
         return m
 
-    def plate(self, m, f, outline, h, holes=()):
+    def plate(self, m, f, outline, h, holes=(), layer=0):
         """A flat piece at height h that shows what is drawn at its place."""
         pts, tris = triangulate(outline, holes)
         for t in tris:
             q = [pts[i] for i in t]
-            m.add([f(a, b, h) for a, b in q], "cab_panel", uv=[f.view.uv(a, b) for a, b in q])
+            face = [f(a, b, h) for a, b in q], "cab_panel", None, None, None, [f.view.uv(a, b) for a, b in q]
+            m.add(*face)
+            if m is self.base and layer is not None:
+                self.flat[layer].add(*face)
 
-    def slab(self, m, f, outline, h0, h1, side="bezel", hole=None):
+    def slab(self, m, f, outline, h0, h1, side="bezel", hole=None, layer=1):
         """The same with edges down to h0, and maybe a hole for a screen."""
         outline = ccw(outline)
-        self.plate(m, f, outline, h1, [hole] if hole else [])
+        self.plate(m, f, outline, h1, [hole] if hole else [], layer)
         for a, b in zip(hole or [], (hole or [])[1:] + (hole or [])[:1]):
             m.add([f(*b, h0), f(*a, h0), f(*a, h1), f(*b, h1)], "sw_soft")
         for a, b in zip(outline, outline[1:] + outline[:1]):
@@ -86,6 +86,10 @@ class Kit:
             for p, n, mat, isl, tint, uv in m.faces:
                 if mat.startswith("sw_"):
                     uv, mat = [self.sheet.swatch(mat[3:])] * len(p), "cab_panel"
+                elif mat in TILED and uv is None:
+                    # Seen from the side that it faces most, in metres
+                    a = int(np.argmax(np.abs(newell(p))))
+                    uv = [tuple(q) for q in np.delete(p, a, 1) / TILED[mat][1]]
                 out.faces.append((p, n, mat, isl, tint, uv))
             return Mesh().extend(out, matrix.inverted()) if matrix else out
         return done(self.base), [(name, done(m, matrix), matrix) for name, m, matrix in self.parts]
@@ -118,7 +122,7 @@ def toggle(k, f, u, v, name=None, shape="bar", angle=0.0, colour="black", tilt=0
     at = lambda a, b, c: o + x * a + y * b + z * c
     if shape == "bar":
         m.cyl(at(0, 0, 0.004), at(0, 0, 0.030), 0.0045, "sw_black", 8, caps=False)
-        block(m, at, (-0.0085, -0.0045, 0.028), (0.0085, 0.0045, 0.046), "sw_black")
+        block(m, at, (-0.0085, -0.0045, 0.028), (0.0085, 0.0045, 0.046), "sw_" + colour)
     elif shape == "ball":
         m.cyl(at(0, 0, 0.004), at(0, 0, 0.034), 0.0040, "sw_black", 8, caps=False)
         ball(m, at(0, 0, 0.042), 0.0115, z, "sw_" + colour)
@@ -344,7 +348,7 @@ def back_panels(k):
         a, b, c, d = V(-line[i][0], -line[i][1], z0), V(-line[i + 1][0], -line[i + 1][1], z0), V(-top[i + 1][0], -top[i + 1][1], TOP), V(-top[i][0], -top[i][1], TOP)
         f = Frame(a, b - a, d - a)
         quad = [(float((p - a) @ f.right), float((p - a) @ f.up)) for p in (a, b, c, d)]
-        k.base.add([a, b, c, d], "cab", tint=BLUE)
+        k.base.add([a, b, c, d], "blue")
         lo, w, h = min(q[0] for q in quad), max(q[0] for q in quad) - min(q[0] for q in quad), quad[2][1]
         f.view = k.sheet.region(x, 4, lo, 0, w, h)
         x += math.ceil(w * SCALE) + 8
@@ -428,7 +432,7 @@ def desk_top(k):
     whole = edge + [(-1.375, 8.46), (-0.31, 8.46), L, C, R1, R0, (1.375, 8.26)]
     pts, tris = triangulate(whole)
     for t in tris:
-        m.add([f(*pts[i]) for i in t], "cab", tint=BLUE)
+        m.add([f(*pts[i]) for i in t], "blue")
     # The thick round edge
     p = np.array(edge)
     d = np.gradient(p, axis=0)
@@ -437,7 +441,7 @@ def desk_top(k):
     if n[25][1] > 0:
         n = -n
     profile = [(0.0, 0.0), (0.012, -0.004), (0.020, -0.014), (0.022, -0.030), (0.016, -0.105), (0.008, -0.118), (-0.06, -0.120)]
-    m.grid(np.array([[f(*(q + w * a), h) for a, h in profile] for q, w in zip(p, n)]), "cab", tint=BLUE, flip=_faces_out(f, p, n, profile))
+    m.grid(np.array([[f(*(q + w * a), h) for a, h in profile] for q, w in zip(p, n)]), "blue", flip=_faces_out(f, p, n, profile))
     inner = [tuple(q - w * 0.016) for q, w in zip(p, n)]
 
     def field(outline, plate=True):
@@ -456,7 +460,7 @@ def desk_top(k):
     second = [(-1.36, 8.03), (-0.60, 8.03), (-0.60, 8.40), (-1.36, 8.40)]
     for t in [triangulate(rounded(second, 0.008, 2))]:
         for i in t[1]:
-            m.add([f(*t[0][j], 0.003) for j in i], "sw_black")
+            m.add([f(*t[0][j], 0.003) for j in i], "sw_soft")
     return f
 
 
@@ -580,10 +584,19 @@ def right_desk(k, f):
         button(k, f, u, v, f"button_{name}", "white", draw, r=0.0125, lamp=f"lamp_{name}")
     button(k, f, 1.110, 8.285, "button_brake_off", "white", lambda q: (q.ring(0, 0, 0.0035, 0.0008, INK), q.stroke([(-0.006, -0.005), (0.006, 0.005)], 0.0010, INK)))
     # The key
-    k.base.lathe([(0.0165, 0), (0.0155, 0.004), (0.0110, 0.0045), (0.0110, 0.006), (0.0, 0.006)], "sw_steel", f(1.110, 8.240), f.out, 18, 30)
-    m = k.part("switch_key", f.stand(1.110, 8.240))
-    block(m, lambda a, b, h: f(1.110 + a, 8.240 + b, h), (-0.0012, -0.004, 0.006), (0.0012, 0.004, 0.018), "sw_steel")
-    block(m, lambda a, b, h: f(1.110 + a, 8.240 + b, h), (-0.0015, -0.010, 0.018), (0.0015, 0.010, 0.038), "sw_soft")
+    u, v = 1.110, 8.240
+    m = k.part("lock_key", f.stand(u, v))
+    m.lathe([(0.0165, 0), (0.0155, 0.004), (0.0110, 0.0045), (0.0110, 0.006), (0.0, 0.006)], "sw_steel", f(u, v), f.out, 18, 30)
+    block(m, lambda a, b, h: f(u + a, v + b, h), (-0.0011, -0.0065, 0.0055), (0.0011, 0.0065, 0.0064), "sw_dark")
+    # The key is drawn in the lock. While it is out it waits below the desk, where nobody sees it.
+    m = k.part("switch_key", f.stand(u, v))
+    at = lambda a, b, h: f(u + a, v + b, h)
+    block(m, at, (-0.0009, -0.0045, 0.006), (0.0009, 0.0045, 0.020), "sw_steel")
+    for a, b in (((-0.0022, -0.0115, 0.019), (0.0022, 0.0115, 0.034)), ((-0.0022, -0.0085, 0.034), (0.0022, 0.0085, 0.0385))):
+        block(m, at, a, b, "sw_soft")
+    m.lathe([(0.0045, 0), (0.0055, 0.0010), (0.0045, 0.0020)], "sw_steel", f(u, v, 0.0385), f.right, 10, 60)
+    g.text("0", u - 0.0235, v + 0.010, 0.0070)
+    g.text("I", u + 0.0005, v + 0.0205, 0.0070)
     # Direct brake: a stick in a bellows
     u, v = 1.185, 8.135
     k.base.lathe([(0.030, 0), (0.030, 0.006), (0.026, 0.008), (0.0, 0.008)], "sw_black", f(u, v), f.out, 20, 30)
@@ -617,8 +630,8 @@ def around(k, f, top):
     for t in tris:
         q = [P(pts[i], z1) for i in t]
         q = q if newell(np.array(q))[2] > 0 else q[::-1]
-        m.add(q, "cab", tint=HOOD)
-        m.add([p - V(0, 0, z1 - z0) for p in q][::-1], "cab", tint=KICK)
+        m.add(q, "hood")
+        m.add([p - V(0, 0, z1 - z0) for p in q][::-1], "kick")
     c = ccw(cover)
     centre = np.mean(c, 0)
     for a, b in zip(c, c[1:] + c[:1]):
@@ -626,7 +639,7 @@ def around(k, f, top):
         n = unit(np.array([b[1] - a[1], a[0] - b[0]]))
         for (h0, o0), (h1, o1) in (((z0, 0.0), (z0 + 0.009, 0.007)), ((z0 + 0.009, 0.007), (z0 + 0.018, 0.007)), ((z0 + 0.018, 0.007), (z1, 0.0))):
             q = np.array([P(np.array(a) + n * o0, h0), P(np.array(b) + n * o0, h0), P(np.array(b) + n * o1, h1), P(np.array(a) + n * o1, h1)])
-            m.add(q if newell(q) @ V(-n[0], -n[1], 0) > 0 else q[::-1], "cab", tint=HOOD)
+            m.add(q if newell(q) @ V(-n[0], -n[1], 0) > 0 else q[::-1], "hood")
     # Slots for the warm air
     e = unit(np.array(C) - L)
     n = np.array([-e[1], e[0]])
@@ -637,23 +650,23 @@ def around(k, f, top):
             m.add([P(a, z1 + 0.0006) for a in q][::-1], "sw_dark")
     # Below the windscreen, seen from outside
     for a, b in zip(window, window[1:]):
-        m.add([P(b, z0), P(a, z0), P(a, 2.50), P(b, 2.50)], "cab", tint=HOOD)
-        m.add([P(b, z0), P(a, z0), P(a, 2.50), P(b, 2.50)][::-1], "cab", tint=KICK)
+        m.add([P(b, z0), P(a, z0), P(a, 2.50), P(b, 2.50)], "hood")
+        m.add([P(b, z0), P(a, z0), P(a, 2.50), P(b, 2.50)][::-1], "kick")
     # The blue left end
     foot = [L, (-0.365, 8.035), (-0.440, 8.070), (-0.500, 8.150), (-0.530, 8.280), (-0.545, 8.46)]
     head = [tuple(top[0]), (-0.430, 8.180), (-0.480, 8.235), (-0.515, 8.325), (-0.535, 8.45), (-0.535, 8.52)]
     rows = np.array([[P(a, DESK), P((np.array(a) * 0.54 + np.array(b) * 0.46), DESK + 0.13), P(b, z1 - 0.004)] for a, b in zip(foot, head)])
     out = V(0.55, 8.0, 0) - V(0.31, 8.05, 0)
-    m.grid(rows, "cab", tint=BLUE, flip=np.cross(rows[2][0] - rows[1][0], rows[1][1] - rows[1][0]) @ V(1, 0.4, 0) < 0)
+    m.grid(rows, "blue", flip=np.cross(rows[2][0] - rows[1][0], rows[1][1] - rows[1][0]) @ V(1, 0.4, 0) < 0)
     # Sill and plate in front of the second person
     sill = 2.615
     s = [(-1.372, 8.455), (-0.54, 8.455), (-0.54, 8.905), (-0.60, 8.905), (-1.09, 8.845), (-1.27, 8.70), (-1.372, 8.53)]
     pts, tris = triangulate(s)
     for t in tris:
         q = np.array([P(pts[i], sill) for i in t])
-        m.add(q if newell(q)[2] > 0 else q[::-1], "cab", tint=HOOD)
-    for (a, h0), (b, h1), tint in (((8.455, sill), (8.449, sill - 0.012), HOOD), ((8.449, sill - 0.012), (8.455, sill - 0.026), HOOD), ((8.462, sill - 0.026), (8.44, DESK), BLUE)):
-        m.add([P((-1.372, a), h0), P((-1.372, b), h1), P((-0.52, b), h1), P((-0.52, a), h0)], "cab", tint=tint)
+        m.add(q if newell(q)[2] > 0 else q[::-1], "hood")
+    for (a, h0), (b, h1), mat in (((8.455, sill), (8.449, sill - 0.012), "hood"), ((8.449, sill - 0.012), (8.455, sill - 0.026), "hood"), ((8.462, sill - 0.026), (8.44, DESK), "blue")):
+        m.add([P((-1.372, a), h0), P((-1.372, b), h1), P((-0.52, b), h1), P((-0.52, a), h0)], mat)
     m.add([P((-1.355, 8.456), sill - 0.036), P((-1.355, 8.438), DESK + 0.012), P((-0.575, 8.438), DESK + 0.012), P((-0.575, 8.456), sill - 0.036)], "sw_black")
     # What carries it
     low = DESK - 0.12
@@ -662,30 +675,26 @@ def around(k, f, top):
         for a, b in zip(c, c[1:] + c[:1]):
             n = np.array([b[1] - a[1], a[0] - b[0]])
             q = np.array([P(a, FLOOR), P(b, FLOOR), P(b, low), P(a, low)])
-            m.add(q if newell(q) @ V(-n[0], -n[1], 0) > 0 else q[::-1], "cab", tint=LIGHT)
+            m.add(q if newell(q) @ V(-n[0], -n[1], 0) > 0 else q[::-1], "feet")
     for u0, u1 in ((-1.375, -0.40), (0.03, 1.20)):
-        m.add([P((u0, 8.45), FLOOR), P((u1, 8.45), FLOOR), P((u1, 8.45), DESK - 0.01), P((u0, 8.45), DESK - 0.01)], "cab", tint=KICK)
+        m.add([P((u0, 8.45), FLOOR), P((u1, 8.45), FLOOR), P((u1, 8.45), DESK - 0.01), P((u0, 8.45), DESK - 0.01)], "kick")
     pts, tris = triangulate([(-1.375, 8.05), (-0.45, 8.05), (0.05, 8.0), (0.8, 8.14), (1.375, 7.85), (1.375, 8.46), (-1.375, 8.46)])
     for t in tris:
         q = np.array([P(pts[i], low - 0.002) for i in t])
-        m.add(q if newell(q)[2] < 0 else q[::-1], "cab", tint=KICK)
-    # Where the feet stand: plate with raised drops
-    r = k.sheet.region(3130, 540, 0, 0, 0.50, 0.50)
-    r.box(0.25, 0.25, 0.50, 0.50, (0.20, 0.20, 0.195))
-    for i in range(21):
-        for j in range(21):
-            r.at(0.0125 + 0.024 * i, 0.0125 + 0.024 * j, 45 if (i + j) % 2 else -45).stroke([(-0.007, 0), (0.007, 0)], 0.0042, (0.36, 0.36, 0.35))
-    for u0, u1 in ((0.10, 0.60), (0.60, 1.10), (-1.30, -0.80)):
-        h = 0.05 if u0 > 0 else 0.0
-        q = [((u0, 7.99), FLOOR + h + 0.003), ((u1, 7.99), FLOOR + h + 0.003), ((u1, 8.44), FLOOR + 0.17), ((u0, 8.44), FLOOR + 0.17)]
-        m.add([P(*a) for a in q], "cab_panel", uv=[r.uv(a, b) for a, b in ((0.002, 0.02), (0.498, 0.02), (0.498, 0.48), (0.002, 0.48))])
-        m.add([P((u0, 7.99), FLOOR), P((u1, 7.99), FLOOR), P((u1, 7.99), FLOOR + h + 0.003), P((u0, 7.99), FLOOR + h + 0.003)], "sw_grey")
+        m.add(q if newell(q)[2] < 0 else q[::-1], "kick")
+    # Where the feet stand
+    for u0, u1, up in ((0.045, 1.195, 0.05), (-1.30, -0.80, 0.0)):
+        m.add([P((u0, 7.99), FLOOR + up), P((u1, 7.99), FLOOR + up), P((u1, 8.445), FLOOR + 0.17), P((u0, 8.445), FLOOR + 0.17)], "tread")
+        m.add([P((u0, 7.99), FLOOR), P((u1, 7.99), FLOOR), P((u1, 7.99), FLOOR + up), P((u0, 7.99), FLOOR + up)], "tread")
+        # The worn edge
+        m.tube([P((u0, 7.991), FLOOR + up - 0.002), P((u1, 7.991), FLOOR + up - 0.002)], 0.004, "sw_steel", 6)
         for u, s in ((u0, 1), (u1, -1)):
-            q = [P((u, 7.99), FLOOR), P((u, 7.99), FLOOR + h + 0.003), P((u, 8.44), FLOOR + 0.17), P((u, 8.44), FLOOR)]
-            m.add(q if newell(np.array(q))[0] * s > 0 else q[::-1], "sw_grey")
+            q = [P((u, 7.99), FLOOR), P((u, 7.99), FLOOR + up), P((u, 8.445), FLOOR + 0.17), P((u, 8.445), FLOOR)]
+            m.add(q if newell(np.array(q))[0] * s > 0 else q[::-1], "tread")
+    pedals(k)
     # Fresh and warm air, on the left foot of the desk
     a, b = V(0.15, -7.72, 0), V(-0.09, -7.92, 0)
-    f = Frame(V(a[0], a[1], 1.85), b - a, (0, 0, 1), k.sheet.region(4020 - 420, 1430, 0, 0, 0.23, 0.32))
+    f = Frame(V(a[0], a[1], 1.85), b - a, (0, 0, 1), k.sheet.region(3130, 4, 0, 0, 0.23, 0.32))
     outline = rounded(rect(0.05, 0.02, 0.21, 0.30), 0.006, 2)
     k.plate(m, f, outline, 0.003)
     for u, v in ((0.085, 0.215), (0.130, 0.235), (0.175, 0.255), (0.130, 0.170)):
@@ -699,137 +708,45 @@ def around(k, f, top):
         f.view.screw(u, v)
 
 
-def side_strip(k):
-    """The second set of controls beside the door, and two buttons for the parking brake (their place is an estimate)."""
-    f = Frame((-(SIDE - IN) + 0.001, -7.20, 2.45), (0, 1, 0), (0, 0, 1), k.sheet.region(3130, 1430, -0.065, 0, 0.13, 0.33))
-    g = f.view
-    k.slab(k.base, f, rounded(rect(-0.060, 0.005, 0.060, 0.325), 0.010, 3), 0.0, 0.004, "black")
-    f = Frame(f(0, 0, 0.004), f.right, f.up, g)
-    button(k, f, -0.024, 0.270, "button_parking_on", "red", lambda q: q.text("P", 0, -0.0045, 0.012), lamp="lamp_parking")
-    button(k, f, 0.024, 0.270, "button_parking_off", "white", lambda q: q.text("P", 0, -0.0045, 0.012, INK))
-    g.arrow(-0.024, 0.300, -90, 0.010)
-    g.arrow(0.024, 0.300, 90, 0.010)
-    for v, n in ((0.200, 3), (0.145, 3), (0.090, 3)):
-        for i in range(n):
-            toggle(k, f, -0.036 + 0.036 * i, v, None, "knob")
-    for q in ((-0.050, 0.015), (0.050, 0.015), (0.050, 0.315), (-0.050, 0.315)):
-        g.screw(*q)
+def pedals(k):
+    """On the sloping plate: the bar of the vigilance device, and a round one beside it. What that one does is an estimate."""
+    y0, y1, z0, z1 = -7.99, -8.445, FLOOR + 0.05, FLOOR + 0.17
+    f = Frame((0, y0, z0), (-1, 0, 0), (0, y1 - y0, z1 - z0))
+    m = k.part("pedal_sifa", f.stand(0.60, 0.27, 0.004))
+    u0, u1, v0, v1, h = 0.475, 0.725, 0.175, 0.265, 0.050
+    # A bar of folded sheet whose left end is cut at a slant
+    low, high = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], [(u0 + 0.035, v0 + 0.004), (u1, v0 + 0.004), (u1, v1 - 0.010), (u0 + 0.035, v1 - 0.010)]
+    m.add([f(*q, h) for q in high], "sw_steel")
+    for i in range(4):
+        j = (i + 1) % 4
+        m.add([f(*low[i], 0.006), f(*low[j], 0.006), f(*high[j], h), f(*high[i], h)], "sw_dark" if i == 3 else "sw_grey")
+    for q in ((0.55, 0.225), (0.69, 0.225)):
+        m.lathe([(0.0055, h), (0.0045, h + 0.002), (0, h + 0.002)], "sw_dark", f(*q), f.out, 8)
+    u, v = 0.815, 0.290
+    k.base.lathe([(0.012, 0), (0.012, 0.02)], "sw_black", f(u, v), f.out, 10)
+    m = k.part("pedal_round", f.stand(u, v))
+    m.lathe([(0.010, 0.016), (0.030, 0.018), (0.033, 0.022), (0.031, 0.028), (0.018, 0.034), (0, 0.036)], "sw_silver", f(u, v), f.out, 20, 60)
 
 
-# ---- The room
-
-
-def shell(m):
-    """Lining, floor and ceiling. Seen from inside, the outer skin has no back."""
-    inn = lambda f: offset(f, -IN)
-    holes = [inset(p, -0.004) for p in panes()] + [rect(-LAMP_BOX[0], LAMP_BOX[1], LAMP_BOX[0], LAMP_BOX[2])]
-    sides = [S_END * body._k(i) for i in range(len(CHEEK))]
-    line = [(-MASK, 0.02), (MASK, 0.02)] + [(MASK, s) for s in sides[1:]] + [(-MASK, s) for s in sides[:0:-1]]
-    m.surface(inn(upper), line, "cab", holes=holes, step=(0.2, 0.2), flip=True, tint=WALL)
-    # The box of the third headlamp comes through the lining, so it has a cover.
-    w, l0, l1 = LAMP_BOX
-    c = np.array([upper(*q) for q in ((-w, l0), (w, l0), (w, l1), (-w, l1))])
-    m.box((-w - 0.02, c[:, 1].min() + 0.02, c[:, 2].min() - 0.05), (w + 0.02, c[:, 1].max() + 0.035, c[:, 2].max() - 0.01), "cab", 0.012, tint=WALL, skip="-y")
-    # The frames of the windows, between lining and glass
-    for p in panes():
-        m.rim(offset(upper, -0.02), inset(p, -0.004), "cab", 0.03, tint=WALL)
-
-    def half(h):
-        P = CHEEK[:, ::2].copy()
-        away = np.linspace(0, 1, P.shape[1])[None, :, None]
-        # The edge of the lining at the windscreen, and the wall at the side
-        edge = np.array([inn(upper)(MASK, max(s, 0.02)) for s in sides]) - P[:, 0]
-        P += (1 - away) * edge[:, None] + away * V(-IN, IN * 0.6, -IN * 0.5)
-        h.grid(P, "cab", tint=WALL)
-        s = np.array([[V(p[0] - IN, y, p[2] - IN * 0.5) for p in SECTION[::2]] for y in (SEAM - 0.05, BEHIND)])
-        h.grid(s, "cab", tint=WALL)
-        line = [(-8.62, FLOOR), (BACK, FLOOR), (BACK, SHOULDER), (SEAM, SHOULDER)] + SIDE_LINE[::-1][1:]
-        win = inset(rect(*DOOR_WINDOW, 0.07, 4), 0.012)
-        flat = lambda y, z: V(SIDE - IN, y, z)
-        h.surface(flat, line, "cab", holes=[win], step=(0.6, 0.6), flip=True, tint=WALL)
-        # Frame of the window in the door
-        w = ccw(win)
-        for a, b in zip(w, w[1:] + w[:1]):
-            q = np.array([V(SIDE - IN, *a), V(SIDE - IN, *b), V(SIDE - 0.004, *b), V(SIDE - 0.004, *a)])
-            c = V(SIDE, np.mean([t[0] for t in w]), np.mean([t[1] for t in w]))
-            h.add(q if newell(q) @ (c - q.mean(0)) > 0 else q[::-1], "sw_black")
-        arch = sorted((p[0] - IN, p[2] - IN * 0.5) for p in SECTION if p[0] > IN)
-        x = float(np.interp(-CEILING, [-q[1] for q in arch], [q[0] for q in arch]))
-        h.add([V(0, BEHIND, CEILING), V(x, BEHIND, CEILING), V(x, SEAM - 0.06, CEILING), V(0, SEAM - 0.06, CEILING)], "cab", tint=WALL)
-        over = [V(q, SEAM - 0.06, z) for q, z in [(0.0, arch[0][1])] + arch if z > CEILING]
-        for q, w in zip(over, over[1:] + [V(x, SEAM - 0.06, CEILING)]):
-            f = [V(q[0], q[1], CEILING), V(w[0], w[1], CEILING), w, q]
-            h.add(f if newell(np.array(f))[1] > 0 else f[::-1], "cab", tint=WALL)
-        # The door: its gap, a handle and a bar to hold
-        y0, y1, z0, z1, s = DOOR[0] - 0.01, DOOR[2] + 0.01, FLOOR + 0.02, 3.25, SIDE - IN - 0.001
-        for a, b in (((y0, z0), (y0 + 0.008, z1)), ((y1 - 0.008, z0), (y1, z1)), ((y0, z1 - 0.008), (y1, z1))):
-            h.add([V(s, a[0], a[1]), V(s, a[0], b[1]), V(s, b[0], b[1]), V(s, b[0], a[1])], "sw_dark")
-        h.box((s - 0.045, y0 + 0.05, 2.33), (s, y0 + 0.085, 2.42), "sw_black")
-        h.box((s - 0.055, y0 + 0.05, 2.37), (s - 0.04, y0 + 0.17, 2.392), "sw_steel")
-        h.tube([(s, y0 - 0.05, 2.25), (s - 0.05, y0 - 0.05, 2.27), (s - 0.05, y0 - 0.05, 2.93), (s, y0 - 0.05, 2.95)], 0.012, "sw_steel", 7)
-        # Lamps in the ceiling, and a blind that is rolled up
-        h.add([V(0.42, -7.45, CEILING - 0.002), V(0.42, -6.75, CEILING - 0.002), V(0.72, -6.75, CEILING - 0.002), V(0.72, -7.45, CEILING - 0.002)], "sw_white")
-        for y in (-7.46, -6.75):
-            h.add([V(0.41, y, CEILING - 0.0015), V(0.41, y + 0.01, CEILING - 0.0015), V(0.73, y + 0.01, CEILING - 0.0015), V(0.73, y, CEILING - 0.0015)], "sw_grey")
-        s1 = panes()[0]
-        high = max(q[1] for q in s1)
-        a, b = [offset(upper, -0.075)(x, high - 0.02) for x in (0.055, 1.03)]
-        h.cyl(a, b, 0.024, "sw_grey", 10)
-        a, b = [offset(upper, -0.082)(x, high - 0.075) for x in (0.055, 1.03)]
-        h.cyl(a, b, 0.008, "sw_steel", 6)
-        a0, b0 = [offset(upper, -0.086)(x, high - 0.02) for x in (0.055, 1.03)]
-        h.add([a0, a, b, b0], "sw_grey")
-        h.add([a0, a, b, b0][::-1], "sw_grey")
-
-    t = Mesh()
-    half(t)
-    # Left and right are the same except for the way of the door.
-    m.extend(t)
-    m.extend(t, MIRROR_X)
-    # The wall to the machine room with its door and cupboards
-    arch = [(p[0] - 0.02, p[2] - 0.02) for p in SECTION]
-    wall = [(-1.40, FLOOR), (1.40, FLOOR)] + arch[::-1] + [(-x, z) for x, z in arch]
-    m.add([V(x, BACK, z) for x, z in wall], "cab", tint=WALL)
-    for x0, x1, z0, z1 in ((-0.33, 0.33, FLOOR + 0.03, 3.55), (0.40, 1.02, 2.62, 3.45), (0.40, 1.02, FLOOR + 0.10, 2.56), (-1.02, -0.40, 2.62, 3.45), (-1.02, -0.40, FLOOR + 0.10, 2.56)):
-        o = ccw(rounded(rect(x0, z0, x1, z1), 0.02, 2))
-        for r, h in ((o, 0.004),):
-            i = inset(r, 0.007)
-            for a, b, c, d in zip(r, r[1:] + r[:1], i[1:] + i[:1], i):
-                q = np.array([V(p[0], BACK - 0.001, p[1]) for p in (a, b, c, d)])
-                m.add(q if newell(q)[1] < 0 else q[::-1], "sw_grey")
-        m.box((x0 + 0.04, BACK - 0.02, (z0 + z1) / 2 - 0.05), (x0 + 0.07, BACK, (z0 + z1) / 2 + 0.05), "sw_black")
-    m.add([V(-1.38, BACK, FLOOR), V(-1.38, -8.46, FLOOR), V(1.38, -8.46, FLOOR), V(1.38, BACK, FLOOR)][::1], "cab", tint=GROUND)
-    # Fire extinguisher
-    m.lathe([(0.0, 0.0), (0.065, 0.0), (0.070, 0.02), (0.070, 0.42), (0.045, 0.48), (0.018, 0.50), (0.018, 0.54), (0.0, 0.54)], "sw_red", (1.22, BACK - 0.09, FLOOR + 0.04), (0, 0, 1), 14, 40)
-
-
-def seat(m, x, y, turn=0.0):
-    """A sprung seat with armrests, looking towards -Y."""
-    s = Mesh()
-    s.box((-0.20, -0.18, 0.0), (0.20, 0.18, 0.05), "sw_black")
-    for i in range(5):
-        s.box((-0.15 - 0.012 * (i % 2), -0.15 - 0.012 * (i % 2), 0.05 + 0.045 * i), (0.15 + 0.012 * (i % 2), 0.15 + 0.012 * (i % 2), 0.095 + 0.045 * i), "sw_soft")
-    s.box((-0.20, -0.22, 0.275), (0.20, 0.20, 0.33), "sw_black", 0.012)
-    cushion = rounded([(-0.245, -0.27), (0.245, -0.27), (0.235, 0.22), (-0.235, 0.22)], [0.10, 0.10, 0.05, 0.05], 5)
-    s.prism(cushion, "sw_cloth", (0, 0, 0.33), (1, 0, 0), (0, 1, 0), 0.125, 0.035, smooth=60)
-    s.prism(inset(cushion, 0.085), "sw_cloth2", (0, 0, 0.455), (1, 0, 0), (0, 1, 0), 0.006, 0.0, back=False)
-    # Back and head lean a little.
-    lean = unit(V(0, 0.16, 1))
-    back = rounded([(-0.22, 0.0), (0.22, 0.0), (0.235, 0.38), (0.17, 0.60), (-0.17, 0.60), (-0.235, 0.38)], [0.05, 0.05, 0.10, 0.09, 0.09, 0.10], 4)
-    s.prism(back, "sw_cloth", (0, 0.27, 0.40), (1, 0, 0), lean, 0.11, 0.035, smooth=60)
-    s.prism(inset(back, 0.075), "sw_cloth2", V(0, 0.27, 0.40) + np.cross(V(1, 0, 0), lean) * 0.11, (1, 0, 0), lean, 0.006, 0.0, back=False)
-    head = rounded(rect(-0.135, 0.0, 0.135, 0.20), 0.07, 4)
-    s.prism(head, "sw_cloth", V(0, 0.26, 0.40) + lean * 0.625, (1, 0, 0), lean, 0.085, 0.030, smooth=60)
-    for a in (-1, 1):
-        s.box((a * 0.285 - 0.032, -0.16, 0.60), (a * 0.285 + 0.032, 0.20, 0.65), "sw_cloth", 0.020)
-        s.box((a * 0.285 - 0.018, 0.17, 0.40), (a * 0.285 + 0.018, 0.23, 0.62), "sw_black")
-    m.extend(s, Matrix.Translation((x, y, FLOOR)) @ Matrix.Rotation(math.radians(turn), 4, "Z"))
+def foot_strip(k):
+    """Socket, lamp and heating of the driver's place, on the right foot of the desk."""
+    m = k.base
+    a, b = V(-1.20, -7.97, 0), V(-1.375, -7.83, 0)
+    f = Frame(V(a[0], a[1], 1.86), b - a, (0, 0, 1), k.sheet.region(3530, 4, 0, 0, 0.12, 0.32))
+    outline = rounded(rect(0.02, 0.01, 0.10, 0.31), 0.006, 2)
+    k.plate(m, f, outline, 0.003)
+    button(k, f, 0.060, 0.265, "button_lamp_foot", "white", lambda q: q.ring(0, 0, 0.004, 0.0009, INK))
+    for v in (0.200, 0.135, 0.070):
+        toggle(k, f, 0.060, v, None, "knob")
+        f.view.text("0", 0.036, v + 0.012, 0.007)
+        f.view.text("I", 0.084, v + 0.012, 0.007)
+    for q in ((0.028, 0.018), (0.092, 0.018), (0.092, 0.302), (0.028, 0.302)):
+        f.view.screw(*q)
 
 
 def build():
     """Everything of one cab: what stands still, the parts as (name, shape, place), and the picture of the panels."""
     k = Kit()
-    shell(k.base)
     frames, top = back_panels(k)
     left_panel(k, frames[0])
     centre_panel(k, frames[1])
@@ -839,8 +756,7 @@ def build():
     centre_desk(k, f)
     right_desk(k, f)
     around(k, f, top)
-    side_strip(k)
-    seat(k.base, EYE[0], -7.12)
-    seat(k.base, 0.80, -7.10, 6)
+    foot_strip(k)
+    room.build(k)
     base, parts = k.finish()
-    return base, parts, k.sheet.image
+    return base, parts, k.sheet, k.flat

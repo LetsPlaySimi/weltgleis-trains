@@ -14,13 +14,14 @@ This takes about six minutes; with `quick` at the end a few seconds, but without
 | --- | --- |
 | `measures.py` | The measures and where they are from |
 | `body.py` | Front, sides, doors, windows, lamps, roof of the cabs |
-| `cab.py` | The cab: desk, levers, buttons, seats, walls. The one at the rear is a copy |
-| `sheet.py` | Draws the black panels of the cab with their signs |
+| `cab.py` | The desk of the cab with its levers and buttons. The cab at the rear is a copy |
+| `room.py` | The room around it: lining, doors with the panels beside them, the wall to the machine room, seats |
+| `sheet.py` | Draws the black panels of the cab with their signs, and how rough and high everything on them is |
 | `displays.py` | Writes `cab.json`: what the controls do and what the displays show, with the German texts |
 | `ends.py` | Buffers, coupling, hoses, wipers, steps, what hangs under the floor |
 | `bogie.py` | Bogie and wheelset |
 | `roof.py` | Roof, pantographs and high voltage equipment |
-| `textures.py` | Where everything is in `paint.png`, dirt, shadows |
+| `textures.py` | Where everything is in `paint.png`, dirt, shadows, the fine textures of the cab |
 | `scene.py` | Materials and Blender objects |
 | `shapes.py` | Surfaces with holes, tubes, springs and so on |
 
@@ -30,7 +31,11 @@ The multi-system version with four pantographs, because most of the railways tha
 
 ## The cab
 
-The desk follows photos of real ones, its sizes are estimated from the displays, which have 10.4 inches. Names of makers are left out. There is no sign for the two buttons of the parking brake at the door in the photos, so their place is an estimate.
+Desk, doors, seats and the panels beside the doors follow photos of real ones; the sizes are estimated from the displays, which have 10.4 inches. Names of makers are left out. No photo of the wall behind the driver was found. What is on the black panel there (fuses, parking brake, battery, the switches that cut out LZB, PZB and Sifa) is known from a picture in a guide for another simulator; its measures, the cupboards and the door to the machine room are estimates.
+
+At the start the key is out: a click on the lock inserts it, a click on the key turns it, and only then a direction can be chosen. The levers beside the doors work too, so one can drive while looking out of the window.
+
+The surfaces are fine textures that repeat, all of them calculated in `textures.py`; the shadows of the whole room are in the second UV map.
 
 What the simulation does not have yet (train protection, main switch, pantographs, lights, horn, doors, line voltage) has its switches and its fields on the displays, but the switches only move and the fields stay empty. The scale for the electric brake goes to 240 kN, as strong as the brake in `physics.json`; in the photos it ends at 140 kN.
 

@@ -30,3 +30,9 @@ DOOR_WINDOW = (-6.95, 2.51, -6.455, 3.17)  # [3] higher than in the drawing
 SOLE = 1.46  # [2] upper edge of the frame of the body
 BOTTOM = 1.01  # [2]
 WALL_TOP = 3.27  # [2] beside the machine room
+
+# The cab, estimates from [3]
+FLOOR, BACK, CEILING = 1.62, -6.02, 3.66
+BEHIND = BACK + 0.06  # ceiling and walls go on behind the rear wall, or the sun would shine through the joint
+IN = 0.045  # the lining inside the skin
+EYE = -0.62, -7.47, 2.88  # of the driver

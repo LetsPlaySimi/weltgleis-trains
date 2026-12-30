@@ -16,7 +16,7 @@ LATER = " (not simulated yet)"
 GERMAN = {
     "Brake": "Bremsen", "Traction": "Zugkraft", "Main": "Haupt", "Data": "Daten", "Train data": "Zugdaten",
     "Length": "Länge", "Mass": "Masse", "Highest speed": "Höchstgeschwindigkeit", "Destination": "Ziel",
-    "Brake applied": "Bremse angelegt", "Parking brake applied": "Federspeicher angelegt", "Direction neutral": "Fahrtrichtung neutral",
+    "Brake applied": "Bremse angelegt", "Parking brake applied": "Federspeicher angelegt", "Direction neutral": "Fahrtrichtung neutral", "Key not turned": "Schlüssel nicht gedreht",
     "No line voltage": "Keine Fahrleitungsspannung", "Traction blocked: train brake": "Traktionssperre: Zugbremse", "Wheel slip": "Schleudern/Gleiten",
     "Overview": "Grundbild", "Brakes": "Bremse", "Trip": "Fahrt", "Electric brake": "E-Bremse", "Whole train": "Ganzer Zug",
     "Brake pipe": "Hauptluftleitung", "Brake cylinder": "Bremszylinder", "Direct brake": "Direkte Bremse", "Parking brake": "Federspeicher", "applied": "angelegt", "released": "gelöst",
@@ -127,6 +127,7 @@ def speed(cx, cy):
 
 # Up to three messages, the most important first: text, colour, when
 MESSAGES = [
+    ("Key not turned", BLUE, "cab.key < 2"),
     ("No line voltage", RED, "loco.traction_lock == 2"),
     ("Parking brake applied", RED, "cab.parking_brake"),
     ("Wheel slip", ORANGE, "loco.wheel_slip"),
@@ -260,9 +261,9 @@ def controls():
         c.update(more)
         return c
 
-    def switch(part, name, variable, positions, motion):
+    def switch(part, name, variable, positions, motion, start=0):
         """For a system that does not exist: only the switch moves."""
-        own.append({"name": variable, "min": min(positions), "max": max(positions), "whole": True})
+        own.append({"name": variable, "min": min(positions), "max": max(positions), "start": start, "whole": True})
         return {"part": part, "kind": "switch", "name": name + LATER, "variable": f"cab.own.{variable}", "positions": positions, "turn": motion}
 
     def flick(part, name, down=False, angle=18):
@@ -291,7 +292,28 @@ def controls():
         press("button_pzb_order", "Train protection: order" + LATER), flick("switch_pzb_free", "Train protection: free" + LATER), flick("switch_pzb_watchful", "Train protection: acknowledge" + LATER),
         press("button_doors_left", "Doors on the left" + LATER), press("button_doors_close", "Close the doors" + LATER), press("button_doors_right", "Doors on the right" + LATER),
         press("button_overcharge", "Equalise the brake pipe" + LATER), press("button_brake_off", "Cut out the driver's brake valve" + LATER),
+        press("button_lamp_foot", "Light at the feet" + LATER),
     ]
+    # First the key goes in, then it is turned, then a direction can be chosen. It waits below the desk until it is needed.
+    c += [press("lock_key", "Key: insert", [to("cab.key", "cab.key == 0 ? 1 : cab.key")], 0),
+          {"part": "switch_key", "kind": "switch", "name": "Key: turn, or take out in neutral", "variable": "cab.key", "positions": [0, 1, 2], "slide": turn("z", (0, -0.08), (1, 0), (2, 0)), "turn": turn("z", (0, 0), (1, 0), (2, -90))}]
+    # Beside both doors, for looking out of the window. `s` is 1 where the door is on the right of the panel.
+    for side, s in (("right", 1), ("left", -1)):
+        c += [flick(f"switch_horn_{side}", "Horn" + LATER), flick(f"switch_doors_{side}", "Close the doors of the train" + LATER),
+              flick(f"switch_watchful_{side}", "Train protection: acknowledge" + LATER), press(f"button_order_{side}", "Train protection: order" + LATER),
+              press(f"button_forward_{side}", "Forwards", [to("cab.reverser")]), press(f"button_reverse_{side}", "Backwards", [to("cab.reverser", "-1")]),
+              {"part": f"lever_shunt_{side}", "kind": "lever", "name": "Traction", "variable": "cab.combined_lever", "positions": [0], "turn": turn("z", (0, -30 * s), (1, 30 * s))},
+              press(f"button_sos_{side}", "Emergency brake", [to("cab.brake_lever", "2")], 0.0012),
+              {"part": f"lever_brake_{side}", "kind": "lever", "name": "Direct brake", "variable": "cab.direct_brake", "positions": [0], "turn": turn("z", (0, 32), (1, -32)) if s > 0 else turn("z", (0, -32), (1, 32))},
+              press(f"pedal_window_{side}", "Vigilance device" + LATER, depth=0.006)]
+    c += [{"part": "pedal_sifa", "kind": "button", "name": "Vigilance device" + LATER, "turn": turn("x", (0, 0), (1, 6))}, press("pedal_round", "Foot switch" + LATER, depth=0.010)]
+    # The panel behind the driver
+    for part, name, variable in (("switch_lzb", "Cut out the continuous train control (LZB)", "lzb_in_use"), ("switch_pzb", "Cut out the train protection (PZB)", "pzb_in_use"), ("switch_sifa", "Cut out the vigilance device (Sifa)", "sifa_in_use")):
+        c.append(switch(part, name, variable, [0, 1], turn("z", (0, -90), (1, 0)), 1))
+    c.append(switch("switch_signal_lamps", "Lamps", "signal_lamps", [0, 1, -1], turn("z", (-1, 45), (1, -45))))
+    c += [press("button_battery_on", "Battery on" + LATER), press("button_battery_off", "Battery off" + LATER)]
+    for part, name in (("light", "Fuse: reading light"), ("horn_high", "Fuse: high horn"), ("horn_low", "Fuse: low horn")):
+        c.append(switch(f"breaker_{part}", name, f"fuse_{part}", [0, 1], turn("x", (0, -35), (1, 0)), 1))
     return own, c
 
 

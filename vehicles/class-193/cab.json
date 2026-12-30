@@ -1,13 +1,20 @@
 {
   "format": 1,
   "variables": [
-    {"name": "headlamps", "min": -1, "max": 1, "whole": true},
-    {"name": "cab_light", "min": 0, "max": 1, "whole": true},
-    {"name": "pantograph", "min": 0, "max": 1, "whole": true},
-    {"name": "main_switch", "min": 0, "max": 1, "whole": true},
-    {"name": "train_power", "min": 0, "max": 1, "whole": true},
-    {"name": "train_control", "min": 0, "max": 1, "whole": true},
-    {"name": "compressor", "min": 0, "max": 1, "whole": true}
+    {"name": "headlamps", "min": -1, "max": 1, "start": 0, "whole": true},
+    {"name": "cab_light", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "pantograph", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "main_switch", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "train_power", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "train_control", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "compressor", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "lzb_in_use", "min": 0, "max": 1, "start": 1, "whole": true},
+    {"name": "pzb_in_use", "min": 0, "max": 1, "start": 1, "whole": true},
+    {"name": "sifa_in_use", "min": 0, "max": 1, "start": 1, "whole": true},
+    {"name": "signal_lamps", "min": -1, "max": 1, "start": 0, "whole": true},
+    {"name": "fuse_light", "min": 0, "max": 1, "start": 1, "whole": true},
+    {"name": "fuse_horn_high", "min": 0, "max": 1, "start": 1, "whole": true},
+    {"name": "fuse_horn_low", "min": 0, "max": 1, "start": 1, "whole": true}
   ],
   "controls": [
     {
@@ -208,6 +215,235 @@
       "name": "Cut out the driver's brake valve (not simulated yet)",
       "press": [],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "button_lamp_foot",
+      "kind": "button",
+      "name": "Light at the feet (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "lock_key",
+      "kind": "button",
+      "name": "Key: insert",
+      "press": [{"set": "cab.key", "to": "cab.key == 0 ? 1 : cab.key"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, 0]]}
+    },
+    {
+      "part": "switch_key",
+      "kind": "switch",
+      "name": "Key: turn, or take out in neutral",
+      "variable": "cab.key",
+      "positions": [0, 1, 2],
+      "slide": {"axis": "z", "points": [[0, -0.08], [1, 0], [2, 0]]},
+      "turn": {"axis": "z", "points": [[0, 0], [1, 0], [2, -90]]}
+    },
+    {"part": "switch_horn_right", "kind": "button", "name": "Horn (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}},
+    {
+      "part": "switch_doors_right",
+      "kind": "button",
+      "name": "Close the doors of the train (not simulated yet)",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
+    },
+    {
+      "part": "switch_watchful_right",
+      "kind": "button",
+      "name": "Train protection: acknowledge (not simulated yet)",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
+    },
+    {
+      "part": "button_order_right",
+      "kind": "button",
+      "name": "Train protection: order (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "button_forward_right",
+      "kind": "button",
+      "name": "Forwards",
+      "press": [{"set": "cab.reverser", "to": "1"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "button_reverse_right",
+      "kind": "button",
+      "name": "Backwards",
+      "press": [{"set": "cab.reverser", "to": "-1"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "lever_shunt_right",
+      "kind": "lever",
+      "name": "Traction",
+      "variable": "cab.combined_lever",
+      "positions": [0],
+      "turn": {"axis": "z", "points": [[0, -30], [1, 30]]}
+    },
+    {
+      "part": "button_sos_right",
+      "kind": "button",
+      "name": "Emergency brake",
+      "press": [{"set": "cab.brake_lever", "to": "2"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0012]]}
+    },
+    {
+      "part": "lever_brake_right",
+      "kind": "lever",
+      "name": "Direct brake",
+      "variable": "cab.direct_brake",
+      "positions": [0],
+      "turn": {"axis": "z", "points": [[0, 32], [1, -32]]}
+    },
+    {
+      "part": "pedal_window_right",
+      "kind": "button",
+      "name": "Vigilance device (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.006]]}
+    },
+    {"part": "switch_horn_left", "kind": "button", "name": "Horn (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}},
+    {
+      "part": "switch_doors_left",
+      "kind": "button",
+      "name": "Close the doors of the train (not simulated yet)",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
+    },
+    {
+      "part": "switch_watchful_left",
+      "kind": "button",
+      "name": "Train protection: acknowledge (not simulated yet)",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
+    },
+    {
+      "part": "button_order_left",
+      "kind": "button",
+      "name": "Train protection: order (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "button_forward_left",
+      "kind": "button",
+      "name": "Forwards",
+      "press": [{"set": "cab.reverser", "to": "1"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "button_reverse_left",
+      "kind": "button",
+      "name": "Backwards",
+      "press": [{"set": "cab.reverser", "to": "-1"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "lever_shunt_left",
+      "kind": "lever",
+      "name": "Traction",
+      "variable": "cab.combined_lever",
+      "positions": [0],
+      "turn": {"axis": "z", "points": [[0, 30], [1, -30]]}
+    },
+    {
+      "part": "button_sos_left",
+      "kind": "button",
+      "name": "Emergency brake",
+      "press": [{"set": "cab.brake_lever", "to": "2"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0012]]}
+    },
+    {
+      "part": "lever_brake_left",
+      "kind": "lever",
+      "name": "Direct brake",
+      "variable": "cab.direct_brake",
+      "positions": [0],
+      "turn": {"axis": "z", "points": [[0, -32], [1, 32]]}
+    },
+    {
+      "part": "pedal_window_left",
+      "kind": "button",
+      "name": "Vigilance device (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.006]]}
+    },
+    {"part": "pedal_sifa", "kind": "button", "name": "Vigilance device (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 6]]}},
+    {
+      "part": "pedal_round",
+      "kind": "button",
+      "name": "Foot switch (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.01]]}
+    },
+    {
+      "part": "switch_lzb",
+      "kind": "switch",
+      "name": "Cut out the continuous train control (LZB) (not simulated yet)",
+      "variable": "cab.own.lzb_in_use",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, -90], [1, 0]]}
+    },
+    {
+      "part": "switch_pzb",
+      "kind": "switch",
+      "name": "Cut out the train protection (PZB) (not simulated yet)",
+      "variable": "cab.own.pzb_in_use",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, -90], [1, 0]]}
+    },
+    {
+      "part": "switch_sifa",
+      "kind": "switch",
+      "name": "Cut out the vigilance device (Sifa) (not simulated yet)",
+      "variable": "cab.own.sifa_in_use",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, -90], [1, 0]]}
+    },
+    {
+      "part": "switch_signal_lamps",
+      "kind": "switch",
+      "name": "Lamps (not simulated yet)",
+      "variable": "cab.own.signal_lamps",
+      "positions": [0, 1, -1],
+      "turn": {"axis": "z", "points": [[-1, 45], [1, -45]]}
+    },
+    {
+      "part": "button_battery_on",
+      "kind": "button",
+      "name": "Battery on (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "button_battery_off",
+      "kind": "button",
+      "name": "Battery off (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "breaker_light",
+      "kind": "switch",
+      "name": "Fuse: reading light (not simulated yet)",
+      "variable": "cab.own.fuse_light",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -35], [1, 0]]}
+    },
+    {
+      "part": "breaker_horn_high",
+      "kind": "switch",
+      "name": "Fuse: high horn (not simulated yet)",
+      "variable": "cab.own.fuse_horn_high",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -35], [1, 0]]}
+    },
+    {
+      "part": "breaker_horn_low",
+      "kind": "switch",
+      "name": "Fuse: low horn (not simulated yet)",
+      "variable": "cab.own.fuse_horn_low",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -35], [1, 0]]}
     }
   ],
   "lamps": [
@@ -1362,7 +1598,17 @@
             {"type": "box", "at": [742, 362], "size": [8, 66], "colour": "#d3dade"},
             {"type": "text", "at": [728, 422], "text": "Brake", "size": 21, "align": "right", "colour": "#e4e9ee"},
             {"type": "text", "at": [770, 422], "text": "Traction", "size": 21, "colour": "#e4e9ee"},
-            {"type": "box", "at": [531, 534], "size": [350, 39], "colour": "#c8253c", "when": "(loco.traction_lock == 2)"},
+            {"type": "box", "at": [531, 534], "size": [350, 39], "colour": "#3f86e0", "when": "(cab.key < 2)"},
+            {
+              "type": "text",
+              "at": [706.0, 561],
+              "text": "Key not turned",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(cab.key < 2)"
+            },
+            {"type": "box", "at": [531, 534], "size": [350, 39], "colour": "#c8253c", "when": "(loco.traction_lock == 2) and (cab.key < 2) == 0"},
             {
               "type": "text",
               "at": [706.0, 561],
@@ -1370,14 +1616,24 @@
               "size": 20,
               "align": "centre",
               "colour": "#ffffff",
-              "when": "(loco.traction_lock == 2)"
+              "when": "(loco.traction_lock == 2) and (cab.key < 2) == 0"
+            },
+            {"type": "box", "at": [531, 575], "size": [350, 39], "colour": "#c8253c", "when": "(loco.traction_lock == 2) and (cab.key < 2) == 1"},
+            {
+              "type": "text",
+              "at": [706.0, 602],
+              "text": "No line voltage",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(loco.traction_lock == 2) and (cab.key < 2) == 1"
             },
             {
               "type": "box",
               "at": [531, 534],
               "size": [350, 39],
               "colour": "#c8253c",
-              "when": "(cab.parking_brake) and (loco.traction_lock == 2) == 0"
+              "when": "(cab.parking_brake) and ((cab.key < 2) + (loco.traction_lock == 2)) == 0"
             },
             {
               "type": "text",
@@ -1386,14 +1642,14 @@
               "size": 20,
               "align": "centre",
               "colour": "#ffffff",
-              "when": "(cab.parking_brake) and (loco.traction_lock == 2) == 0"
+              "when": "(cab.parking_brake) and ((cab.key < 2) + (loco.traction_lock == 2)) == 0"
             },
             {
               "type": "box",
               "at": [531, 575],
               "size": [350, 39],
               "colour": "#c8253c",
-              "when": "(cab.parking_brake) and (loco.traction_lock == 2) == 1"
+              "when": "(cab.parking_brake) and ((cab.key < 2) + (loco.traction_lock == 2)) == 1"
             },
             {
               "type": "text",
@@ -1402,14 +1658,30 @@
               "size": 20,
               "align": "centre",
               "colour": "#ffffff",
-              "when": "(cab.parking_brake) and (loco.traction_lock == 2) == 1"
+              "when": "(cab.parking_brake) and ((cab.key < 2) + (loco.traction_lock == 2)) == 1"
+            },
+            {
+              "type": "box",
+              "at": [531, 616],
+              "size": [350, 39],
+              "colour": "#c8253c",
+              "when": "(cab.parking_brake) and ((cab.key < 2) + (loco.traction_lock == 2)) == 2"
+            },
+            {
+              "type": "text",
+              "at": [706.0, 643],
+              "text": "Parking brake applied",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(cab.parking_brake) and ((cab.key < 2) + (loco.traction_lock == 2)) == 2"
             },
             {
               "type": "box",
               "at": [531, 534],
               "size": [350, 39],
               "colour": "#e8902a",
-              "when": "(loco.wheel_slip) and ((loco.traction_lock == 2) + (cab.parking_brake)) == 0"
+              "when": "(loco.wheel_slip) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake)) == 0"
             },
             {
               "type": "text",
@@ -1418,14 +1690,14 @@
               "size": 20,
               "align": "centre",
               "colour": "#ffffff",
-              "when": "(loco.wheel_slip) and ((loco.traction_lock == 2) + (cab.parking_brake)) == 0"
+              "when": "(loco.wheel_slip) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake)) == 0"
             },
             {
               "type": "box",
               "at": [531, 575],
               "size": [350, 39],
               "colour": "#e8902a",
-              "when": "(loco.wheel_slip) and ((loco.traction_lock == 2) + (cab.parking_brake)) == 1"
+              "when": "(loco.wheel_slip) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake)) == 1"
             },
             {
               "type": "text",
@@ -1434,14 +1706,14 @@
               "size": 20,
               "align": "centre",
               "colour": "#ffffff",
-              "when": "(loco.wheel_slip) and ((loco.traction_lock == 2) + (cab.parking_brake)) == 1"
+              "when": "(loco.wheel_slip) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake)) == 1"
             },
             {
               "type": "box",
               "at": [531, 616],
               "size": [350, 39],
               "colour": "#e8902a",
-              "when": "(loco.wheel_slip) and ((loco.traction_lock == 2) + (cab.parking_brake)) == 2"
+              "when": "(loco.wheel_slip) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake)) == 2"
             },
             {
               "type": "text",
@@ -1450,14 +1722,14 @@
               "size": 20,
               "align": "centre",
               "colour": "#ffffff",
-              "when": "(loco.wheel_slip) and ((loco.traction_lock == 2) + (cab.parking_brake)) == 2"
+              "when": "(loco.wheel_slip) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake)) == 2"
             },
             {
               "type": "box",
               "at": [531, 534],
               "size": [350, 39],
               "colour": "#3f86e0",
-              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 0"
+              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 0"
             },
             {
               "type": "text",
@@ -1466,14 +1738,14 @@
               "size": 20,
               "align": "centre",
               "colour": "#ffffff",
-              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 0"
+              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 0"
             },
             {
               "type": "box",
               "at": [531, 575],
               "size": [350, 39],
               "colour": "#3f86e0",
-              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 1"
+              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 1"
             },
             {
               "type": "text",
@@ -1482,14 +1754,14 @@
               "size": 20,
               "align": "centre",
               "colour": "#ffffff",
-              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 1"
+              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 1"
             },
             {
               "type": "box",
               "at": [531, 616],
               "size": [350, 39],
               "colour": "#3f86e0",
-              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 2"
+              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 2"
             },
             {
               "type": "text",
@@ -1498,14 +1770,14 @@
               "size": 20,
               "align": "centre",
               "colour": "#ffffff",
-              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 2"
+              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 2"
             },
             {
               "type": "box",
               "at": [531, 534],
               "size": [350, 39],
               "colour": "#3f86e0",
-              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 0"
+              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 0"
             },
             {
               "type": "text",
@@ -1514,14 +1786,14 @@
               "size": 20,
               "align": "centre",
               "colour": "#ffffff",
-              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 0"
+              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 0"
             },
             {
               "type": "box",
               "at": [531, 575],
               "size": [350, 39],
               "colour": "#3f86e0",
-              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 1"
+              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 1"
             },
             {
               "type": "text",
@@ -1530,14 +1802,14 @@
               "size": 20,
               "align": "centre",
               "colour": "#ffffff",
-              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 1"
+              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 1"
             },
             {
               "type": "box",
               "at": [531, 616],
               "size": [350, 39],
               "colour": "#3f86e0",
-              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 2"
+              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 2"
             },
             {
               "type": "text",
@@ -1546,14 +1818,14 @@
               "size": 20,
               "align": "centre",
               "colour": "#ffffff",
-              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 2"
+              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 2"
             },
             {
               "type": "box",
               "at": [531, 534],
               "size": [350, 39],
               "colour": "#3f86e0",
-              "when": "(loco.brake.cylinder_pressure > 0.3) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 0"
+              "when": "(loco.brake.cylinder_pressure > 0.3) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 0"
             },
             {
               "type": "text",
@@ -1562,14 +1834,14 @@
               "size": 20,
               "align": "centre",
               "colour": "#ffffff",
-              "when": "(loco.brake.cylinder_pressure > 0.3) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 0"
+              "when": "(loco.brake.cylinder_pressure > 0.3) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 0"
             },
             {
               "type": "box",
               "at": [531, 575],
               "size": [350, 39],
               "colour": "#3f86e0",
-              "when": "(loco.brake.cylinder_pressure > 0.3) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 1"
+              "when": "(loco.brake.cylinder_pressure > 0.3) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 1"
             },
             {
               "type": "text",
@@ -1578,14 +1850,14 @@
               "size": 20,
               "align": "centre",
               "colour": "#ffffff",
-              "when": "(loco.brake.cylinder_pressure > 0.3) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 1"
+              "when": "(loco.brake.cylinder_pressure > 0.3) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 1"
             },
             {
               "type": "box",
               "at": [531, 616],
               "size": [350, 39],
               "colour": "#3f86e0",
-              "when": "(loco.brake.cylinder_pressure > 0.3) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 2"
+              "when": "(loco.brake.cylinder_pressure > 0.3) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 2"
             },
             {
               "type": "text",
@@ -1594,7 +1866,7 @@
               "size": 20,
               "align": "centre",
               "colour": "#ffffff",
-              "when": "(loco.brake.cylinder_pressure > 0.3) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 2"
+              "when": "(loco.brake.cylinder_pressure > 0.3) and ((cab.key < 2) + (loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 2"
             },
             {"type": "line", "at": [894, 522], "points": [[0, 0], [62, 0]], "line": 3, "colour": "#e2d21c", "when": "cab.sander"},
             {
@@ -1990,6 +2262,7 @@
       "Brake applied": "Bremse angelegt",
       "Parking brake applied": "Federspeicher angelegt",
       "Direction neutral": "Fahrtrichtung neutral",
+      "Key not turned": "Schlüssel nicht gedreht",
       "No line voltage": "Keine Fahrleitungsspannung",
       "Traction blocked: train brake": "Traktionssperre: Zugbremse",
       "Wheel slip": "Schleudern/Gleiten",
