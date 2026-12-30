@@ -162,6 +162,7 @@ def main(folder, quick):
     o = objects()
     os.makedirs(folder, exist_ok=True)
     textures.connect(bpy.data.materials["grille"], textures.picture("grille", textures.srgb(textures.slats()), folder, True))
+    textures.connect(bpy.data.materials["buffer"], textures.picture("buffer", textures.srgb(textures.buffers()), folder, True))
     if not quick:
         unwrap([o["equipment"], o["frame"], o["axle"]])
         print("SECONDS", round(time.time() - start))

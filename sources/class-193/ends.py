@@ -78,7 +78,7 @@ def buffer_side(m):
     m.prism(rect(-0.21, -0.17, 0.21, 0.17, 0.03, 3), U, (x, -9.205, z), (1, 0, 0), (0, 0, 1), 0.028, 0.004, tint=GREY, back=False)
     m.lathe([(0.135, 0), (0.135, 0.09), (0.125, 0.10), (0.105, 0.10), (0.105, 0.225), (0.15, 0.235), (0.15, 0.25)], U, (x, -9.23, z), (0, -1, 0), 24, 30, tint=CAST)
     head = rect(-0.275, -0.177, 0.275, 0.177, 0.065, 5)
-    m.prism(head, U, (x, -LENGTH / 2 + 0.034, z), (1, 0, 0), (0, 0, 1), 0.034, 0.008, tint=CAST, smooth=40)
+    m.prism(head, U, (x, -LENGTH / 2 + 0.0346, z), (1, 0, 0), (0, 0, 1), 0.034, 0.008, tint=CAST, smooth=40)
     for sx in (-1, 1):
         for sz in (-1, 1):
             bolt(m, (x + sx * 0.18, -9.233, z + sz * 0.135), (0, -1, 0), 0.016, 0.014)
@@ -253,8 +253,17 @@ def below(m):
     m.cable([(1.25, -2.28, 0.98), (1.28, -2.33, 0.72), (1.24, -2.45, 0.62), (1.20, -2.58, 0.78), (1.18, -2.60, 0.94)], 0.015, "rubber")
 
 
+def buffer_faces(m):
+    """What other buffers have rubbed bright, with grease in the middle: a picture of its own, a half for each side."""
+    face = ccw(rect(-0.267, -0.169, 0.267, 0.169, 0.057, 5))
+    for s, half in ((1, 0.0), (-1, 0.5)):
+        m.add([V(s * 0.875 + q[0], -LENGTH / 2, 1.05 + q[1]) for q in face], "buffer",
+              uv=[(half + (q[0] + 0.267) / 0.534 / 2, (q[1] + 0.169) / 0.338) for q in face])
+
+
 def build(m):
     both(m, buffer_side)
+    buffer_faces(m)
     middle(m)
     both(m, guard)
     both(m, nose_details)

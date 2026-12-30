@@ -189,6 +189,46 @@ def front(m):
 GREY, DARK, BLACK, SILVER = (0.075, 0.077, 0.080), (0.035, 0.036, 0.038), (0.012, 0.012, 0.013), (0.42, 0.43, 0.45)
 
 
+PANEL, WHITE = (0.46, 0.47, 0.46), (0.62, 0.62, 0.60)
+LAMPS = (1.862, 1.652)  # [3] heights of the upper and the lower lamp
+
+
+def eight(x, z1, z0, r, neck=0.062, n=12):
+    """Two circles above each other that flow together, [3]."""
+    top = z1 + r * np.sin(np.linspace(math.pi / 2, 0, n))
+    z = np.concatenate([top, np.linspace(z1, z0, n)[1:-1], z0 - r * np.sin(np.linspace(0, math.pi / 2, n))])
+    w = [np.sqrt(np.maximum(r * r - (z - c) ** 2, 0)) for c in (z1, z0)] + [np.where((z < z1) & (z > z0), neck, 0.0)]
+    w = sum(q ** 7 for q in w) ** (1 / 7)
+    return [(x - a, b) for a, b in zip(w, z)] + [(x + a, b) for a, b in list(zip(w, z))[-2:0:-1]]
+
+
+def diodes(m, c, r, inside="light_tail"):
+    """White disc with rings of small diodes. In its dark middle is the tail light (an estimate), or nothing. c: middle of its rear."""
+    ax, h = V(0, -1, 0), 0.028
+    m.lathe([(r, 0), (r, h), (0.034, h), (0.034, h - 0.014)], "underframe", c, ax, 28, 30, tint=WHITE)
+    m.lathe([(0.034, h - 0.014), (0.022, h - 0.007), (0.0, h - 0.004)], inside, c, ax, 14, 60)
+    for k in np.arange(0.043, r - 0.005, 0.0105):
+        n = round(2 * math.pi * k / 0.0125)
+        for i in range(n):
+            a = 2 * math.pi * (i + 0.5 * (round(k / 0.0105) % 2)) / n
+            p = c + V(k * math.cos(a), -h, k * math.sin(a))
+            foot = [p + 0.0045 * V(math.cos(b), 0, math.sin(b)) for b in np.arange(4) * math.pi / 2]
+            for q in range(4):
+                m.add([foot[q], foot[(q + 1) % 4], p + V(0, -0.004, 0)], "light_head")
+
+
+def seven_lenses(m, c, r):
+    """The lamp for the full beam: seven lenses in a dark disc with a ring of chrome, [3]."""
+    ax, h = V(0, -1, 0), 0.016
+    m.lathe([(r + 0.006, 0), (r + 0.006, h + 0.008), (r, h + 0.008), (r - 0.002, h)], "metal", c, ax, 28, 30)
+    m.lathe([(r - 0.002, h), (0, h)], "underframe", c, ax, 28, 30, tint=(0.10, 0.10, 0.10))
+    for i in range(7):
+        a = i * math.pi / 3
+        o = c + (V(0, -h, 0) if i == 6 else V(0.051 * math.cos(a), -h, 0.051 * math.sin(a)))
+        m.lathe([(0.0235, 0), (0.0225, 0.012), (0.020, 0.012), (0.009, 0.003)], "metal", o, ax, 14, 40)
+        m.lathe([(0.009, 0.003), (0.007, 0.008), (0, 0.010)], "light_head", o, ax, 8, 80)
+
+
 def corner(m):
     """The corner with its lamps, x > 0."""
     hl = [(split(1.483) + 0.013, 1.483), (QE - 0.15, 1.515), (QE - 0.125, 2.085), (split(1.985) + 0.013, 1.985)]
@@ -202,24 +242,20 @@ def corner(m):
     m.rim(lower, glass, "rubber", 0.035)
     # Everything in it looks straight ahead, so it is made as a plate in a plane that leans like the front
     bowl = offset(lower, -0.035)
-    lamps = [(1.862, 0.097), (1.652, 0.097)]
     qm = float(np.interp(1.195, _c[:, 0], _l)) + MASK
-    holes = [circle(qm, z, r, 20) for z, r in lamps]
-    m.surface(bowl, glass, "underframe", holes=holes, step=(0.045, 0.1), tint=SILVER)
-    for k, (z, r) in enumerate(lamps):
-        ring = np.array([bowl(*q) for q in circle(qm, z, r, 20)])
-        c = V(1.195, ring[:, 1].max() + 0.02, z)
-        inner = np.array([c + V(math.cos(2 * math.pi * i / 20), 0, math.sin(2 * math.pi * i / 20)) * r * 0.93 for i in range(20)])
-        m.grid(np.array([ring, inner]), "underframe", closed_v=True, tint=SILVER, flip=True)
-        ax, o = V(0, -1, 0), c
-        # A bowl of chrome and the lens in it
-        m.lathe([(0.0, -0.045), (r * 0.4, -0.04), (r * 0.7, -0.025), (r * 0.93, 0.0)][::-1], "metal", o, ax, 20, 80)
-        if k == 0:
-            m.lathe([(0.034, -0.045), (0.034, 0.0), (0.026, 0.010), (0.0, 0.014)], "light_head", o, ax, 12, 60)
-        else:
-            # Many small diodes; the red ones are the tail light
-            m.lathe([(r * 0.90, -0.012), (r * 0.88, 0.0), (0.030, 0.0), (0.028, -0.01)], "light_head", o, ax, 20)
-            m.lathe([(0.028, -0.01), (0.026, 0.002), (0.0, 0.004)], "light_tail", o, ax, 12, 60)
+    hollow8 = eight(qm, *LAMPS, 0.108)
+    m.surface(bowl, glass, "underframe", holes=[hollow8], step=(0.045, 0.1), tint=PANEL)
+    # The hollow goes straight back from the line on the curved panel to a flat bottom
+    ring = np.array([bowl(*q) for q in hollow8])
+    back = ring[:, 1].max() + 0.03
+    foot = ring.copy()
+    foot[:, 1] = back
+    m.grid(np.array([ring, foot]), "underframe", closed_v=True, tint=PANEL, flip=True)
+    pts, tris = triangulate([(p[0], p[2]) for p in foot])
+    for t in tris:
+        m.add([V(pts[a][0], back, pts[a][1]) for a in t], "underframe", tint=PANEL)
+    seven_lenses(m, V(bowl(qm, LAMPS[0])[0], back, LAMPS[0]), 0.080)
+    diodes(m, V(bowl(qm, LAMPS[1])[0], back, LAMPS[1]), 0.090)
     # The handrail beside it
     n = lambda q, z, d: offset(lower, d)(q, z)
     a, b, q = 2.30, 1.47, QE - 0.035
@@ -252,23 +288,25 @@ def screens(m):
     for q in p:
         m.surface(offset(upper, -0.004), q, "glass", step=(0.2, 0.16))
         m.rim(upper, q, "rubber", 0.05)
-    # The third headlamp stands upright in a box in the slope
-    back, z0, z1 = upper(0, l1)[1] - 0.075, upper(0, l0)[2], upper(0, l1)[2]
-    n = len(ccw(lamp))
-    L = [upper(*q) for q in ccw(lamp)]
-    f = 0.0
-    for i in range(n):
-        p0, p1 = L[i], L[(i + 1) % n]
-        q0, q1 = V(p0[0], back + f, max(p0[2], z0 - 0.01)), V(p1[0], back + f, max(p1[2], z0 - 0.01))
-        w4 = np.array([p0, p1, q1, q0])
-        if newell(w4) @ (V(0, back, (z0 + z1) / 2) - w4.mean(0)) < 0:
+    # The third headlamp stands upright in a box behind glass in the slope
+    glass = inset(lamp, 0.014)
+    m.surface(upper, lamp, "rubber", holes=[glass], step=(0.2, 0.2))
+    m.surface(offset(upper, -0.002), glass, "lamp_glass", step=(0.2, 0.2))
+    L = [upper(*q) for q in ccw(glass)]
+    back, z0, z1 = max(p[1] for p in L) + 0.012, min(p[2] for p in L), max(p[2] for p in L)
+    foot = [V(p[0], back, p[2]) for p in L]
+    middle = V(0, back, (z0 + z1) / 2)
+    for i in range(len(L)):
+        j = (i + 1) % len(L)
+        w4 = np.array([L[i], L[j], foot[j], foot[i]])
+        if newell(w4) @ (middle - w4.mean(0)) < 0:
             w4 = w4[::-1]
-        m.add(w4, "underframe", tint=SILVER)
-    zt = upper(w, l1)[2] - 0.004
-    m.add([V(-w, back, z0 - 0.02), V(w, back, z0 - 0.02), V(w, back, zt), V(-w, back, zt)], "underframe", tint=SILVER)
-    c = V(0, back, (z0 + z1) / 2 + 0.005)
-    m.lathe([(0.088, 0), (0.088, 0.02), (0.076, 0.02)], "metal", c, (0, -1, 0), 20)
-    m.lathe([(0.076, 0.02), (0.04, 0.03), (0, 0.034)], "light_head", c, (0, -1, 0), 20, 80)
+        m.add(w4, "underframe", tint=PANEL)
+        m.add(w4[::-1], "interior")
+    foot = foot if newell(np.array(foot))[1] < 0 else foot[::-1]
+    m.add(foot, "underframe", tint=PANEL)
+    m.add(foot[::-1], "interior")
+    diodes(m, middle, 0.086, "glass")
     # Edge at the rear, down to the roof behind it
     n = len(sides)
 
@@ -400,7 +438,7 @@ def interior(m):
     d = 0.045
     inn = lambda f: offset(f, -d)
     back, floor, ceiling = -6.02, 1.62, 3.66
-    m.surface(inn(upper), [(-MASK, 0.02), (MASK, 0.02), (MASK, S_END), (-MASK, S_END)], "interior", holes=[inset(p, -0.004) for p in panes()], step=(0.3, 0.3), flip=True, tint=c)
+    m.surface(inn(upper), [(-MASK, 0.02), (MASK, 0.02), (MASK, S_END), (-MASK, S_END)], "interior", holes=[inset(p, -0.004) for p in panes()] + [rect(-LAMP_BOX[0], LAMP_BOX[1], LAMP_BOX[0], LAMP_BOX[2])], step=(0.3, 0.3), flip=True, tint=c)
 
     def half(h):
         n = len(CHEEK)
