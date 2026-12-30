@@ -4,5 +4,6 @@
   "name": "Flexi-Train",
   "authors": ["Weltgleis"],
   "license": "CC-BY-SA-4.0",
-  "language": "de"
+  "language": "de",
+  "wear": { "from": 0.1, "to": 0.5 }
 }

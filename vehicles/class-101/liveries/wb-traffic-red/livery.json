@@ -9,5 +9,6 @@
     "roof": "#8d9296",
     "bands": [ { "from": 1.05, "to": 1.25, "colour": "#d9dadb" } ],
     "text": "WB"
-  }
+  },
+  "wear": { "from": 0, "to": 0.5 }
 }
