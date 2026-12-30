@@ -13,6 +13,7 @@ import bpy
 import numpy as np
 import body
 import bogie
+import cab
 import ends
 import roof
 import scene
@@ -20,24 +21,23 @@ import textures
 from measures import *
 from shapes import *
 
-UNDER = "underframe"
+UNDER, GLASS = "underframe", ("glass", "lamp_glass")
 
 
 def shapes():
     """All parts, each of them divided into what has the texture `underframe` and the rest."""
-    end, inside_end = Mesh(), Mesh()
-    body.build(end, inside_end)
+    end = Mesh()
+    body.build(end)
     ends.build(end)
     roof.cab_top(end)
-    whole, inside = Mesh(), Mesh()
+    whole = Mesh()
     for m in (None, TURN):
         whole.extend(end, m)
-        inside.extend(inside_end, m)
     roof.build(whole)
     frame, axle = Mesh(), Mesh()
     bogie.frame(frame)
     bogie.wheelset(axle)
-    return whole, inside, frame, axle
+    return whole, frame, axle
 
 
 def only(shape, test):
@@ -47,15 +47,20 @@ def only(shape, test):
 
 
 def objects():
-    whole, inside, frame, axle = shapes()
-    n = [s.triangles() for s in (whole, inside, frame, axle)]
-    print("TRIANGLES body", n[0], "interior", n[1], "bogie", n[2], "wheelset", n[3], "all", n[0] + n[1] + 2 * n[2] + 4 * n[3])
+    whole, frame, axle = shapes()
+    base, inside, sheet = cab.build()
+    # Meshes that are used more than once count only once in the file, but the game draws all of them.
+    n = [whole.triangles(), base.triangles() + sum(p[1].triangles() for p in inside), frame.triangles(), axle.triangles()]
+    print("TRIANGLES body", n[0], "cab", n[1], "bogie", n[2], "wheelset", n[3], "file", sum(n), "all", n[0] + 2 * (n[1] + n[2]) + 4 * n[3])
     o = {
         "body": scene.make("body", only(whole, lambda m: m == "paint"), textures.place),
         "equipment": scene.make("equipment", only(whole, lambda m: m == UNDER)),
-        "fittings": scene.make("fittings", only(whole, lambda m: m not in ("paint", UNDER))),
-        "interior": scene.make("interior", inside),
+        "fittings": scene.make("fittings", only(whole, lambda m: m not in ("paint", UNDER, *GLASS))),
+        # Of its own, because glass must not cast shadows
+        "glass": scene.make("glass", only(whole, lambda m: m in GLASS)),
+        "sheet": sheet,
     }
+    cabs(o, base, inside)
     parts = {"frame": (only(frame, lambda m: m == UNDER), 0, 0), "cables": (only(frame, lambda m: m != UNDER), 0, 0),
              "axle_1": (axle, -WHEELBASE / 2, WHEEL), "axle_2": (axle, WHEELBASE / 2, WHEEL)}
     for name, y, turned in (("front", -PIVOTS / 2, 0.0), ("rear", PIVOTS / 2, math.pi)):
@@ -74,8 +79,26 @@ def objects():
     return o
 
 
-def unwrap(parts):
-    """One layout without overlaps for everything with the texture `underframe`."""
+def cabs(o, base, parts):
+    """The cab at the front, and the same turned round at the rear. The game knows their parts by their names."""
+    front, rear = scene.empty("cab_front", (0, 0, 0)), scene.empty("cab_rear", (0, 0, 0), math.pi)
+    o["cab"] = scene.make("cab_room", only(base, lambda m: m == "cab"), parent=front)
+    o["cab_parts"] = [scene.make("cab_fixed", only(base, lambda m: m != "cab"), parent=front)]
+    for name, shape, place in parts:
+        p = scene.make(name, shape, parent=front)
+        p.matrix_local = place
+        o["cab_parts"].append(p)
+    o["cab_parts"].append(scene.empty("driver_eye", cab.EYE, parent=front))
+    o["cab_rear"] = []
+    for p in [o["cab"], *o["cab_parts"]]:
+        other = p.copy()
+        bpy.context.collection.objects.link(other)
+        other.parent = rear
+        o["cab_rear"].append(other)
+
+
+def unwrap(parts, what="UNWRAPPED", size=4096):
+    """One layout without overlaps for all of these parts."""
     for o in bpy.context.scene.objects:
         o.select_set(o in parts)
     bpy.context.view_layer.objects.active = parts[0]
@@ -93,7 +116,7 @@ def unwrap(parts):
             a, b, c = (np.array(uv[i].vector) for i in t.loops)
             area += abs((b - a)[0] * (c - a)[1] - (b - a)[1] * (c - a)[0]) / 2
             world += t.area
-    print(f"UNWRAPPED {area:.0%} of the texture used, {math.sqrt(area / world) * ATLAS:.0f} pixels for a metre")
+    print(f"{what} {area:.0%} of the texture used, {math.sqrt(area / world) * size:.0f} pixels for a metre")
 
 
 ATLAS = 4096
@@ -154,6 +177,32 @@ def underframe(o, folder):
     textures.connect(m, textures.picture("underframe", textures.srgb(colour), folder, True, "JPEG"), textures.picture("underframe_orm", orm, folder, kind="JPEG"))
 
 
+def room(o, folder):
+    """The cab: its colours, with the shadows in its corners."""
+    m = bpy.data.materials["cab"]
+    layers = {}
+    world = bpy.context.scene.world.light_settings
+    for what in ("ao", "open", "tint", "place"):
+        img = textures.blank(what, 2048)
+        if what in ("ao", "open"):
+            # Dirt and shade in the corners, and how much of the sky comes in through the windows
+            world.distance = 0.4 if what == "ao" else 30
+            textures.bake([o["cab"]], img, "AO", 96)
+        else:
+            textures.glow(m, what)
+            textures.bake([o["cab"]], img, "EMIT", 1)
+        layers[what] = textures.numbers(img)
+    ao = np.where(layers["ao"][..., 3] > 0, layers["ao"][..., 0], 1.0)
+    p = layers["place"][..., :3] - 20
+    fine = textures.clouds(p, 60.0, 3)
+    light = np.where(layers["open"][..., 3] > 0, layers["open"][..., 0], 0.5)
+    print("SKY", round(float(light[layers["open"][..., 3] > 0].mean()), 2))
+    colour = layers["tint"][..., :3] * (0.55 + 0.45 * ao)[..., None] * (0.99 + 0.02 * fine[..., None])
+    # Light walls throw most of the light on, so it does not get as dark as the sky alone would leave it.
+    orm = np.stack([np.clip(0.50 + 0.9 * light, 0, 1), 0.66 + 0.04 * fine, np.zeros_like(ao)], 2)
+    textures.connect(m, textures.picture("cab", textures.srgb(colour), folder, True, "JPEG"), textures.picture("cab_orm", orm, folder, kind="JPEG"))
+
+
 def main(folder, quick):
     start = time.time()
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -163,23 +212,32 @@ def main(folder, quick):
     os.makedirs(folder, exist_ok=True)
     textures.connect(bpy.data.materials["grille"], textures.picture("grille", textures.srgb(textures.slats()), folder, True))
     textures.connect(bpy.data.materials["buffer"], textures.picture("buffer", textures.srgb(textures.buffers()), folder, True))
+    # Shade, roughness and metal are the same everywhere on the panels.
+    even = np.ones((8, 8, 3), np.float32) * np.array([0.45, 0.68, 0.0])
+    textures.connect(bpy.data.materials["cab_panel"], textures.picture("cab_panel", o["sheet"][::-1], folder, True), textures.picture("cab_panel_orm", even, folder))
     if not quick:
         unwrap([o["equipment"], o["frame"], o["axle"]])
         print("SECONDS", round(time.time() - start))
+        unwrap([o["cab"]], "CAB", 2048)
         # What is transparent casts no shadow; the cab would only cost time.
-        for hidden in ("fittings", "interior"):
-            o[hidden].hide_render = True
+        inside = [o["cab"], *o["cab_parts"], *o["cab_rear"]]
+        for hidden in [o["fittings"], o["glass"], *inside]:
+            hidden.hide_render = True
         paint(o["body"], folder)
         print("SECONDS", round(time.time() - start))
         underframe(o, folder)
-        for hidden in ("fittings", "interior"):
-            o[hidden].hide_render = False
+        outside = [p for p in bpy.context.scene.objects if p not in inside]
+        for p in bpy.context.scene.objects:
+            p.hide_render = p in outside or p in o["cab_rear"]
+        room(o, folder)
+        for p in bpy.context.scene.objects:
+            p.hide_render = False
         print("SECONDS", round(time.time() - start))
     else:
-        for name in ("tint",):
-            m = bpy.data.materials[UNDER]
+        for name in (UNDER, "cab"):
+            m = bpy.data.materials[name]
             a = m.node_tree.nodes.new("ShaderNodeAttribute")
-            a.attribute_name = name
+            a.attribute_name = "tint"
             m.node_tree.links.new(a.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
     for i in list(bpy.data.images):
         if i.users == 0 or not i.filepath_raw:

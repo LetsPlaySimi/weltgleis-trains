@@ -432,54 +432,9 @@ def cheeks(m):
 
 # ---- What can be seen through the glass, until there is a real cab
 
-def interior(m):
-    """Walls, desk and seats, dark. Seen from inside, the outer skin has no back."""
-    c = (0.10, 0.105, 0.11)
-    d = 0.045
-    inn = lambda f: offset(f, -d)
-    back, floor, ceiling = -6.02, 1.62, 3.66
-    m.surface(inn(upper), [(-MASK, 0.02), (MASK, 0.02), (MASK, S_END), (-MASK, S_END)], "interior", holes=[inset(p, -0.004) for p in panes()] + [rect(-LAMP_BOX[0], LAMP_BOX[1], LAMP_BOX[0], LAMP_BOX[2])], step=(0.3, 0.3), flip=True, tint=c)
-
-    def half(h):
-        n = len(CHEEK)
-        P = CHEEK[:, ::2].copy()
-        P[..., 0] -= d
-        P[..., 1] += d * 0.6
-        P[..., 2] -= d * 0.5
-        h.grid(P[::2] if n % 2 else P, "interior", tint=c)
-        s = np.array([[V(p[0] - d, y, p[2] - d * 0.5) for p in SECTION[::2]] for y in (SEAM - 0.05, back)])
-        h.grid(s, "interior", tint=c)
-        line = [(-8.62, floor), (back, floor), (back, SHOULDER), (SEAM, SHOULDER)] + SIDE_LINE[::-1][1:]
-        win = inset(rect(*DOOR_WINDOW, 0.07, 4), 0.03)
-        h.surface(lambda y, z: V(SIDE - d, y, z), line, "interior", holes=[win], step=(9, 9), flip=True, tint=c)
-        # The ceiling as wide as the roof there, and up to the front, which is higher
-        arch = sorted((p[0] - d, p[2] - d * 0.5) for p in SECTION if p[0] > d)
-        x = float(np.interp(-ceiling, [-q[1] for q in arch], [q[0] for q in arch]))
-        h.add([V(0, back, ceiling), V(x, back, ceiling), V(x, SEAM - 0.06, ceiling), V(0, SEAM - 0.06, ceiling)], "interior", tint=c)
-        over = [V(q, SEAM - 0.06, z) for q, z in [(0.0, arch[0][1])] + arch if z > ceiling]
-        for q, w in zip(over, over[1:] + [V(x, SEAM - 0.06, ceiling)]):
-            f = [V(q[0], q[1], ceiling), V(w[0], w[1], ceiling), w, q]
-            h.add(f if newell(np.array(f))[1] < 0 else f[::-1], "interior", tint=c)
-        # A seat
-        for dx in (0,):
-            x, y = 0.62, -7.35
-            h.box((x - 0.25, y - 0.25, 2.05), (x + 0.25, y + 0.25, 2.17), "interior", 0.03, tint=DARK)
-            h.box((x - 0.24, y + 0.2, 2.17), (x + 0.24, y + 0.32, 2.85), "interior", 0.03, tint=DARK)
-            h.box((x - 0.15, y + 0.2, 2.86), (x + 0.15, y + 0.29, 3.05), "interior", 0.03, tint=DARK)
-            h.box((x - 0.08, y - 0.08, floor), (x + 0.08, y + 0.08, 2.05), "interior", tint=DARK)
-
-    both(m, half)
-    m.add([V(-1.37, back, floor), V(1.37, back, floor), V(1.37, back, 3.33), V(1.10, back, 3.72), V(-1.10, back, 3.72), V(-1.37, back, 3.33)], "interior", tint=c)
-    m.add([V(-1.38, back, floor), V(-1.38, -8.45, floor), V(1.38, -8.45, floor), V(1.38, back, floor)], "interior", tint=DARK)
-    # The desk
-    desk = [(-8.70, floor), (-8.15, floor), (-8.15, 2.28), (-8.38, 2.42), (-8.62, 2.47), (-8.70, 2.52), (-8.90, 2.50)]
-    m.prism(desk, "interior", (-1.0, 0, 0), (0, 1, 0), (0, 0, 1), 2.0, 0.0, tint=(0.05, 0.052, 0.056))
-
-
-def build(m, inside_m):
+def build(m):
     """One end of the vehicle, the one towards -Y, up to the middle."""
     front(m)
     both(m, cheeks)
     both(m, side)
     both(m, cab_roof)
-    interior(inside_m)

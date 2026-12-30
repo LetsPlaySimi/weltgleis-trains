@@ -1,0 +1,2022 @@
+{
+  "format": 1,
+  "variables": [
+    {"name": "headlamps", "min": -1, "max": 1, "whole": true},
+    {"name": "cab_light", "min": 0, "max": 1, "whole": true},
+    {"name": "pantograph", "min": 0, "max": 1, "whole": true},
+    {"name": "main_switch", "min": 0, "max": 1, "whole": true},
+    {"name": "train_power", "min": 0, "max": 1, "whole": true},
+    {"name": "train_control", "min": 0, "max": 1, "whole": true},
+    {"name": "compressor", "min": 0, "max": 1, "whole": true}
+  ],
+  "controls": [
+    {
+      "part": "lever_afb",
+      "kind": "lever",
+      "name": "Speed of the automatic drive (km/h)",
+      "variable": "cab.afb.speed_kmh",
+      "positions": [0],
+      "turn": {"axis": "x", "points": [[0, -38], [230, 38]]}
+    },
+    {
+      "part": "lever_power",
+      "kind": "lever",
+      "name": "Traction and electric brake",
+      "variable": "cab.combined_lever",
+      "positions": [0],
+      "turn": {"axis": "x", "points": [[-1, -38], [0, 0], [1, 38]]}
+    },
+    {
+      "part": "lever_brake",
+      "kind": "lever",
+      "name": "Train brake",
+      "variable": "cab.brake_lever",
+      "positions": [0, -1, 1, 2],
+      "turn": {"axis": "x", "points": [[-1, 36], [0, 24], [1, -26], [2, -40]]}
+    },
+    {
+      "part": "lever_direct",
+      "kind": "lever",
+      "name": "Direct brake",
+      "variable": "cab.direct_brake",
+      "positions": [0],
+      "turn": {"axis": "x", "points": [[0, 0], [1, -24]]}
+    },
+    {
+      "part": "button_forward",
+      "kind": "button",
+      "name": "Forwards",
+      "press": [{"set": "cab.reverser", "to": "1"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "button_neutral",
+      "kind": "button",
+      "name": "Neutral",
+      "press": [{"set": "cab.reverser", "to": "0"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "button_reverse",
+      "kind": "button",
+      "name": "Backwards",
+      "press": [{"set": "cab.reverser", "to": "-1"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "switch_sand",
+      "kind": "button",
+      "name": "Sand",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]},
+      "press": [{"set": "cab.sander", "to": "1"}],
+      "release": [{"set": "cab.sander", "to": "0"}]
+    },
+    {
+      "part": "button_parking_on",
+      "kind": "button",
+      "name": "Apply the parking brake",
+      "press": [{"set": "cab.parking_brake", "to": "1"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "button_parking_off",
+      "kind": "button",
+      "name": "Release the parking brake",
+      "press": [{"set": "cab.parking_brake", "to": "0"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "button_emergency",
+      "kind": "button",
+      "name": "Emergency brake",
+      "press": [{"set": "cab.brake_lever", "to": "2"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.009]]}
+    },
+    {
+      "part": "switch_release",
+      "kind": "button",
+      "name": "Release the brake of the locomotive (not simulated yet)",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
+    },
+    {"part": "switch_horn", "kind": "button", "name": "Horn (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}},
+    {
+      "part": "switch_lamps",
+      "kind": "switch",
+      "name": "Headlamps (not simulated yet)",
+      "variable": "cab.own.headlamps",
+      "positions": [0, 1, -1],
+      "turn": {"axis": "x", "points": [[-1, -18], [1, 18]]}
+    },
+    {
+      "part": "switch_light",
+      "kind": "switch",
+      "name": "Light in the cab (not simulated yet)",
+      "variable": "cab.own.cab_light",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
+    },
+    {
+      "part": "switch_pantograph",
+      "kind": "switch",
+      "name": "Pantograph (not simulated yet)",
+      "variable": "cab.own.pantograph",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
+    },
+    {
+      "part": "switch_main",
+      "kind": "switch",
+      "name": "Main switch (not simulated yet)",
+      "variable": "cab.own.main_switch",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
+    },
+    {
+      "part": "switch_heating",
+      "kind": "switch",
+      "name": "Power for the coaches (not simulated yet)",
+      "variable": "cab.own.train_power",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, 45], [1, -45]]}
+    },
+    {
+      "part": "switch_train_control",
+      "kind": "switch",
+      "name": "Continuous train control (not simulated yet)",
+      "variable": "cab.own.train_control",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, -90], [1, 0]]}
+    },
+    {
+      "part": "switch_compressor",
+      "kind": "switch",
+      "name": "Air compressor (not simulated yet)",
+      "variable": "cab.own.compressor",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, 60], [1, -60]]}
+    },
+    {
+      "part": "button_pzb_order",
+      "kind": "button",
+      "name": "Train protection: order (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "switch_pzb_free",
+      "kind": "button",
+      "name": "Train protection: free (not simulated yet)",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
+    },
+    {
+      "part": "switch_pzb_watchful",
+      "kind": "button",
+      "name": "Train protection: acknowledge (not simulated yet)",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
+    },
+    {
+      "part": "button_doors_left",
+      "kind": "button",
+      "name": "Doors on the left (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "button_doors_close",
+      "kind": "button",
+      "name": "Close the doors (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "button_doors_right",
+      "kind": "button",
+      "name": "Doors on the right (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "button_overcharge",
+      "kind": "button",
+      "name": "Equalise the brake pipe (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    },
+    {
+      "part": "button_brake_off",
+      "kind": "button",
+      "name": "Cut out the driver's brake valve (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+    }
+  ],
+  "lamps": [
+    {"part": "lamp_forward", "on": "cab.reverser == 1", "colour": "#eef4ff"},
+    {"part": "lamp_neutral", "on": "cab.reverser == 0", "colour": "#eef4ff"},
+    {"part": "lamp_reverse", "on": "cab.reverser == -1", "colour": "#eef4ff"},
+    {"part": "lamp_parking", "on": "cab.parking_brake", "colour": "#ff3020"}
+  ],
+  "screens": [
+    {
+      "part": "screen_ccd",
+      "id": "ccd",
+      "size": [1024, 768],
+      "background": "#17386e",
+      "always": [
+        {"type": "text", "at": [18, 722], "text": "Main", "size": 23, "colour": "#e4e9ee"},
+        {"type": "text", "at": [258, 722], "text": "Data", "size": 23, "align": "centre", "colour": "#e4e9ee"}
+      ],
+      "pages": {
+        "main": {
+          "keys": {"ccd_key_1": [{"page": "main"}], "ccd_key_3": [{"page": "data"}]},
+          "elements": [
+            {"type": "line", "at": [85, 0], "points": [[0, 0], [0, 674]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [530, 0], "points": [[0, 0], [0, 674]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "box", "at": [387, 8], "size": [141, 26], "line": 2, "colour": "#b9c6d6"},
+            {"type": "text", "at": [457, 29], "text": "{world.time_of_day:time}", "size": 22, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "box", "at": [92, 36], "size": [61, 61], "line": 2, "colour": "#b9c6d6"},
+            {"type": "box", "at": [465, 36], "size": [61, 61], "line": 2, "colour": "#b9c6d6"},
+            {"type": "box", "at": [93, 409], "size": [55, 55], "line": 2, "colour": "#b9c6d6"},
+            {"type": "box", "at": [470, 409], "size": [55, 55], "line": 2, "colour": "#b9c6d6"},
+            {"type": "box", "at": [262, 357], "size": [99, 53], "line": 2, "colour": "#b9c6d6"},
+            {"type": "line", "at": [295, 357], "points": [[0, 0], [0, 53]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [328, 357], "points": [[0, 0], [0, 53]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [85, 470], "points": [[0, 0], [877, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [85, 533], "points": [[0, 0], [877, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [148, 470], "points": [[0, 0], [0, 63]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [212, 470], "points": [[0, 0], [0, 63]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [276, 470], "points": [[0, 0], [0, 63]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [340, 470], "points": [[0, 0], [0, 63]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [404, 470], "points": [[0, 0], [0, 63]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [467, 470], "points": [[0, 0], [0, 63]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [594, 470], "points": [[0, 0], [0, 63]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [657, 470], "points": [[0, 0], [0, 63]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [721, 470], "points": [[0, 0], [0, 63]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [785, 470], "points": [[0, 0], [0, 63]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [849, 470], "points": [[0, 0], [0, 63]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [884, 470], "points": [[0, 0], [0, 63]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [0, 430], "points": [[0, 0], [85, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [0, 511], "points": [[0, 0], [85, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [0, 552], "points": [[0, 0], [85, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [0, 593], "points": [[0, 0], [85, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "line", "at": [0, 633], "points": [[0, 0], [85, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "box", "at": [530, 533], "size": [352, 41], "line": 2, "colour": "#b9c6d6"},
+            {"type": "box", "at": [530, 574], "size": [352, 41], "line": 2, "colour": "#b9c6d6"},
+            {"type": "box", "at": [530, 615], "size": [352, 41], "line": 2, "colour": "#b9c6d6"},
+            {"type": "line", "at": [882, 590], "points": [[0, 0], [80, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "box", "at": [900, 614], "size": [62, 60], "line": 2, "colour": "#b9c6d6"},
+            {
+              "type": "dial",
+              "at": [312, 236],
+              "radius": 194,
+              "value": "loco.speed_kmh",
+              "min": 0,
+              "max": 220,
+              "from": -140,
+              "to": 140,
+              "step": 5,
+              "numbers": 20,
+              "numberSize": 23,
+              "colour": "#e4e9ee",
+              "needleColour": "#d3dade",
+              "marks": [{"value": "cab.afb.speed_kmh", "colour": "#3f86e0", "when": "cab.afb.speed_kmh > 0"}]
+            },
+            {"type": "box", "at": [273, 197], "size": [78, 78], "round": 39, "colour": "#d3dade"},
+            {"type": "text", "at": [312, 246], "text": "{loco.speed_kmh:0}", "size": 28, "align": "centre", "colour": "#17263c"},
+            {"type": "box", "at": [279, 305], "size": [66, 33], "line": 2, "colour": "#b9c6d6"},
+            {"type": "text", "at": [312, 330], "text": "km/h", "size": 25, "align": "centre", "colour": "#e4e9ee"},
+            {
+              "type": "line",
+              "at": [746, 60],
+              "points": [[0, 0], [-18.7, 1], [-37.2, 3.8], [-27.1, 52.8], [-13.6, 50.7], [0, 50]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [708.8, 63.8],
+              "points": [[0, 0], [-18.1, 4.7], [-35.7, 11.2], [-15.9, 57.2], [-3.1, 52.4], [10.1, 49]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [673.1, 75],
+              "points": [[0, 0], [-16.8, 8.3], [-32.7, 18.2], [-4, 59.2], [7.6, 51.9], [19.8, 45.9]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [640.5, 93.3],
+              "points": [[0, 0], [-14.8, 11.5], [-28.3, 24.5], [8.1, 58.8], [17.9, 49.3], [28.7, 41]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [612.2, 117.7],
+              "points": [[0, 0], [-12.1, 14.3], [-22.8, 29.7], [19.8, 55.9], [27.5, 44.7], [36.4, 34.3]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [589.4, 147.4],
+              "points": [[0, 0], [-9, 16.4], [-16.3, 33.7], [30.7, 50.8], [36, 38.2], [42.6, 26.2]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [573.1, 181.1],
+              "points": [[0, 0], [-5.5, 17.9], [-9.2, 36.3], [40.3, 43.5], [43, 30.1], [47, 17.1]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [563.9, 217.3],
+              "points": [[0, 0], [-1.8, 18.6], [-1.6, 37.4], [48.3, 34.5], [48.2, 20.8], [49.5, 7.2]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [562.3, 254.7],
+              "points": [[0, 0], [2, 18.6], [6, 36.9], [54.3, 24], [51.4, 10.6], [49.9, -2.9]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [568.3, 291.6],
+              "points": [[0, 0], [5.8, 17.8], [13.3, 35], [58, 12.5], [52.5, 0], [48.3, -12.9]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [581.6, 326.6],
+              "points": [[0, 0], [9.2, 16.3], [20.1, 31.5], [59.3, 0.5], [51.4, -10.6], [44.7, -22.4]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [601.7, 358.1],
+              "points": [[0, 0], [12.3, 14.1], [26.1, 26.8], [58.2, -11.5], [48.2, -20.8], [39.2, -31]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [746, 60],
+              "points": [[0, 0], [-9.4, 0.2], [-6.8, 50.2], [0, 50]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 2500"
+            },
+            {
+              "type": "line",
+              "at": [736.6, 60.2],
+              "points": [[0, 0], [-9.3, 0.7], [-4.3, 50.5], [2.5, 49.9]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 7500"
+            },
+            {
+              "type": "line",
+              "at": [727.3, 61],
+              "points": [[0, 0], [-9.3, 1.2], [-1.7, 50.6], [5.1, 49.7]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 12500"
+            },
+            {
+              "type": "line",
+              "at": [718, 62.1],
+              "points": [[0, 0], [-9.2, 1.7], [0.9, 50.6], [7.6, 49.4]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 17500"
+            },
+            {
+              "type": "line",
+              "at": [708.8, 63.8],
+              "points": [[0, 0], [-9.1, 2.1], [3.5, 50.5], [10.1, 49]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 22500"
+            },
+            {
+              "type": "line",
+              "at": [699.7, 65.9],
+              "points": [[0, 0], [-9, 2.6], [6, 50.3], [12.6, 48.4]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 27500"
+            },
+            {
+              "type": "line",
+              "at": [690.7, 68.5],
+              "points": [[0, 0], [-8.9, 3], [8.6, 49.9], [15, 47.7]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 32500"
+            },
+            {
+              "type": "line",
+              "at": [681.8, 71.6],
+              "points": [[0, 0], [-8.7, 3.5], [11.1, 49.4], [17.4, 46.9]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 37500"
+            },
+            {
+              "type": "line",
+              "at": [673.1, 75],
+              "points": [[0, 0], [-8.5, 3.9], [13.6, 48.8], [19.8, 45.9]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 42500"
+            },
+            {
+              "type": "line",
+              "at": [664.6, 79],
+              "points": [[0, 0], [-8.3, 4.4], [16.1, 48], [22.1, 44.8]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 47500"
+            },
+            {
+              "type": "line",
+              "at": [656.3, 83.3],
+              "points": [[0, 0], [-8.1, 4.8], [18.5, 47.1], [24.4, 43.7]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 52500"
+            },
+            {
+              "type": "line",
+              "at": [648.3, 88.1],
+              "points": [[0, 0], [-7.8, 5.2], [20.9, 46.1], [26.6, 42.4]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 57500"
+            },
+            {
+              "type": "line",
+              "at": [640.5, 93.3],
+              "points": [[0, 0], [-7.5, 5.6], [23.2, 45], [28.7, 41]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 62500"
+            },
+            {
+              "type": "line",
+              "at": [632.9, 98.8],
+              "points": [[0, 0], [-7.2, 5.9], [25.5, 43.8], [30.7, 39.4]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 67500"
+            },
+            {
+              "type": "line",
+              "at": [625.7, 104.8],
+              "points": [[0, 0], [-6.9, 6.3], [27.6, 42.4], [32.7, 37.8]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 72500"
+            },
+            {
+              "type": "line",
+              "at": [618.8, 111.1],
+              "points": [[0, 0], [-6.6, 6.6], [29.8, 41], [34.6, 36.1]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 77500"
+            },
+            {
+              "type": "line",
+              "at": [612.2, 117.7],
+              "points": [[0, 0], [-6.3, 7], [31.8, 39.4], [36.4, 34.3]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 82500"
+            },
+            {
+              "type": "line",
+              "at": [605.9, 124.7],
+              "points": [[0, 0], [-5.9, 7.3], [33.8, 37.7], [38.1, 32.4]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 87500"
+            },
+            {
+              "type": "line",
+              "at": [600, 132],
+              "points": [[0, 0], [-5.5, 7.6], [35.7, 36], [39.7, 30.4]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 92500"
+            },
+            {
+              "type": "line",
+              "at": [594.5, 139.6],
+              "points": [[0, 0], [-5.1, 7.8], [37.4, 34.1], [41.2, 28.4]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 97500"
+            },
+            {
+              "type": "line",
+              "at": [589.4, 147.4],
+              "points": [[0, 0], [-4.7, 8.1], [39.1, 32.1], [42.6, 26.2]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 102500"
+            },
+            {
+              "type": "line",
+              "at": [584.7, 155.5],
+              "points": [[0, 0], [-4.3, 8.3], [40.7, 30.1], [43.8, 24]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 107500"
+            },
+            {
+              "type": "line",
+              "at": [580.4, 163.8],
+              "points": [[0, 0], [-3.9, 8.5], [42.2, 28], [45, 21.8]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 112500"
+            },
+            {
+              "type": "line",
+              "at": [576.5, 172.4],
+              "points": [[0, 0], [-3.4, 8.7], [43.6, 25.8], [46.1, 19.5]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 117500"
+            },
+            {
+              "type": "line",
+              "at": [573.1, 181.1],
+              "points": [[0, 0], [-3, 8.9], [44.8, 23.6], [47, 17.1]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 122500"
+            },
+            {
+              "type": "line",
+              "at": [570.1, 189.9],
+              "points": [[0, 0], [-2.5, 9], [46, 21.3], [47.8, 14.7]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 127500"
+            },
+            {
+              "type": "line",
+              "at": [567.6, 199],
+              "points": [[0, 0], [-2.1, 9.1], [47, 18.9], [48.5, 12.2]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 132500"
+            },
+            {
+              "type": "line",
+              "at": [565.5, 208.1],
+              "points": [[0, 0], [-1.6, 9.2], [47.9, 16.5], [49, 9.8]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 137500"
+            },
+            {
+              "type": "line",
+              "at": [563.9, 217.3],
+              "points": [[0, 0], [-1.1, 9.3], [48.7, 14], [49.5, 7.2]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 142500"
+            },
+            {
+              "type": "line",
+              "at": [562.8, 226.6],
+              "points": [[0, 0], [-0.6, 9.3], [49.3, 11.5], [49.8, 4.7]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 147500"
+            },
+            {
+              "type": "line",
+              "at": [562.2, 236],
+              "points": [[0, 0], [-0.2, 9.4], [49.8, 9], [50, 2.2]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 152500"
+            },
+            {
+              "type": "line",
+              "at": [562, 245.3],
+              "points": [[0, 0], [0.3, 9.4], [50.2, 6.5], [50, -0.4]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 157500"
+            },
+            {
+              "type": "line",
+              "at": [562.3, 254.7],
+              "points": [[0, 0], [0.8, 9.3], [50.5, 3.9], [49.9, -2.9]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 162500"
+            },
+            {
+              "type": "line",
+              "at": [563.1, 264],
+              "points": [[0, 0], [1.3, 9.3], [50.6, 1.3], [49.7, -5.4]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 167500"
+            },
+            {
+              "type": "line",
+              "at": [564.3, 273.3],
+              "points": [[0, 0], [1.7, 9.2], [50.6, -1.3], [49.4, -8]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 172500"
+            },
+            {
+              "type": "line",
+              "at": [566.1, 282.5],
+              "points": [[0, 0], [2.2, 9.1], [50.5, -3.8], [48.9, -10.5]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 177500"
+            },
+            {
+              "type": "line",
+              "at": [568.3, 291.6],
+              "points": [[0, 0], [2.7, 9], [50.2, -6.4], [48.3, -12.9]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 182500"
+            },
+            {
+              "type": "line",
+              "at": [570.9, 300.6],
+              "points": [[0, 0], [3.1, 8.8], [49.8, -8.9], [47.6, -15.4]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 187500"
+            },
+            {
+              "type": "line",
+              "at": [574, 309.4],
+              "points": [[0, 0], [3.6, 8.7], [49.3, -11.5], [46.7, -17.8]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 192500"
+            },
+            {
+              "type": "line",
+              "at": [577.6, 318.1],
+              "points": [[0, 0], [4, 8.5], [48.7, -14], [45.8, -20.1]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 197500"
+            },
+            {
+              "type": "line",
+              "at": [581.6, 326.6],
+              "points": [[0, 0], [4.4, 8.3], [47.9, -16.4], [44.7, -22.4]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 202500"
+            },
+            {
+              "type": "line",
+              "at": [586, 334.8],
+              "points": [[0, 0], [4.8, 8], [47, -18.8], [43.5, -24.7]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 207500"
+            },
+            {
+              "type": "line",
+              "at": [590.8, 342.9],
+              "points": [[0, 0], [5.2, 7.8], [46, -21.2], [42.2, -26.9]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 212500"
+            },
+            {
+              "type": "line",
+              "at": [596, 350.6],
+              "points": [[0, 0], [5.6, 7.5], [44.8, -23.5], [40.7, -29]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 217500"
+            },
+            {
+              "type": "line",
+              "at": [601.7, 358.1],
+              "points": [[0, 0], [6, 7.2], [43.6, -25.8], [39.2, -31]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 222500"
+            },
+            {
+              "type": "line",
+              "at": [607.7, 365.3],
+              "points": [[0, 0], [6.4, 6.9], [42.2, -28], [37.6, -33]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 227500"
+            },
+            {
+              "type": "line",
+              "at": [614, 372.2],
+              "points": [[0, 0], [6.7, 6.5], [40.7, -30.1], [35.9, -34.8]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 232500"
+            },
+            {
+              "type": "line",
+              "at": [620.7, 378.8],
+              "points": [[0, 0], [7, 6.2], [39.2, -32.1], [34, -36.6]],
+              "filled": true,
+              "colour": "#e8902a",
+              "when": "loco.dynamic_brake_force > 237500"
+            },
+            {"type": "line", "at": [746, 111], "points": [[0, 0], [0, -52]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [719.1, 113.7], "points": [[0, 0], [-10.5, -50.9]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [693.3, 121.9], "points": [[0, 0], [-20.6, -47.7]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [669.7, 135.1], "points": [[0, 0], [-29.8, -42.6]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [649.3, 152.7], "points": [[0, 0], [-37.8, -35.7]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [632.8, 174.2], "points": [[0, 0], [-44.3, -27.3]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [621, 198.5], "points": [[0, 0], [-48.9, -17.8]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [614.4, 224.7], "points": [[0, 0], [-51.5, -7.5]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [613.2, 251.7], "points": [[0, 0], [-51.9, 3]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [617.5, 278.4], "points": [[0, 0], [-50.2, 13.5]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [627.1, 303.7], "points": [[0, 0], [-46.5, 23.3]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [641.7, 326.5], "points": [[0, 0], [-40.8, 32.3]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [660.5, 345.9], "points": [[0, 0], [-33.4, 39.8]], "line": 2, "colour": "#17386e"},
+            {"type": "text", "at": [703.2, 151.8], "text": "40", "size": 19, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [667.4, 176.9], "text": "80", "size": 19, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [644.5, 214.1], "text": "120", "size": 19, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [638.2, 257.3], "text": "160", "size": 19, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [649.5, 299.5], "text": "200", "size": 19, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [676.6, 333.7], "text": "240", "size": 19, "align": "centre", "colour": "#e4e9ee"},
+            {
+              "type": "line",
+              "at": [746, 60],
+              "points": [[0, 0], [16, 0.7], [32, 2.8], [23.3, 52], [11.7, 50.5], [0, 50]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [778, 62.8],
+              "points": [[0, 0], [15.7, 3.5], [31, 8.3], [13.9, 55.3], [2.7, 51.8], [-8.7, 49.2]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [808.9, 71.1],
+              "points": [[0, 0], [14.8, 6.1], [29.1, 13.6], [4.1, 56.9], [-6.3, 51.5], [-17.1, 47]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [838, 84.7],
+              "points": [[0, 0], [13.5, 8.6], [26.3, 18.4], [-5.9, 56.7], [-15.1, 49.6], [-25, 43.3]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [864.3, 103],
+              "points": [[0, 0], [11.8, 10.8], [22.7, 22.7], [-15.6, 54.8], [-23.5, 46.2], [-32.1, 38.3]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [887, 125.7],
+              "points": [[0, 0], [9.8, 12.7], [18.4, 26.3], [-24.9, 51.3], [-31.2, 41.4], [-38.3, 32.1]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [905.3, 152],
+              "points": [[0, 0], [7.4, 14.2], [13.6, 29.1], [-33.4, 46.2], [-37.9, 35.4], [-43.3, 25]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [918.9, 181.1],
+              "points": [[0, 0], [4.8, 15.3], [8.3, 31], [-40.9, 39.7], [-43.5, 28.2], [-47, 17.1]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [927.2, 212],
+              "points": [[0, 0], [2.1, 15.9], [2.8, 32], [-47.2, 32], [-47.7, 20.3], [-49.2, 8.7]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [930, 244],
+              "points": [[0, 0], [-0.7, 16], [-2.8, 32], [-52, 23.3], [-50.5, 11.7], [-50, 0]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [927.2, 276],
+              "points": [[0, 0], [-3.5, 15.7], [-8.3, 31], [-55.3, 13.9], [-51.8, 2.7], [-49.2, -8.7]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [918.9, 306.9],
+              "points": [[0, 0], [-6.1, 14.8], [-13.6, 29.1], [-56.9, 4.1], [-51.5, -6.3], [-47, -17.1]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [905.3, 336],
+              "points": [[0, 0], [-8.6, 13.5], [-18.4, 26.3], [-56.7, -5.9], [-49.6, -15.1], [-43.3, -25]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [887, 362.3],
+              "points": [[0, 0], [-10.8, 11.8], [-22.7, 22.7], [-54.8, -15.6], [-46.2, -23.5], [-38.3, -32.1]],
+              "filled": true,
+              "colour": "#d3dade"
+            },
+            {
+              "type": "line",
+              "at": [746, 60],
+              "points": [[0, 0], [8, 0.2], [5.8, 50.1], [0, 50]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 3125"
+            },
+            {
+              "type": "line",
+              "at": [754, 60.2],
+              "points": [[0, 0], [8, 0.5], [3.7, 50.3], [-2.2, 50]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 9375"
+            },
+            {
+              "type": "line",
+              "at": [762, 60.7],
+              "points": [[0, 0], [8, 0.9], [1.5, 50.4], [-4.4, 49.8]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 15625"
+            },
+            {
+              "type": "line",
+              "at": [770, 61.6],
+              "points": [[0, 0], [7.9, 1.2], [-0.7, 50.5], [-6.5, 49.6]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 21875"
+            },
+            {
+              "type": "line",
+              "at": [778, 62.8],
+              "points": [[0, 0], [7.9, 1.6], [-2.9, 50.4], [-8.7, 49.2]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 28125"
+            },
+            {
+              "type": "line",
+              "at": [785.8, 64.4],
+              "points": [[0, 0], [7.8, 1.9], [-5.1, 50.2], [-10.8, 48.8]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 34375"
+            },
+            {
+              "type": "line",
+              "at": [793.6, 66.3],
+              "points": [[0, 0], [7.7, 2.2], [-7.3, 49.9], [-12.9, 48.3]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 40625"
+            },
+            {
+              "type": "line",
+              "at": [801.3, 68.5],
+              "points": [[0, 0], [7.6, 2.6], [-9.5, 49.6], [-15, 47.7]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 46875"
+            },
+            {
+              "type": "line",
+              "at": [808.9, 71.1],
+              "points": [[0, 0], [7.5, 2.9], [-11.7, 49.1], [-17.1, 47]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 53125"
+            },
+            {
+              "type": "line",
+              "at": [816.4, 74],
+              "points": [[0, 0], [7.3, 3.2], [-13.8, 48.5], [-19.1, 46.2]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 59375"
+            },
+            {
+              "type": "line",
+              "at": [823.8, 77.2],
+              "points": [[0, 0], [7.2, 3.6], [-15.9, 47.9], [-21.1, 45.3]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 65625"
+            },
+            {
+              "type": "line",
+              "at": [831, 80.8],
+              "points": [[0, 0], [7, 3.9], [-18, 47.2], [-23.1, 44.4]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 71875"
+            },
+            {
+              "type": "line",
+              "at": [838, 84.7],
+              "points": [[0, 0], [6.9, 4.2], [-20, 46.3], [-25, 43.3]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 78125"
+            },
+            {
+              "type": "line",
+              "at": [844.9, 88.8],
+              "points": [[0, 0], [6.7, 4.5], [-22, 45.4], [-26.9, 42.2]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 84375"
+            },
+            {
+              "type": "line",
+              "at": [851.5, 93.3],
+              "points": [[0, 0], [6.5, 4.7], [-24, 44.4], [-28.7, 41]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 90625"
+            },
+            {
+              "type": "line",
+              "at": [858, 98],
+              "points": [[0, 0], [6.3, 5], [-25.9, 43.3], [-30.4, 39.7]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 96875"
+            },
+            {
+              "type": "line",
+              "at": [864.3, 103],
+              "points": [[0, 0], [6, 5.3], [-27.7, 42.2], [-32.1, 38.3]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 103125"
+            },
+            {
+              "type": "line",
+              "at": [870.3, 108.3],
+              "points": [[0, 0], [5.8, 5.6], [-29.6, 40.9], [-33.8, 36.9]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 109375"
+            },
+            {
+              "type": "line",
+              "at": [876.1, 113.9],
+              "points": [[0, 0], [5.6, 5.8], [-31.3, 39.6], [-35.4, 35.4]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 115625"
+            },
+            {
+              "type": "line",
+              "at": [881.7, 119.7],
+              "points": [[0, 0], [5.3, 6], [-33, 38.2], [-36.9, 33.8]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 121875"
+            },
+            {
+              "type": "line",
+              "at": [887, 125.7],
+              "points": [[0, 0], [5, 6.3], [-34.6, 36.7], [-38.3, 32.1]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 128125"
+            },
+            {
+              "type": "line",
+              "at": [892, 132],
+              "points": [[0, 0], [4.7, 6.5], [-36.2, 35.2], [-39.7, 30.4]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 134375"
+            },
+            {
+              "type": "line",
+              "at": [896.7, 138.5],
+              "points": [[0, 0], [4.5, 6.7], [-37.7, 33.5], [-41, 28.7]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 140625"
+            },
+            {
+              "type": "line",
+              "at": [901.2, 145.1],
+              "points": [[0, 0], [4.2, 6.9], [-39.1, 31.9], [-42.2, 26.9]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 146875"
+            },
+            {
+              "type": "line",
+              "at": [905.3, 152],
+              "points": [[0, 0], [3.9, 7], [-40.5, 30.1], [-43.3, 25]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 153125"
+            },
+            {
+              "type": "line",
+              "at": [909.2, 159],
+              "points": [[0, 0], [3.6, 7.2], [-41.8, 28.3], [-44.4, 23.1]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 159375"
+            },
+            {
+              "type": "line",
+              "at": [912.8, 166.2],
+              "points": [[0, 0], [3.2, 7.3], [-43, 26.5], [-45.3, 21.1]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 165625"
+            },
+            {
+              "type": "line",
+              "at": [916, 173.6],
+              "points": [[0, 0], [2.9, 7.5], [-44.1, 24.6], [-46.2, 19.1]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 171875"
+            },
+            {
+              "type": "line",
+              "at": [918.9, 181.1],
+              "points": [[0, 0], [2.6, 7.6], [-45.1, 22.6], [-47, 17.1]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 178125"
+            },
+            {
+              "type": "line",
+              "at": [921.5, 188.7],
+              "points": [[0, 0], [2.2, 7.7], [-46, 20.6], [-47.7, 15]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 184375"
+            },
+            {
+              "type": "line",
+              "at": [923.7, 196.4],
+              "points": [[0, 0], [1.9, 7.8], [-46.9, 18.6], [-48.3, 12.9]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 190625"
+            },
+            {
+              "type": "line",
+              "at": [925.6, 204.2],
+              "points": [[0, 0], [1.6, 7.9], [-47.7, 16.6], [-48.8, 10.8]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 196875"
+            },
+            {
+              "type": "line",
+              "at": [927.2, 212],
+              "points": [[0, 0], [1.2, 7.9], [-48.4, 14.5], [-49.2, 8.7]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 203125"
+            },
+            {
+              "type": "line",
+              "at": [928.4, 220],
+              "points": [[0, 0], [0.9, 8], [-48.9, 12.3], [-49.6, 6.5]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 209375"
+            },
+            {
+              "type": "line",
+              "at": [929.3, 228],
+              "points": [[0, 0], [0.5, 8], [-49.4, 10.2], [-49.8, 4.4]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 215625"
+            },
+            {
+              "type": "line",
+              "at": [929.8, 236],
+              "points": [[0, 0], [0.2, 8], [-49.8, 8], [-50, 2.2]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 221875"
+            },
+            {
+              "type": "line",
+              "at": [930, 244],
+              "points": [[0, 0], [-0.2, 8], [-50.1, 5.8], [-50, 0]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 228125"
+            },
+            {
+              "type": "line",
+              "at": [929.8, 252],
+              "points": [[0, 0], [-0.5, 8], [-50.3, 3.7], [-50, -2.2]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 234375"
+            },
+            {
+              "type": "line",
+              "at": [929.3, 260],
+              "points": [[0, 0], [-0.9, 8], [-50.4, 1.5], [-49.8, -4.4]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 240625"
+            },
+            {
+              "type": "line",
+              "at": [928.4, 268],
+              "points": [[0, 0], [-1.2, 7.9], [-50.5, -0.7], [-49.6, -6.5]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 246875"
+            },
+            {
+              "type": "line",
+              "at": [927.2, 276],
+              "points": [[0, 0], [-1.6, 7.9], [-50.4, -2.9], [-49.2, -8.7]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 253125"
+            },
+            {
+              "type": "line",
+              "at": [925.6, 283.8],
+              "points": [[0, 0], [-1.9, 7.8], [-50.2, -5.1], [-48.8, -10.8]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 259375"
+            },
+            {
+              "type": "line",
+              "at": [923.7, 291.6],
+              "points": [[0, 0], [-2.2, 7.7], [-49.9, -7.3], [-48.3, -12.9]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 265625"
+            },
+            {
+              "type": "line",
+              "at": [921.5, 299.3],
+              "points": [[0, 0], [-2.6, 7.6], [-49.6, -9.5], [-47.7, -15]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 271875"
+            },
+            {
+              "type": "line",
+              "at": [918.9, 306.9],
+              "points": [[0, 0], [-2.9, 7.5], [-49.1, -11.7], [-47, -17.1]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 278125"
+            },
+            {
+              "type": "line",
+              "at": [916, 314.4],
+              "points": [[0, 0], [-3.2, 7.3], [-48.5, -13.8], [-46.2, -19.1]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 284375"
+            },
+            {
+              "type": "line",
+              "at": [912.8, 321.8],
+              "points": [[0, 0], [-3.6, 7.2], [-47.9, -15.9], [-45.3, -21.1]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 290625"
+            },
+            {
+              "type": "line",
+              "at": [909.2, 329],
+              "points": [[0, 0], [-3.9, 7], [-47.2, -18], [-44.4, -23.1]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 296875"
+            },
+            {
+              "type": "line",
+              "at": [905.3, 336],
+              "points": [[0, 0], [-4.2, 6.9], [-46.3, -20], [-43.3, -25]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 303125"
+            },
+            {
+              "type": "line",
+              "at": [901.2, 342.9],
+              "points": [[0, 0], [-4.5, 6.7], [-45.4, -22], [-42.2, -26.9]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 309375"
+            },
+            {
+              "type": "line",
+              "at": [896.7, 349.5],
+              "points": [[0, 0], [-4.7, 6.5], [-44.4, -24], [-41, -28.7]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 315625"
+            },
+            {
+              "type": "line",
+              "at": [892, 356],
+              "points": [[0, 0], [-5, 6.3], [-43.3, -25.9], [-39.7, -30.4]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 321875"
+            },
+            {
+              "type": "line",
+              "at": [887, 362.3],
+              "points": [[0, 0], [-5.3, 6], [-42.2, -27.7], [-38.3, -32.1]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 328125"
+            },
+            {
+              "type": "line",
+              "at": [881.7, 368.3],
+              "points": [[0, 0], [-5.6, 5.8], [-40.9, -29.6], [-36.9, -33.8]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 334375"
+            },
+            {
+              "type": "line",
+              "at": [876.1, 374.1],
+              "points": [[0, 0], [-5.8, 5.6], [-39.6, -31.3], [-35.4, -35.4]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 340625"
+            },
+            {
+              "type": "line",
+              "at": [870.3, 379.7],
+              "points": [[0, 0], [-6, 5.3], [-38.2, -33], [-33.8, -36.9]],
+              "filled": true,
+              "colour": "#3f86e0",
+              "when": "loco.traction_force > 346875"
+            },
+            {"type": "line", "at": [746, 111], "points": [[0, 0], [0, -52]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [769.1, 113], "points": [[0, 0], [9, -51.2]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [791.5, 119], "points": [[0, 0], [17.8, -48.9]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [812.5, 128.8], "points": [[0, 0], [26, -45]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [831.5, 142.1], "points": [[0, 0], [33.4, -39.8]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [847.9, 158.5], "points": [[0, 0], [39.8, -33.4]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [861.2, 177.5], "points": [[0, 0], [45, -26]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [871, 198.5], "points": [[0, 0], [48.9, -17.8]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [877, 220.9], "points": [[0, 0], [51.2, -9]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [879, 244], "points": [[0, 0], [52, 0]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [877, 267.1], "points": [[0, 0], [51.2, 9]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [871, 289.5], "points": [[0, 0], [48.9, 17.8]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [861.2, 310.5], "points": [[0, 0], [45, 26]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [847.9, 329.5], "points": [[0, 0], [39.8, 33.4]], "line": 2, "colour": "#17386e"},
+            {"type": "line", "at": [831.5, 345.9], "points": [[0, 0], [33.4, 39.8]], "line": 2, "colour": "#17386e"},
+            {"type": "text", "at": [782.9, 149.5], "text": "50", "size": 19, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [815.4, 168.3], "text": "100", "size": 19, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [839.5, 197], "text": "150", "size": 19, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [852.4, 232.2], "text": "200", "size": 19, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [852.4, 269.8], "text": "250", "size": 19, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [839.5, 305], "text": "300", "size": 19, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [815.4, 333.7], "text": "350", "size": 19, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [746, 143], "text": "0", "size": 19, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [746, 254], "text": "kN", "size": 28, "align": "centre", "colour": "#e4e9ee"},
+            {
+              "type": "dial",
+              "at": [746, 244],
+              "radius": 202,
+              "value": "0",
+              "min": -1,
+              "max": 1,
+              "from": -140,
+              "to": 140,
+              "needleColour": "#00000000",
+              "colour": "#e4e9ee",
+              "marks": [{"value": "cab.combined_lever > 0 ? cab.combined_lever * train.traction_force_max / 1000 / 350 : cab.combined_lever * train.dynamic_brake_force_max / 1000 / 240", "colour": "#e2d21c"}]
+            },
+            {"type": "box", "at": [697, 316], "size": [68, 42], "colour": "#d3dade"},
+            {"type": "box", "at": [767, 316], "size": [28, 42], "colour": "#d3dade"},
+            {"type": "text", "at": [731, 345], "text": "{cab.combined_lever * 100:+0}", "size": 23, "align": "centre", "colour": "#17263c"},
+            {"type": "text", "at": [781, 345], "text": "%", "size": 22, "align": "centre", "colour": "#17263c"},
+            {"type": "box", "at": [742, 362], "size": [8, 66], "colour": "#d3dade"},
+            {"type": "text", "at": [728, 422], "text": "Brake", "size": 21, "align": "right", "colour": "#e4e9ee"},
+            {"type": "text", "at": [770, 422], "text": "Traction", "size": 21, "colour": "#e4e9ee"},
+            {"type": "box", "at": [531, 534], "size": [350, 39], "colour": "#c8253c", "when": "(loco.traction_lock == 2)"},
+            {
+              "type": "text",
+              "at": [706.0, 561],
+              "text": "No line voltage",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(loco.traction_lock == 2)"
+            },
+            {
+              "type": "box",
+              "at": [531, 534],
+              "size": [350, 39],
+              "colour": "#c8253c",
+              "when": "(cab.parking_brake) and (loco.traction_lock == 2) == 0"
+            },
+            {
+              "type": "text",
+              "at": [706.0, 561],
+              "text": "Parking brake applied",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(cab.parking_brake) and (loco.traction_lock == 2) == 0"
+            },
+            {
+              "type": "box",
+              "at": [531, 575],
+              "size": [350, 39],
+              "colour": "#c8253c",
+              "when": "(cab.parking_brake) and (loco.traction_lock == 2) == 1"
+            },
+            {
+              "type": "text",
+              "at": [706.0, 602],
+              "text": "Parking brake applied",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(cab.parking_brake) and (loco.traction_lock == 2) == 1"
+            },
+            {
+              "type": "box",
+              "at": [531, 534],
+              "size": [350, 39],
+              "colour": "#e8902a",
+              "when": "(loco.wheel_slip) and ((loco.traction_lock == 2) + (cab.parking_brake)) == 0"
+            },
+            {
+              "type": "text",
+              "at": [706.0, 561],
+              "text": "Wheel slip",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(loco.wheel_slip) and ((loco.traction_lock == 2) + (cab.parking_brake)) == 0"
+            },
+            {
+              "type": "box",
+              "at": [531, 575],
+              "size": [350, 39],
+              "colour": "#e8902a",
+              "when": "(loco.wheel_slip) and ((loco.traction_lock == 2) + (cab.parking_brake)) == 1"
+            },
+            {
+              "type": "text",
+              "at": [706.0, 602],
+              "text": "Wheel slip",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(loco.wheel_slip) and ((loco.traction_lock == 2) + (cab.parking_brake)) == 1"
+            },
+            {
+              "type": "box",
+              "at": [531, 616],
+              "size": [350, 39],
+              "colour": "#e8902a",
+              "when": "(loco.wheel_slip) and ((loco.traction_lock == 2) + (cab.parking_brake)) == 2"
+            },
+            {
+              "type": "text",
+              "at": [706.0, 643],
+              "text": "Wheel slip",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(loco.wheel_slip) and ((loco.traction_lock == 2) + (cab.parking_brake)) == 2"
+            },
+            {
+              "type": "box",
+              "at": [531, 534],
+              "size": [350, 39],
+              "colour": "#3f86e0",
+              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 0"
+            },
+            {
+              "type": "text",
+              "at": [706.0, 561],
+              "text": "Traction blocked: train brake",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 0"
+            },
+            {
+              "type": "box",
+              "at": [531, 575],
+              "size": [350, 39],
+              "colour": "#3f86e0",
+              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 1"
+            },
+            {
+              "type": "text",
+              "at": [706.0, 602],
+              "text": "Traction blocked: train brake",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 1"
+            },
+            {
+              "type": "box",
+              "at": [531, 616],
+              "size": [350, 39],
+              "colour": "#3f86e0",
+              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 2"
+            },
+            {
+              "type": "text",
+              "at": [706.0, 643],
+              "text": "Traction blocked: train brake",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip)) == 2"
+            },
+            {
+              "type": "box",
+              "at": [531, 534],
+              "size": [350, 39],
+              "colour": "#3f86e0",
+              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 0"
+            },
+            {
+              "type": "text",
+              "at": [706.0, 561],
+              "text": "Direction neutral",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 0"
+            },
+            {
+              "type": "box",
+              "at": [531, 575],
+              "size": [350, 39],
+              "colour": "#3f86e0",
+              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 1"
+            },
+            {
+              "type": "text",
+              "at": [706.0, 602],
+              "text": "Direction neutral",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 1"
+            },
+            {
+              "type": "box",
+              "at": [531, 616],
+              "size": [350, 39],
+              "colour": "#3f86e0",
+              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 2"
+            },
+            {
+              "type": "text",
+              "at": [706.0, 643],
+              "text": "Direction neutral",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(cab.reverser == 0 and cab.combined_lever != 0) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0)) == 2"
+            },
+            {
+              "type": "box",
+              "at": [531, 534],
+              "size": [350, 39],
+              "colour": "#3f86e0",
+              "when": "(loco.brake.cylinder_pressure > 0.3) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 0"
+            },
+            {
+              "type": "text",
+              "at": [706.0, 561],
+              "text": "Brake applied",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(loco.brake.cylinder_pressure > 0.3) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 0"
+            },
+            {
+              "type": "box",
+              "at": [531, 575],
+              "size": [350, 39],
+              "colour": "#3f86e0",
+              "when": "(loco.brake.cylinder_pressure > 0.3) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 1"
+            },
+            {
+              "type": "text",
+              "at": [706.0, 602],
+              "text": "Brake applied",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(loco.brake.cylinder_pressure > 0.3) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 1"
+            },
+            {
+              "type": "box",
+              "at": [531, 616],
+              "size": [350, 39],
+              "colour": "#3f86e0",
+              "when": "(loco.brake.cylinder_pressure > 0.3) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 2"
+            },
+            {
+              "type": "text",
+              "at": [706.0, 643],
+              "text": "Brake applied",
+              "size": 20,
+              "align": "centre",
+              "colour": "#ffffff",
+              "when": "(loco.brake.cylinder_pressure > 0.3) and ((loco.traction_lock == 2) + (cab.parking_brake) + (loco.wheel_slip) + (loco.traction_lock == 4 and cab.combined_lever > 0) + (cab.reverser == 0 and cab.combined_lever != 0)) == 2"
+            },
+            {"type": "line", "at": [894, 522], "points": [[0, 0], [62, 0]], "line": 3, "colour": "#e2d21c", "when": "cab.sander"},
+            {
+              "type": "line",
+              "at": [898, 518],
+              "points": [[0, 0], [10, -16], [24, -24], [38, -18], [46, -6], [54, 0]],
+              "filled": true,
+              "colour": "#e2d21c",
+              "when": "cab.sander"
+            },
+            {
+              "type": "text",
+              "at": [497, 443],
+              "text": "{cab.afb.speed_kmh:0}",
+              "size": 25,
+              "align": "centre",
+              "colour": "#9cc8ff",
+              "when": "cab.afb.speed_kmh > 0"
+            }
+          ]
+        },
+        "data": {
+          "keys": {"ccd_key_1": [{"page": "main"}], "ccd_key_3": [{"page": "data"}]},
+          "elements": [
+            {"type": "text", "at": [40, 60], "text": "Train data", "size": 32, "colour": "#e4e9ee"},
+            {"type": "box", "at": [387, 8], "size": [141, 26], "line": 2, "colour": "#b9c6d6"},
+            {"type": "text", "at": [457, 29], "text": "{world.time_of_day:time}", "size": 22, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "line", "at": [40, 80], "points": [[0, 0], [922, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [60, 150], "text": "Length", "size": 26, "colour": "#7f93ab"},
+            {"type": "text", "at": [430, 150], "text": "{train.length:0} m", "size": 30, "colour": "#e4e9ee"},
+            {"type": "text", "at": [60, 212], "text": "Mass", "size": 26, "colour": "#7f93ab"},
+            {"type": "text", "at": [430, 212], "text": "{train.mass / 1000:0} t", "size": 30, "colour": "#e4e9ee"},
+            {"type": "text", "at": [60, 274], "text": "Highest speed", "size": 26, "colour": "#7f93ab"},
+            {"type": "text", "at": [430, 274], "text": "{train.max_speed_kmh:0} km/h", "size": 30, "colour": "#e4e9ee"},
+            {"type": "text", "at": [60, 336], "text": "Destination", "size": 26, "colour": "#7f93ab"},
+            {"type": "text", "at": [430, 336], "text": "{track.stop.name}", "size": 30, "colour": "#e4e9ee"}
+          ]
+        }
+      }
+    },
+    {
+      "part": "screen_tdd",
+      "id": "tdd",
+      "size": [1024, 768],
+      "background": "#17386e",
+      "always": [
+        {"type": "text", "at": [24, 40], "text": "{world.time_of_day:time}", "size": 24, "colour": "#e4e9ee"},
+        {"type": "line", "at": [0, 56], "points": [[0, 0], [1024, 0]], "line": 2.5, "colour": "#b9c6d6"},
+        {"type": "line", "at": [0, 690], "points": [[0, 0], [1024, 0]], "line": 2.5, "colour": "#b9c6d6"},
+        {"type": "text", "at": [46, 728], "text": "Overview", "size": 19, "align": "centre", "colour": "#e4e9ee"},
+        {"type": "text", "at": [152, 728], "text": "Brakes", "size": 19, "align": "centre", "colour": "#e4e9ee"},
+        {"type": "text", "at": [258, 728], "text": "Trip", "size": 19, "align": "centre", "colour": "#e4e9ee"}
+      ],
+      "pages": {
+        "overview": {
+          "keys": {"tdd_key_1": [{"page": "overview"}], "tdd_key_2": [{"page": "brakes"}], "tdd_key_3": [{"page": "trip"}]},
+          "elements": [
+            {"type": "text", "at": [512, 40], "text": "Overview", "size": 28, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [103.0, 106], "text": "Line voltage", "size": 18, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [103.0, 128], "text": "kV", "size": 18, "align": "centre", "colour": "#7f93ab"},
+            {"type": "box", "at": [80, 140], "size": [46, 380], "line": 2, "colour": "#b9c6d6"},
+            {"type": "line", "at": [71, 520], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [67, 526], "text": "0", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [71, 456.7], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [67, 462.7], "text": "5", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [71, 393.3], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [67, 399.3], "text": "10", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [71, 330], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [67, 336], "text": "15", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [71, 266.7], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [67, 272.7], "text": "20", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [71, 203.3], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [67, 209.3], "text": "25", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [71, 140], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [67, 146], "text": "30", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "text", "at": [253.0, 106], "text": "Current", "size": 18, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [253.0, 128], "text": "A", "size": 18, "align": "centre", "colour": "#7f93ab"},
+            {"type": "box", "at": [230, 140], "size": [46, 380], "line": 2, "colour": "#b9c6d6"},
+            {"type": "line", "at": [221, 520], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [217, 526], "text": "0", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [221, 456.7], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [217, 462.7], "text": "100", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [221, 393.3], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [217, 399.3], "text": "200", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [221, 330], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [217, 336], "text": "300", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [221, 266.7], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [217, 272.7], "text": "400", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [221, 203.3], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [217, 209.3], "text": "500", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [221, 140], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [217, 146], "text": "600", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [320, 80], "points": [[0, 0], [0, 590]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [433.0, 106], "text": "Traction", "size": 18, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [433.0, 128], "text": "kN", "size": 18, "align": "centre", "colour": "#7f93ab"},
+            {"type": "bar", "at": [410, 140], "size": [46, 380], "value": "loco.traction_force", "max": "350000", "colour": "#3f86e0"},
+            {"type": "text", "at": [433.0, 548], "text": "{loco.traction_force / 1000:0}", "size": 22, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "box", "at": [410, 140], "size": [46, 380], "line": 2, "colour": "#b9c6d6"},
+            {"type": "line", "at": [401, 520], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [397, 526], "text": "0", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [401, 465.7], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [397, 471.7], "text": "50", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [401, 411.4], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [397, 417.4], "text": "100", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [401, 357.1], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [397, 363.1], "text": "150", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [401, 302.9], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [397, 308.9], "text": "200", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [401, 248.6], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [397, 254.6], "text": "250", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [401, 194.3], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [397, 200.3], "text": "300", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [401, 140], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [397, 146], "text": "350", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "text", "at": [583.0, 106], "text": "Electric brake", "size": 18, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [583.0, 128], "text": "kN", "size": 18, "align": "centre", "colour": "#7f93ab"},
+            {"type": "bar", "at": [560, 140], "size": [46, 380], "value": "loco.dynamic_brake_force", "max": "240000", "colour": "#e8902a"},
+            {"type": "text", "at": [583.0, 548], "text": "{loco.dynamic_brake_force / 1000:0}", "size": 22, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "box", "at": [560, 140], "size": [46, 380], "line": 2, "colour": "#b9c6d6"},
+            {"type": "line", "at": [551, 520], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [547, 526], "text": "0", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [551, 456.7], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [547, 462.7], "text": "40", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [551, 393.3], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [547, 399.3], "text": "80", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [551, 330], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [547, 336], "text": "120", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [551, 266.7], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [547, 272.7], "text": "160", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [551, 203.3], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [547, 209.3], "text": "200", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [551, 140], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [547, 146], "text": "240", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [650, 80], "points": [[0, 0], [0, 590]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [763.0, 106], "text": "Brake pipe", "size": 18, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [763.0, 128], "text": "bar", "size": 18, "align": "centre", "colour": "#7f93ab"},
+            {"type": "bar", "at": [740, 140], "size": [46, 380], "value": "loco.brake.pipe_pressure", "max": "6", "colour": "#39b86a"},
+            {"type": "text", "at": [763.0, 548], "text": "{loco.brake.pipe_pressure:0.0}", "size": 22, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "box", "at": [740, 140], "size": [46, 380], "line": 2, "colour": "#b9c6d6"},
+            {"type": "line", "at": [731, 520], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [727, 526], "text": "0", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [731, 456.7], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [727, 462.7], "text": "1", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [731, 393.3], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [727, 399.3], "text": "2", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [731, 330], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [727, 336], "text": "3", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [731, 266.7], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [727, 272.7], "text": "4", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [731, 203.3], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [727, 209.3], "text": "5", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [731, 140], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [727, 146], "text": "6", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "text", "at": [933.0, 106], "text": "Brake cylinder", "size": 18, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [933.0, 128], "text": "bar", "size": 18, "align": "centre", "colour": "#7f93ab"},
+            {"type": "bar", "at": [910, 140], "size": [46, 380], "value": "loco.brake.cylinder_pressure", "max": "6", "colour": "#39b86a"},
+            {"type": "text", "at": [933.0, 548], "text": "{loco.brake.cylinder_pressure:0.0}", "size": 22, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "box", "at": [910, 140], "size": [46, 380], "line": 2, "colour": "#b9c6d6"},
+            {"type": "line", "at": [901, 520], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [897, 526], "text": "0", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [901, 456.7], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [897, 462.7], "text": "1", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [901, 393.3], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [897, 399.3], "text": "2", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [901, 330], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [897, 336], "text": "3", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [901, 266.7], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [897, 272.7], "text": "4", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [901, 203.3], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [897, 209.3], "text": "5", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "line", "at": [901, 140], "points": [[0, 0], [9, 0]], "line": 2.5, "colour": "#b9c6d6"},
+            {"type": "text", "at": [897, 146], "text": "6", "size": 16, "align": "right", "colour": "#e4e9ee"},
+            {"type": "text", "at": [345, 640], "text": "Automatic drive", "size": 20, "colour": "#7f93ab"},
+            {
+              "type": "text",
+              "at": [620, 640],
+              "text": "{cab.afb.speed_kmh:0} km/h",
+              "size": 24,
+              "align": "right",
+              "colour": "#e4e9ee",
+              "when": "cab.afb.speed_kmh > 0"
+            },
+            {"type": "text", "at": [620, 640], "text": "off", "size": 24, "align": "right", "colour": "#e4e9ee", "when": "cab.afb.speed_kmh == 0"}
+          ]
+        },
+        "brakes": {
+          "keys": {"tdd_key_1": [{"page": "overview"}], "tdd_key_2": [{"page": "brakes"}], "tdd_key_3": [{"page": "trip"}]},
+          "elements": [
+            {"type": "text", "at": [512, 40], "text": "Brakes", "size": 28, "align": "centre", "colour": "#e4e9ee"},
+            {
+              "type": "dial",
+              "at": [260, 290],
+              "radius": 180,
+              "value": "loco.brake.pipe_pressure",
+              "min": 0,
+              "max": 6,
+              "step": 0.2,
+              "numbers": 1,
+              "numberSize": 26,
+              "colour": "#e4e9ee",
+              "needleColour": "#d3dade"
+            },
+            {"type": "text", "at": [260, 440], "text": "{loco.brake.pipe_pressure:0.0} bar", "size": 28, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [260, 100], "text": "Brake pipe", "size": 24, "align": "centre", "colour": "#7f93ab"},
+            {
+              "type": "dial",
+              "at": [764, 290],
+              "radius": 180,
+              "value": "loco.brake.cylinder_pressure",
+              "min": 0,
+              "max": 6,
+              "step": 0.2,
+              "numbers": 1,
+              "numberSize": 26,
+              "colour": "#e4e9ee",
+              "needleColour": "#d3dade"
+            },
+            {"type": "text", "at": [764, 440], "text": "{loco.brake.cylinder_pressure:0.0} bar", "size": 28, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [764, 100], "text": "Brake cylinder", "size": 24, "align": "centre", "colour": "#7f93ab"},
+            {"type": "text", "at": [80, 560], "text": "Direct brake", "size": 22, "colour": "#7f93ab"},
+            {"type": "bar", "at": [330, 540], "size": [300, 26], "value": "cab.direct_brake", "max": "1", "colour": "#e8902a", "across": true},
+            {"type": "box", "at": [330, 540], "size": [300, 26], "line": 2, "colour": "#b9c6d6"},
+            {"type": "text", "at": [655, 561], "text": "{cab.direct_brake * 100:0} %", "size": 22, "colour": "#e4e9ee"},
+            {"type": "text", "at": [80, 620], "text": "Parking brake", "size": 22, "colour": "#7f93ab"},
+            {"type": "text", "at": [330, 620], "text": "applied", "size": 24, "colour": "#ff6a6a", "when": "cab.parking_brake"},
+            {"type": "text", "at": [330, 620], "text": "released", "size": 24, "colour": "#e4e9ee", "when": "not cab.parking_brake"}
+          ]
+        },
+        "trip": {
+          "keys": {"tdd_key_1": [{"page": "overview"}], "tdd_key_2": [{"page": "brakes"}], "tdd_key_3": [{"page": "trip"}]},
+          "elements": [
+            {"type": "text", "at": [512, 40], "text": "Trip", "size": 28, "align": "centre", "colour": "#e4e9ee"},
+            {"type": "text", "at": [60, 140], "text": "Next station", "size": 24, "colour": "#7f93ab"},
+            {"type": "text", "at": [400, 140], "text": "{track.station.next.name}", "size": 30, "colour": "#e4e9ee"},
+            {"type": "text", "at": [60, 206], "text": "Distance", "size": 24, "colour": "#7f93ab"},
+            {
+              "type": "text",
+              "at": [400, 206],
+              "text": "{track.station.next.distance / 1000:0.0} km",
+              "size": 30,
+              "colour": "#e4e9ee",
+              "when": "track.station.next.distance >= 0"
+            },
+            {"type": "text", "at": [60, 272], "text": "Destination", "size": 24, "colour": "#7f93ab"},
+            {"type": "text", "at": [400, 272], "text": "{track.stop.name}", "size": 30, "colour": "#e4e9ee"},
+            {"type": "text", "at": [60, 338], "text": "Distance to stop", "size": 24, "colour": "#7f93ab"},
+            {
+              "type": "text",
+              "at": [400, 338],
+              "text": "{track.stop.distance / 1000:0.0} km",
+              "size": 30,
+              "colour": "#e4e9ee",
+              "when": "track.stop.distance >= 0"
+            },
+            {"type": "text", "at": [60, 404], "text": "Gradient", "size": 24, "colour": "#7f93ab"},
+            {"type": "text", "at": [400, 404], "text": "{track.gradient_permille:0.0} ‰", "size": 30, "colour": "#e4e9ee"},
+            {"type": "text", "at": [60, 500], "text": "Whole train", "size": 24, "colour": "#7f93ab"},
+            {"type": "text", "at": [100, 557], "text": "Traction", "size": 22, "colour": "#e4e9ee"},
+            {
+              "type": "bar",
+              "at": [400, 535],
+              "size": [400, 28],
+              "value": "train.traction_force",
+              "max": "train.traction_force_max",
+              "colour": "#3f86e0",
+              "across": true
+            },
+            {"type": "box", "at": [400, 535], "size": [400, 28], "line": 2, "colour": "#b9c6d6"},
+            {"type": "text", "at": [820, 557], "text": "{train.traction_force / 1000:0} kN", "size": 22, "colour": "#e4e9ee"},
+            {"type": "text", "at": [100, 617], "text": "Electric brake", "size": 22, "colour": "#e4e9ee"},
+            {
+              "type": "bar",
+              "at": [400, 595],
+              "size": [400, 28],
+              "value": "train.dynamic_brake_force",
+              "max": "train.dynamic_brake_force_max",
+              "colour": "#e8902a",
+              "across": true
+            },
+            {"type": "box", "at": [400, 595], "size": [400, 28], "line": 2, "colour": "#b9c6d6"},
+            {"type": "text", "at": [820, 617], "text": "{train.dynamic_brake_force / 1000:0} kN", "size": 22, "colour": "#e4e9ee"}
+          ]
+        }
+      }
+    },
+    {
+      "part": "screen_table",
+      "id": "table",
+      "size": [1024, 768],
+      "background": "#d9dcd6",
+      "pages": {
+        "table": {
+          "elements": [
+            {"type": "box", "at": [0, 0], "size": [1024, 52], "colour": "#aeb4b4"},
+            {"type": "text", "at": [20, 37], "text": "Timetable", "size": 26, "colour": "#1c2024"},
+            {"type": "text", "at": [1004, 37], "text": "{world.time_of_day:time}", "size": 26, "align": "right", "colour": "#1c2024"},
+            {"type": "line", "at": [0, 52], "points": [[0, 0], [1024, 0]], "line": 2.5, "colour": "#1c2024"},
+            {"type": "box", "at": [0, 52], "size": [1024, 44], "colour": "#c3c8c6"},
+            {"type": "text", "at": [14, 83], "text": "Speed", "size": 21, "colour": "#1c2024"},
+            {"type": "text", "at": [184, 83], "text": "Distance", "size": 21, "colour": "#1c2024"},
+            {"type": "text", "at": [344, 83], "text": "Station", "size": 21, "colour": "#1c2024"},
+            {"type": "text", "at": [774, 83], "text": "Time", "size": 21, "colour": "#1c2024"},
+            {"type": "line", "at": [0, 96], "points": [[0, 0], [1024, 0]], "line": 2.5, "colour": "#1c2024"},
+            {"type": "line", "at": [170, 52], "points": [[0, 0], [0, 638]], "line": 2.5, "colour": "#8a9096"},
+            {"type": "line", "at": [330, 52], "points": [[0, 0], [0, 638]], "line": 2.5, "colour": "#8a9096"},
+            {"type": "line", "at": [760, 52], "points": [[0, 0], [0, 638]], "line": 2.5, "colour": "#8a9096"},
+            {"type": "line", "at": [0, 181], "points": [[0, 0], [1024, 0]], "line": 1, "colour": "#8a9096"},
+            {"type": "line", "at": [0, 266], "points": [[0, 0], [1024, 0]], "line": 1, "colour": "#8a9096"},
+            {"type": "line", "at": [0, 351], "points": [[0, 0], [1024, 0]], "line": 1, "colour": "#8a9096"},
+            {"type": "line", "at": [0, 436], "points": [[0, 0], [1024, 0]], "line": 1, "colour": "#8a9096"},
+            {"type": "line", "at": [0, 521], "points": [[0, 0], [1024, 0]], "line": 1, "colour": "#8a9096"},
+            {"type": "line", "at": [0, 606], "points": [[0, 0], [1024, 0]], "line": 1, "colour": "#8a9096"},
+            {
+              "type": "text",
+              "at": [150, 658],
+              "text": "{track.speed_limit_kmh:0}",
+              "size": 34,
+              "align": "right",
+              "colour": "#1c2024",
+              "when": "track.speed_limit_kmh > 0"
+            },
+            {
+              "type": "text",
+              "at": [312, 573],
+              "text": "{track.station.next.distance / 1000:0.0}",
+              "size": 30,
+              "align": "right",
+              "colour": "#1c2024",
+              "when": "track.station.next.distance >= 0"
+            },
+            {"type": "text", "at": [346, 573], "text": "{track.station.next.name}", "size": 30, "colour": "#1c2024"},
+            {
+              "type": "text",
+              "at": [312, 148],
+              "text": "{track.stop.distance / 1000:0.0}",
+              "size": 30,
+              "align": "right",
+              "colour": "#1c2024",
+              "when": "track.stop.distance >= 0"
+            },
+            {"type": "text", "at": [346, 148], "text": "{track.stop.name}", "size": 30, "colour": "#1c2024"},
+            {"type": "box", "at": [0, 610], "size": [1024, 6], "colour": "#2a5bd0"},
+            {"type": "box", "at": [0, 690], "size": [1024, 78], "colour": "#aeb4b4"},
+            {"type": "line", "at": [0, 690], "points": [[0, 0], [1024, 0]], "line": 2.5, "colour": "#1c2024"},
+            {
+              "type": "text",
+              "at": [20, 738],
+              "text": "{train.length:0} m   {train.mass / 1000:0} t   {train.max_speed_kmh:0} km/h",
+              "size": 26,
+              "colour": "#1c2024"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "part": "screen_radio",
+      "id": "radio",
+      "size": [800, 400],
+      "background": "#2b3690",
+      "pages": {
+        "radio": {
+          "elements": [
+            {"type": "text", "at": [16, 40], "text": "{world.time_of_day:time}", "size": 30, "colour": "#e6ecff"},
+            {"type": "text", "at": [400, 40], "text": "Train radio", "size": 30, "align": "centre", "colour": "#e6ecff"},
+            {"type": "line", "at": [0, 56], "points": [[0, 0], [800, 0]], "line": 2.5, "colour": "#e6ecff"},
+            {"type": "line", "at": [160, 330], "points": [[0, 0], [0, 70]], "line": 2.5, "colour": "#e6ecff"},
+            {"type": "line", "at": [320, 330], "points": [[0, 0], [0, 70]], "line": 2.5, "colour": "#e6ecff"},
+            {"type": "line", "at": [480, 330], "points": [[0, 0], [0, 70]], "line": 2.5, "colour": "#e6ecff"},
+            {"type": "line", "at": [640, 330], "points": [[0, 0], [0, 70]], "line": 2.5, "colour": "#e6ecff"},
+            {"type": "line", "at": [0, 330], "points": [[0, 0], [800, 0]], "line": 2.5, "colour": "#e6ecff"},
+            {"type": "line", "at": [560, 56], "points": [[0, 0], [0, 274]], "line": 2.5, "colour": "#e6ecff"},
+            {"type": "line", "at": [560, 111], "points": [[0, 0], [240, 0]], "line": 1, "colour": "#e6ecff"},
+            {"type": "line", "at": [560, 166], "points": [[0, 0], [240, 0]], "line": 1, "colour": "#e6ecff"},
+            {"type": "line", "at": [560, 221], "points": [[0, 0], [240, 0]], "line": 1, "colour": "#e6ecff"},
+            {"type": "line", "at": [560, 276], "points": [[0, 0], [240, 0]], "line": 1, "colour": "#e6ecff"}
+          ]
+        }
+      }
+    }
+  ],
+  "languages": {
+    "de": {
+      "Brake": "Bremsen",
+      "Traction": "Zugkraft",
+      "Main": "Haupt",
+      "Data": "Daten",
+      "Train data": "Zugdaten",
+      "Length": "Länge",
+      "Mass": "Masse",
+      "Highest speed": "Höchstgeschwindigkeit",
+      "Destination": "Ziel",
+      "Brake applied": "Bremse angelegt",
+      "Parking brake applied": "Federspeicher angelegt",
+      "Direction neutral": "Fahrtrichtung neutral",
+      "No line voltage": "Keine Fahrleitungsspannung",
+      "Traction blocked: train brake": "Traktionssperre: Zugbremse",
+      "Wheel slip": "Schleudern/Gleiten",
+      "Overview": "Grundbild",
+      "Brakes": "Bremse",
+      "Trip": "Fahrt",
+      "Electric brake": "E-Bremse",
+      "Whole train": "Ganzer Zug",
+      "Brake pipe": "Hauptluftleitung",
+      "Brake cylinder": "Bremszylinder",
+      "Direct brake": "Direkte Bremse",
+      "Parking brake": "Federspeicher",
+      "applied": "angelegt",
+      "released": "gelöst",
+      "Line voltage": "Fahrdrahtspannung",
+      "Current": "Strom",
+      "Automatic drive": "AFB",
+      "off": "aus",
+      "Next station": "Nächster Bahnhof",
+      "Gradient": "Neigung",
+      "Timetable": "Fahrplan",
+      "Station": "Betriebsstelle",
+      "Speed": "Geschw.",
+      "Distance": "Entf.",
+      "Distance to stop": "Entf. zum Halt",
+      "Time": "Zeit",
+      "Train radio": "Zugfunk"
+    }
+  }
+}

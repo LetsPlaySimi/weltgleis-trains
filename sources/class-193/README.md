@@ -5,14 +5,18 @@ The model is not drawn by hand: these scripts for Blender 5.1 make it. They need
 ```bash
 blender --background --factory-startup --python-exit-code 1 --python build.py -- /tmp/class-193
 cp /tmp/class-193/model.glb ../../vehicles/class-193/
+python3 displays.py ../../vehicles/class-193/cab.json
 ```
 
-This takes about five minutes; with `quick` at the end a few seconds, but without textures. The folder then also has `class-193.blend` to look at.
+This takes about six minutes; with `quick` at the end a few seconds, but without textures. The folder then also has `class-193.blend` to look at.
 
 | File | Content |
 | --- | --- |
 | `measures.py` | The measures and where they are from |
-| `body.py` | Front, sides, doors, windows, lamps, roof of the cabs, a simple inside |
+| `body.py` | Front, sides, doors, windows, lamps, roof of the cabs |
+| `cab.py` | The cab: desk, levers, buttons, seats, walls. The one at the rear is a copy |
+| `sheet.py` | Draws the black panels of the cab with their signs |
+| `displays.py` | Writes `cab.json`: what the controls do and what the displays show, with the German texts |
 | `ends.py` | Buffers, coupling, hoses, wipers, steps, what hangs under the floor |
 | `bogie.py` | Bogie and wheelset |
 | `roof.py` | Roof, pantographs and high voltage equipment |
@@ -23,6 +27,14 @@ This takes about five minutes; with `quick` at the end a few seconds, but withou
 ## Version
 
 The multi-system version with four pantographs, because most of the railways that the liveries stand for run this one. One pantograph of the rear half is up, at 5.5 m, the height of the wire in the game.
+
+## The cab
+
+The desk follows photos of real ones, its sizes are estimated from the displays, which have 10.4 inches. Names of makers are left out. There is no sign for the two buttons of the parking brake at the door in the photos, so their place is an estimate.
+
+What the simulation does not have yet (train protection, main switch, pantographs, lights, horn, doors, line voltage) has its switches and its fields on the displays, but the switches only move and the fields stay empty. The scale for the electric brake goes to 240 kN, as strong as the brake in `physics.json`; in the photos it ends at 140 kN.
+
+The displays are in English. A livery with `"language": "de"` has them in German; more languages belong into `displays.py`.
 
 ## Painting it
 
