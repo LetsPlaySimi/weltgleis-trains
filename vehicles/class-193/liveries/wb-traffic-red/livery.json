@@ -4,10 +4,5 @@
   "name": "WB traffic red",
   "authors": ["Weltgleis"],
   "license": "CC-BY-SA-4.0",
-  "paint": {
-    "body": "#c4161c",
-    "roof": "#8d9296",
-    "bands": [ { "from": 1.05, "to": 1.25, "colour": "#d9dadb" } ],
-    "text": "WB"
-  }
+  "language": "de"
 }

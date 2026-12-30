@@ -1,15 +1,17 @@
-// [1] https://de.wikipedia.org/wiki/Siemens_Vectron (read 2026-12-30). Everything without a number is an estimate.
+// [1] https://de.wikipedia.org/wiki/Siemens_Vectron (read 2026-12-30).
+// [2] Siemens Mobility, data sheet "Vectron 230 km/h", 2024, https://assets.new.siemens.com/siemens/assets/api/uuid:c0d82542-6247-4cad-925a-c4a6d260530d
+// Everything without a number is an estimate.
 {
   "format": 1,
   "name": "Class 193 Vectron",
   "runningGear": {
-    "bogieSpacing": 9.5, // [1]
-    "axleSpacing": 3.0,
-    "wheelDiameter": 1.25 // [1]
+    "bogieSpacing": 9.5, // [1] [2]
+    "axleSpacing": 3.0, // [2]
+    "wheelDiameter": 1.25 // [1] [2] when new
   },
   "cabs": "both",
   "mass": 87000, // [1] 84 to 90 t, depending on the equipment
-  "length": 18.98, // [1]
+  "length": 18.98, // [1] [2]
   "rotatingMassFactor": 1.2,
   "resistance": { "a": 2450, "b": 30, "c": 6 },
   "brakeWeight": { "g": 70000, "p": 101000, "r": 135000 },
