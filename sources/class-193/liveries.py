@@ -77,12 +77,13 @@ class Paint:
         for column in (COLUMN_FRONT, COLUMN_REAR):
             draw(View(self, column, ROW_FRONT + (body.S_END + CREASE * 1.02) * FRONT_SCALE, ((s, 0), (0, s * 1.02))))
 
-    def put(self, cab_roof):
-        """Brings the pieces to their places, with dirt on them."""
+    def put(self, cab_roof, turned=False):
+        """Brings the pieces to their places, with dirt on them. `turned`: what is painted at one end of the side is at the same end of
+        the locomotive on the other side too, so there it is mirrored."""
         self.side(np.minimum(SOLE - self.z, 1.0), self.frame)
         self._dirt()
         for row in (ROW_LEFT, ROW_RIGHT):
-            self.image[row:row + 700] = self.wall
+            self.image[row:row + 700] = self.wall[:, ::-1] if turned and row == ROW_RIGHT else self.wall
         # The roof of the cabs has the colour of its edges, the one between them stays as it is.
         y, x = np.arange(ROW_ROOF - 276, ROW_ROOF + 276), np.arange(SIZE)
         u = np.abs(x + 0.5 - MIDDLE) / SIDE_SCALE
@@ -163,6 +164,13 @@ def number(p, series, colour):
     p.both_ends(lambda v: v.text(f"193 {series}", 0.86, 2.125, 0.085, colour, 1, bold=0.008))
 
 
+def broad(v, s, u, z, size, colour, align=0.5, lean=0.0):
+    """Bold writing in the font built into Blender: letters of Inter get holes when they are made this bold."""
+    inter = sheet.font.pop("name")
+    v.text(s, u, z, size, colour, align, bold=0.030, lean=lean)
+    sheet.font["name"] = inter
+
+
 # ---- The liveries
 
 def flexi_train():
@@ -177,11 +185,8 @@ def flexi_train():
     p.front(np.ones(1), green)
     p.front(p.h - CREASE - 0.02, "#3d4246")
     p.put(green)
-    # In the font built into Blender: Inter loses the bar of the A when it is made this bold.
-    inter = sheet.font.pop("name")
-    p.both_sides(lambda v: v.text("FLEXI-TRAIN", 0.0, 1.90, 1.22, white, bold=0.030, lean=0.18))
-    p.both_ends(lambda v: v.text("FLEXI-TRAIN", -0.10, 2.095, 0.140, white, bold=0.028, lean=0.18))
-    sheet.font["name"] = inter
+    p.both_sides(lambda v: broad(v, "FLEXI-TRAIN", 0.0, 1.90, 1.22, white, lean=0.18))
+    p.both_ends(lambda v: broad(v, "FLEXI-TRAIN", -0.10, 2.095, 0.140, white, lean=0.18))
     data(p, ("80", "D"), "705", "FLEXI")
     number(p, "705", white)
     return p
@@ -329,7 +334,45 @@ def alpine():
     return p
 
 
-LIVERIES = {"flexi-train": flexi_train, "wb-traffic-red": traffic_red, "vd-river": vltavske_drahy, "hbb-alpine": alpine}
+def gleispool():
+    """Silver with dark ends, and a blue field at the rear only."""
+    silver, dark, blue, white = "#8d9499", "#2b2f34", "#1c74c4", tuple(rgb("#f4f6f7"))
+    p = Paint("#686f75")
+    p.side(np.where(p.d > 5.9, 1.0, WALL + 0.02 - p.z), silver)
+    # u is the way to the rear on the left side; put() mirrors it for the right one.
+    field = lambda a, b: np.minimum(np.minimum(p.u - a, b - p.u), np.minimum(WALL + 0.02 - p.z, 1.0))
+    p.side(field(4.02, 5.78), blue)
+    p.side(field(3.80, 3.92), blue)
+    p.side(field(3.64, 3.70), blue)
+    p.front(np.ones(1), silver)
+    p.front(p.h - CREASE - 0.02, dark)
+    # A dark band over the flap, down to the first slot
+    p.front(np.minimum(p.h - 1.965 + 0.05 * np.clip((0.98 - np.abs(p.x)) / 0.71, 0, 1), panel_edge(p.h) - np.abs(p.x)), dark)
+    p.put(silver, turned=True)
+
+    def rails(v, u, z, s, colour):
+        """The sign: a track that runs into the distance."""
+        for a in (-1, 1):
+            v.fill([(u + a * 0.50 * s, z), (u + a * 0.33 * s, z), (u + a * 0.075 * s, z + s), (u + a * 0.125 * s, z + s)][::a], colour)
+        for t, w in ((0.10, 0.085), (0.36, 0.062), (0.57, 0.045), (0.74, 0.032), (0.875, 0.022)):
+            h = 0.62 - 0.47 * t
+            v.box(u, z + (t + w / 2) * s, 2 * h * s, w * s, colour)
+
+    def side(v, end):
+        rails(v, end * 4.90, 1.90, 0.98, white)
+        broad(v, "GLEISPOOL", end * 3.44, 2.36, 0.72, tuple(rgb("#14283f")), 1 if end > 0 else 0)
+        v.text("Lokomotiven auf Zeit", end * 3.44, 2.06, 0.25, tuple(rgb("#14283f")), 1 if end > 0 else 0, bold=0.004)
+
+    for end, row in ((1, ROW_LEFT), (-1, ROW_RIGHT)):
+        s = SIDE_SCALE / SCALE
+        side(View(p, MIDDLE, row + HIGHEST * SIDE_SCALE, ((s, 0), (0, s))), end)
+    p.both_ends(lambda v: broad(v, "GLEISPOOL", -0.86, 2.115, 0.115, white, 0))
+    data(p, ("80", "D"), "620", "GPOOL")
+    number(p, "620", white)
+    return p
+
+
+LIVERIES = {"flexi-train": flexi_train, "wb-traffic-red": traffic_red, "vd-river": vltavske_drahy, "hbb-alpine": alpine, "gleispool": gleispool}
 
 
 def save(image, path):

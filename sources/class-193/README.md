@@ -52,7 +52,7 @@ The displays are in English. A livery with `"language": "de"` or `"cs"` has them
 | 3 | 1696 (its middle line) | Roof from above, front on the left |
 | 4 | 1996 | Front (middle line at column 712) and rear (at 2140), each up to the edge of the roof |
 
-`liveries.py` paints the four liveries after this layout, each with one function. A new one is a new function there, and a folder with a
+`liveries.py` paints the five liveries after this layout, each with one function. A new one is a new function there, and a folder with a
 `livery.json`:
 
 ```
@@ -61,6 +61,6 @@ blender --background --factory-startup --python-exit-code 1 --python liveries.py
 
 The railways are invented, with their names, signs and numbers; only the colours remind of real ones. No logo and no lettering is copied.
 The number on the frame ends with the check digit of the UIC, and the weights beside it are those in `physics.json`. The writing is in
-Inter, which comes with Blender (SIL Open Font License), and FLEXI-TRAIN in the font built into Blender.
+Inter, which comes with Blender (SIL Open Font License), and FLEXI-TRAIN and GLEISPOOL in the font built into Blender.
 
 `language` in the `livery.json` chooses the language of the screens: `de` or `cs`, with the words in `displays.py`, or English without it.
