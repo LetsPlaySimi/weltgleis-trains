@@ -4,5 +4,6 @@
   "name": "VD river",
   "authors": ["Weltgleis"],
   "license": "CC-BY-SA-4.0",
-  "language": "cs"
+  "language": "cs",
+  "wear": { "from": 0.05, "to": 0.45 }
 }

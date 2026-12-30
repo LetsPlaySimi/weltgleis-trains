@@ -258,10 +258,10 @@ def slats():
 
 
 def buffers():
-    """The faces of the two buffers beside each other, after photos: rubbed steel with scratches and specks, a dirty edge, and grease."""
+    """The faces of the two buffers beside each other, after photos: rubbed steel with scratches and specks. The game adds the grease."""
     h, w = 384, 608
     out = []
-    for seed, (cx, cz) in enumerate(((0.045, -0.02), (-0.03, 0.005))):
+    for seed in range(2):
         x, z = np.meshgrid(((np.arange(w) + 0.5) / w - 0.5) * 0.534, ((np.arange(h) + 0.5) / h - 0.5) * 0.338)
         p = np.stack([x, z, np.full_like(x, 0.37)], 2)
         fine, mid, big = noise(p, 420, seed), noise(p, 90, seed + 5), noise(p, 16, seed + 9)
@@ -273,15 +273,6 @@ def buffers():
         edge = np.minimum(0.267 - np.abs(x), 0.169 - np.abs(z)) + 0.010 * (big - 0.5) + 0.006 * (mid - 0.5) + 0.004 * (fine - 0.5)
         k = np.clip((edge - 0.016) / 0.010, 0, 1)
         colour = (1 - k)[..., None] * np.array([0.085, 0.080, 0.070]) + (k * steel)[..., None] * np.array([1, 0.99, 0.96])
-        # Grease, with the rings that the other buffer has drawn into it
-        r = np.hypot((x - cx) / 0.170, (z - cz) / 0.118) + 0.30 * (big - 0.5) + 0.05 * (mid - 0.5) + 0.12 * (fine - 0.5)
-        g = np.clip((1 - r) / 0.10, 0, 1) * np.clip(edge / 0.012, 0, 1)
-        q = np.hypot((x - cx + 0.03) / 1.3, z - cz)
-        rings = np.exp(-(((q - 0.048) / 0.0025) ** 2)) + 0.7 * np.exp(-(((q - 0.026) / 0.003) ** 2))
-        grease = 0.026 + 0.012 * (big - 0.4) + 0.05 * rings * np.clip(mid * 2 - 0.7, 0, 1)
-        bare = np.clip((0.012 + 0.012 * (mid - 0.5) - q) / 0.004, 0, 1)
-        grease = grease + bare * 0.13
-        colour = colour * (1 - g)[..., None] + (g * grease)[..., None] * np.array([1, 0.97, 0.93])
         out.append(np.clip(colour, 0.01, 0.6))
     return np.concatenate(out, 1)
 

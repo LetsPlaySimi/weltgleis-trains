@@ -15,7 +15,7 @@ import body
 from body import SLOTS, panel_edge, vee
 from measures import *
 import sheet
-from sheet import SCALE, View, grain
+from sheet import SCALE, View
 from textures import COLUMN_FRONT, COLUMN_REAR, FRONT_SCALE, HIGHEST, MIDDLE, ROW_FRONT, ROW_LEFT, ROW_RIGHT, ROW_ROOF, SIDE_SCALE, SIZE
 
 WALL = 3.24  # upper edge of the smooth wall beside the machine room
@@ -78,41 +78,20 @@ class Paint:
             draw(View(self, column, ROW_FRONT + (body.S_END + CREASE * 1.02) * FRONT_SCALE, ((s, 0), (0, s * 1.02))))
 
     def put(self, cab_roof, turned=False):
-        """Brings the pieces to their places, with dirt on them. `turned`: what is painted at one end of the side is at the same end of
+        """Brings the pieces to their places. `turned`: what is painted at one end of the side is at the same end of
         the locomotive on the other side too, so there it is mirrored."""
         self.side(np.minimum(SOLE - self.z, 1.0), self.frame)
-        self._dirt()
         for row in (ROW_LEFT, ROW_RIGHT):
             self.image[row:row + 700] = self.wall[:, ::-1] if turned and row == ROW_RIGHT else self.wall
         # The roof of the cabs has the colour of its edges, the one between them stays as it is.
         y, x = np.arange(ROW_ROOF - 276, ROW_ROOF + 276), np.arange(SIZE)
         u = np.abs(x + 0.5 - MIDDLE) / SIDE_SCALE
         roof = self.image[y]
-        soot = np.clip(0.5 + 0.16 * grain(roof.shape[:2], 260, 11, 0.9) + 0.05 * grain(roof.shape[:2], 24, 12, 0.9), 0, 1)
         roof[:, u > -CAB_END] = rgb(cab_roof)
-        roof += (rgb("#3a332c") - roof) * (soot * np.where(u > -CAB_END, 0.07, 0.30))[..., None]
         self.image[y] = roof
         for column in (COLUMN_FRONT, COLUMN_REAR):
             a = column - COLUMN_FRONT
             self.image[ROW_FRONT:ROW_FRONT + len(self.nose), a:a + 1424] = self.nose
-
-    def _dirt(self):
-        shape = self.wall.shape[:2]
-        dust, brown = rgb("#7a6a58"), rgb("#4a3b2e")
-        big, mid = grain(shape, 260, 1, 0.9), grain(shape, 38, 2, 0.9)
-        uneven = np.clip(0.6 + 0.17 * big + 0.07 * mid, 0, 1.3)
-        # Dust from the wheels, thick on the frame and thinner up to the height of the door handles
-        low = np.where(self.z > SOLE, 0.20 * np.exp(-(self.z - SOLE) / 0.30), 0.26) * uneven
-        self.wall += (dust - self.wall) * low[..., None]
-        # What the rain washes down from the roof
-        lines = np.clip(grain((8, SIZE), 9, 3)[4] * 0.5 + grain((8, SIZE), 34, 4)[4] * 0.6 - 0.2, 0, 1.5)[None]
-        fall = np.clip((self.z - 2.0) / 1.25, 0, 1) * (self.z < WALL)
-        self.wall += (brown - self.wall) * (0.09 * lines * fall * uneven)[..., None]
-        shape = self.nose.shape[:2]
-        # Insects and dust on the ends
-        specks = np.clip((grain(shape, 7, 5) - 3.0) / 0.5, 0, 1) * 0.45
-        film = 0.05 * np.clip(0.6 + 0.4 * grain(shape, 200, 6), 0, 1.4) + 0.10 * np.clip((1.75 - self.h) / 0.4, 0, 1)
-        self.nose += (brown - self.nose) * np.clip(specks + film, 0, 1)[..., None]
 
 
 # ---- Writing that all of them have

@@ -254,7 +254,7 @@ def below(m):
 
 
 def buffer_faces(m):
-    """What other buffers have rubbed bright, with grease in the middle: a picture of its own, a half for each side."""
+    """What other buffers have rubbed bright: a picture of its own, a half for each side."""
     face = ccw(rect(-0.267, -0.169, 0.267, 0.169, 0.057, 5))
     for s, half in ((1, 0.0), (-1, 0.5)):
         m.add([V(s * 0.875 + q[0], -LENGTH / 2, 1.05 + q[1]) for q in face], "buffer",
