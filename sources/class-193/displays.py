@@ -25,6 +25,18 @@ GERMAN = {
     "Train radio": "Zugfunk",
 }
 
+CZECH = {
+    "Brake": "Brzda", "Traction": "Tah", "Main": "Hlavní", "Data": "Data", "Train data": "Údaje o vlaku",
+    "Length": "Délka", "Mass": "Hmotnost", "Highest speed": "Nejvyšší rychlost", "Destination": "Cíl",
+    "Brake applied": "Brzda zabrzděna", "Parking brake applied": "Parkovací brzda zabrzděna", "Direction neutral": "Směr v neutrálu", "Key not turned": "Klíč není otočen",
+    "No line voltage": "Chybí napětí v troleji", "Traction blocked: train brake": "Tah blokován: brzda vlaku", "Wheel slip": "Skluz kol",
+    "Overview": "Přehled", "Brakes": "Brzdy", "Trip": "Jízda", "Electric brake": "El. brzda", "Whole train": "Celý vlak",
+    "Brake pipe": "Hlavní potrubí", "Brake cylinder": "Brzdový válec", "Direct brake": "Přímočinná brzda", "Parking brake": "Parkovací brzda", "applied": "zabrzděna", "released": "odbrzděna",
+    "Line voltage": "Napětí troleje", "Current": "Proud", "Automatic drive": "ARR", "off": "vyp.", "Next station": "Příští stanice",
+    "Gradient": "Sklon", "Timetable": "Jízdní řád", "Station": "Stanice", "Speed": "Rychl.", "Distance": "Vzdál.", "Distance to stop": "Vzdál. k zastavení", "Time": "Čas",
+    "Train radio": "Vlakové rádio",
+}
+
 used = set()
 
 
@@ -322,11 +334,11 @@ def cab():
     screens = [main_display(), second_display(), timetable(), radio()]
     lamps = [{"part": f"lamp_{name}", "on": f"cab.reverser == {value}", "colour": "#eef4ff"} for name, value in (("forward", 1), ("neutral", 0), ("reverse", -1))]
     lamps.append({"part": "lamp_parking", "on": "cab.parking_brake", "colour": "#ff3020"})
-    unknown = set(GERMAN) - used
-    german = {k: v for k, v in GERMAN.items() if k in used}
+    languages = {code: {k: v for k, v in words.items() if k in used} for code, words in (("de", GERMAN), ("cs", CZECH))}
+    unknown = (set(GERMAN) | set(CZECH)) - used
     if unknown:
         print("Not on any screen:", sorted(unknown))
-    return {"format": 1, "variables": own, "controls": c, "lamps": lamps, "screens": screens, "languages": {"de": german}}
+    return {"format": 1, "variables": own, "controls": c, "lamps": lamps, "screens": screens, "languages": languages}
 
 
 def write(o, depth=0):

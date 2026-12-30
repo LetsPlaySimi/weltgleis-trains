@@ -19,23 +19,27 @@ FINISH = {"black": (0.42, 0), "soft": (0.72, 0), "grey": (0.5, 0), "ring": (0.38
           "steel": (0.30, 1), "bezel": (0.50, 0), "dark": (0.9, 0), "silver": (0.26, 1)}
 PLAIN = 0.70  # the black lacquer of the panels
 _glyphs = {}
+font = {}  # "name": another font for the writing than the one built into Blender
 
 
-def _triangles(text):
+def _triangles(text, bold=0.0, lean=0.0):
     """The triangles of a text of size 1, and its width."""
-    if text not in _glyphs:
+    key = text, bold, lean, "name" in font
+    if key not in _glyphs:
         c = bpy.data.curves.new("text", "FONT")
-        c.body = text
+        if font:
+            c.font = font["name"]
+        c.body, c.offset, c.shear = text, bold, lean
         o = bpy.data.objects.new("text", c)
         bpy.context.collection.objects.link(o)
         bpy.context.view_layer.update()
         m = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
         m.calc_loop_triangles()
         p = np.array([v.co[:2] for v in m.vertices]).reshape(-1, 2)
-        _glyphs[text] = [p[list(t.vertices)] for t in m.loop_triangles], (p[:, 0].max() if len(p) else 0.0)
+        _glyphs[key] = [p[list(t.vertices)] for t in m.loop_triangles], (p[:, 0].max() if len(p) else 0.0)
         bpy.data.objects.remove(o)
         bpy.data.curves.remove(c)
-    return _glyphs[text]
+    return _glyphs[key]
 
 
 class Sheet:
@@ -111,7 +115,8 @@ class View:
 
     def _box(self, p, margin=2):
         lo, hi = np.floor(p.min(0) - margin).astype(int), np.ceil(p.max(0) + margin).astype(int)
-        return max(lo[0], 0), max(lo[1], 0), min(hi[0], SIZE[0]), min(hi[1], SIZE[1])
+        h, w = self.sheet.image.shape[:2]
+        return max(lo[0], 0), max(lo[1], 0), min(hi[0], w), min(hi[1], h)
 
     def stroke(self, points, width=0.0009, colour=WHITE, closed=False):
         p = self.pixels(points)
@@ -174,9 +179,9 @@ class View:
         a = np.arange(32) * math.pi / 16
         self.fill(np.stack([u + r * np.cos(a), v + r * np.sin(a)], 1), colour)
 
-    def text(self, text, u, v, size=0.006, colour=WHITE, align=0.5):
+    def text(self, text, u, v, size=0.006, colour=WHITE, align=0.5, bold=0.0, lean=0.0):
         """(u, v) is on the line that the letters stand on; align 0 begins there, 1 ends there."""
-        tris, width = _triangles(text)
+        tris, width = _triangles(text, bold, lean)
         if tris:
             self._fill([self.pixels(t * size + (u - width * size * align, v)) for t in tris], colour)
 

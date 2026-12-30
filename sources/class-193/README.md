@@ -39,7 +39,7 @@ The surfaces are fine textures that repeat, all of them calculated in `textures.
 
 What the simulation does not have yet (train protection, main switch, pantographs, lights, horn, doors, line voltage) has its switches and its fields on the displays, but the switches only move and the fields stay empty. The scale for the electric brake goes to 240 kN, as strong as the brake in `physics.json`; in the photos it ends at 140 kN.
 
-The displays are in English. A livery with `"language": "de"` has them in German; more languages belong into `displays.py`.
+The displays are in English. A livery with `"language": "de"` or `"cs"` has them in German or Czech; more languages belong into `displays.py`.
 
 ## Painting it
 
@@ -51,3 +51,16 @@ The displays are in English. A livery with `"language": "de"` has them in German
 | 2 | 716 | Right side, front on the right |
 | 3 | 1696 (its middle line) | Roof from above, front on the left |
 | 4 | 1996 | Front (middle line at column 712) and rear (at 2140), each up to the edge of the roof |
+
+`liveries.py` paints the four liveries after this layout, each with one function. A new one is a new function there, and a folder with a
+`livery.json`:
+
+```
+blender --background --factory-startup --python-exit-code 1 --python liveries.py -- ../../vehicles/class-193/liveries [id]
+```
+
+The railways are invented, with their names, signs and numbers; only the colours remind of real ones. No logo and no lettering is copied.
+The number on the frame ends with the check digit of the UIC, and the weights beside it are those in `physics.json`. The writing is in
+Inter, which comes with Blender (SIL Open Font License), and FLEXI-TRAIN in the font built into Blender.
+
+`language` in the `livery.json` chooses the language of the screens: `de` or `cs`, with the words in `displays.py`, or English without it.
