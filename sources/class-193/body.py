@@ -414,7 +414,14 @@ def interior(m):
         line = [(-8.62, floor), (back, floor), (back, SHOULDER), (SEAM, SHOULDER)] + SIDE_LINE[::-1][1:]
         win = inset(rect(*DOOR_WINDOW, 0.07, 4), 0.03)
         h.surface(lambda y, z: V(SIDE - d, y, z), line, "interior", holes=[win], step=(9, 9), flip=True, tint=c)
-        h.add([V(0, back, ceiling), V(1.12, back, ceiling), V(1.12, SEAM - 0.06, ceiling), V(0, SEAM - 0.06, ceiling)], "interior", tint=c)
+        # The ceiling as wide as the roof there, and up to the front, which is higher
+        arch = sorted((p[0] - d, p[2] - d * 0.5) for p in SECTION if p[0] > d)
+        x = float(np.interp(-ceiling, [-q[1] for q in arch], [q[0] for q in arch]))
+        h.add([V(0, back, ceiling), V(x, back, ceiling), V(x, SEAM - 0.06, ceiling), V(0, SEAM - 0.06, ceiling)], "interior", tint=c)
+        over = [V(q, SEAM - 0.06, z) for q, z in [(0.0, arch[0][1])] + arch if z > ceiling]
+        for q, w in zip(over, over[1:] + [V(x, SEAM - 0.06, ceiling)]):
+            f = [V(q[0], q[1], ceiling), V(w[0], w[1], ceiling), w, q]
+            h.add(f if newell(np.array(f))[1] < 0 else f[::-1], "interior", tint=c)
         # A seat
         for dx in (0,):
             x, y = 0.62, -7.35

@@ -9,6 +9,7 @@ from shapes import *
 
 FRAME, CAST, COIL = (0.070, 0.072, 0.074), (0.060, 0.061, 0.062), (0.050, 0.051, 0.052)
 DISC, STEEL, BOLT = (0.16, 0.135, 0.11, 0.7), (0.42, 0.41, 0.40, 1.0), (0.20, 0.19, 0.17, 0.6)
+RIM = (0.17, 0.15, 0.13, 0.7)
 ALU, BLACK = (0.35, 0.35, 0.34, 0.5), (0.012, 0.012, 0.012)
 U = "underframe"
 
@@ -19,9 +20,11 @@ def wheelset(m):
     half = Mesh()
     # Heights are x. Tread, flange, the web, and the brake disc bolted to it
     prof = [(0.09, 0.66), (0.155, 0.66), (0.17, 0.70), (0.52, 0.71), (0.545, 0.685), (r + 0.026, 0.688), (r + 0.026, 0.704), (r, 0.728), (r - 0.003, 0.815), (r - 0.012, 0.822), (0.585, 0.822)]
-    tread = prof[4:]
     half.lathe(prof[:5], U, (0, 0, 0), (1, 0, 0), 24, 30, tint=CAST)
-    half.lathe(tread, U, (0, 0, 0), (1, 0, 0), 36, 30, tint=STEEL)
+    # Only where it runs on the rail is it bright.
+    half.lathe(prof[4:8], U, (0, 0, 0), (1, 0, 0), 36, 30, tint=RIM)
+    half.lathe(prof[7:9], U, (0, 0, 0), (1, 0, 0), 36, 30, tint=STEEL)
+    half.lathe(prof[8:], U, (0, 0, 0), (1, 0, 0), 36, 30, tint=RIM)
     half.lathe([(0.585, 0.822), (0.58, 0.806), (0.572, 0.806), (0.572, 0.832), (0.385, 0.832), (0.385, 0.80)], U, (0, 0, 0), (1, 0, 0), 36, 30, tint=DISC)
     half.lathe([(0.385, 0.80), (0.20, 0.79), (0.17, 0.86), (0.09, 0.86)], U, (0, 0, 0), (1, 0, 0), 28, 30, tint=CAST)
     for i in range(18):
