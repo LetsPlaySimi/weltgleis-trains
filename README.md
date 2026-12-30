@@ -17,7 +17,9 @@ Every folder in `vehicles/` is one vehicle:
 | `physics.json` | Mass, brakes, drive, measures |
 | `liveries/<id>/` | One way it is painted: `livery.json`, the textures that it replaces in the model, and pictures from the side |
 
-The vehicles that are here now have no model yet; the game shows them as coloured boxes.
+Only the class 193 has a model so far; the game shows the others as coloured boxes.
+
+`sources/<id>/` has what a model is made from, such as scripts or Blender files. It is not in the archives that players download.
 
 The format, and how to make a model in Blender, is described [in the main repository](https://github.com/LetsPlaySimi/weltgleis/blob/main/docs/train-format.md).
 
