@@ -12,11 +12,14 @@ Every folder in `vehicles/` is one vehicle:
 
 | File | Content |
 | --- | --- |
+| `model.glb` | The 3D model with its textures |
 | `vehicle.json` | Name, kind, authors, licence |
 | `physics.json` | Mass, brakes, drive, measures |
-| `liveries/<id>/livery.json` | One way it is painted |
+| `liveries/<id>/` | One way it is painted: `livery.json`, the textures that it replaces in the model, and pictures from the side |
 
-The format is described [in the main repository](https://github.com/LetsPlaySimi/weltgleis/blob/main/docs/train-format.md).
+The vehicles that are here now have no model yet; the game shows them as coloured boxes.
+
+The format, and how to make a model in Blender, is described [in the main repository](https://github.com/LetsPlaySimi/weltgleis/blob/main/docs/train-format.md).
 
 After every change on `main`, a GitHub Action puts vehicles and liveries into archives and uploads them with an index to the release [`trains`](https://github.com/LetsPlaySimi/weltgleis-trains/releases/tag/trains). Do not edit the release by hand: the next change replaces it.
 
