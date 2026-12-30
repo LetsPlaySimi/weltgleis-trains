@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "class-193",
+  "name": "Class 193 Vectron",
+  "description": "Electric locomotive for passenger and freight trains, built from 2010",
+  "kind": "locomotive",
+  "authors": ["Weltgleis"],
+  "license": "CC-BY-SA-4.0"
+}

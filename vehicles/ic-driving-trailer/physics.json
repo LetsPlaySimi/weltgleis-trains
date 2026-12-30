@@ -1,0 +1,16 @@
+// No data found for this vehicle itself. [1] is the coach of the same length that it runs with:
+// https://de.wikipedia.org/wiki/Bpmz-Wagen_der_Deutschen_Bundesbahn (read 2026-12-30). Everything else is an estimate.
+{
+  "format": 1,
+  "name": "Intercity driving trailer",
+  "runningGear": { "bogieSpacing": 19, "axleSpacing": 2.5, "wheelDiameter": 0.92 }, // [1]
+  "cabs": "front",
+  "maxSpeed": 55.6, // [1] 200 km/h
+  "mass": 44000,
+  "length": 26.4, // [1]
+  "rotatingMassFactor": 1.05,
+  "resistance": { "a": 660, "b": 10, "c": 1.5 },
+  "brakeWeight": { "g": 35000, "p": 52000, "r": 69000 },
+  "parkingBrakeForce": 25000,
+  "hasWheelSlideProtection": true
+}

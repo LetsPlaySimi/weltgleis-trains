@@ -1,0 +1,19 @@
+// [1] https://de.wikipedia.org/wiki/Bpmz-Wagen_der_Deutschen_Bundesbahn (read 2026-12-30)
+// [2] https://de.wikipedia.org/wiki/Bvmz-Wagen_der_Deutschen_Bundesbahn, a sister design. Everything without a number is an estimate.
+{
+  "format": 1,
+  "name": "Intercity coach",
+  "runningGear": {
+    "bogieSpacing": 19, // [1]
+    "axleSpacing": 2.5, // [1]
+    "wheelDiameter": 0.92 // [2]
+  },
+  "maxSpeed": 55.6, // [1] 200 km/h
+  "mass": 42000, // [1] empty
+  "length": 26.4, // [1]
+  "rotatingMassFactor": 1.05,
+  "resistance": { "a": 630, "b": 10, "c": 1.0 },
+  "brakeWeight": { "g": 34000, "p": 50000, "r": 66000 },
+  "parkingBrakeForce": 25000,
+  "hasWheelSlideProtection": true
+}

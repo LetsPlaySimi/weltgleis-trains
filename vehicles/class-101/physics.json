@@ -1,0 +1,28 @@
+// [1] https://de.wikipedia.org/wiki/DB-Baureihe_101 (read 2026-12-30). Everything without a number is an estimate.
+{
+  "format": 1,
+  "name": "Class 101",
+  "runningGear": {
+    "bogieSpacing": 10.95,
+    "axleSpacing": 2.65, // [1]
+    "wheelDiameter": 1.25 // [1] new
+  },
+  "cabs": "both",
+  "mass": 84000, // [1]
+  "length": 19.1, // [1]
+  "rotatingMassFactor": 1.2,
+  "resistance": { "a": 2400, "b": 30, "c": 6 },
+  "brakeWeight": { "g": 67000, "p": 98000, "r": 131000 },
+  "parkingBrakeForce": 60000,
+  "hasWheelSlideProtection": true,
+  "hasWheelSlipProtection": true,
+  "adhesionUtilisation": 1.65,
+  "drive": {
+    "maxTractiveForce": 300000, // [1]
+    "maxPower": 6400000, // [1]
+    "maxDynamicBrakeForce": 150000,
+    "maxDynamicBrakePower": 6400000,
+    "forceRampRate": 80000,
+    "maxSpeed": 61.1 // [1] 220 km/h as built, most run at up to 200 km/h since 2014
+  }
+}

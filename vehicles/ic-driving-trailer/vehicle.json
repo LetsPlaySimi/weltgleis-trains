@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "ic-driving-trailer",
+  "name": "Intercity driving trailer",
+  "description": "Coach with a driver's cab: the train can run with the locomotive at the rear",
+  "kind": "coach",
+  "authors": ["Weltgleis"],
+  "license": "CC-BY-SA-4.0"
+}
