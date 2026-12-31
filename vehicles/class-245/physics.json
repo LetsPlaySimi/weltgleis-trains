@@ -1,0 +1,33 @@
+// [1] https://de.wikipedia.org/wiki/Bombardier_Traxx#Baureihe_245 (read 2026-12-31).
+// [2] Bombardier Transportation, U. Jochem, "Multi-Engine Lokomotive", 2012-09-13,
+//     https://www.allianz-pro-schiene.de/wp-content/uploads/2015/11/120913-InnovationIII_Multi-Engine-Lokomotive.pdf
+// Everything without a number is an estimate.
+{
+  "format": 1,
+  "name": "Class 245",
+  "runningGear": {
+    "bogieSpacing": 10.44, // [1]
+    "axleSpacing": 2.6, // [1]
+    "wheelDiameter": 1.25 // [1] new, 1.17 worn
+  },
+  "cabs": "both",
+  "mass": 83000, // [1] with the large tank; 81 t with the small one
+  "length": 18.9, // [1] [2]
+  "rotatingMassFactor": 1.2,
+  "resistance": { "a": 2300, "b": 30, "c": 6 }, // as the test diesel of the game
+  "brakeWeight": { "g": 66000, "p": 97000, "r": 129000 }, // those of the class 193, scaled with the mass
+  "parkingBrakeForce": 60000,
+  "hasWheelSlideProtection": true,
+  "hasWheelSlipProtection": true,
+  "adhesionUtilisation": 1.65,
+  "drive": {
+    "needsCatenary": false,
+    "maxTractiveForce": 300000, // [1] [2]
+    // The four engines have 4 x 563 = 2252 kW [1] [2]. At the wheel 84 % of it: an estimate for generators, converters, motors and auxiliaries
+    "maxPower": 1900000,
+    "maxDynamicBrakeForce": 150000, // [1]
+    "maxDynamicBrakePower": 1600000, // [2]
+    "forceRampRate": 60000,
+    "maxSpeed": 44.4 // [1] 160 km/h
+  }
+}
