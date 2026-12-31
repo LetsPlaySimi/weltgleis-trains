@@ -5,5 +5,15 @@
   "description": "Diesel locomotive with four engines for passenger trains on lines without a wire, built from 2012",
   "kind": "locomotive",
   "authors": ["Weltgleis"],
-  "license": "CC-BY-SA-4.0"
+  "license": "CC-BY-SA-4.0",
+  "signs": [
+    {
+      "part": "sign_front", "size": [160, 20], "dots": true, "colour": "#ff8a20",
+      "texts": [{ "at": [80, 16], "text": "{train.line} {train.destination}", "size": 18, "align": "centre", "width": 156 }]
+    },
+    {
+      "part": "sign_rear", "size": [160, 20], "dots": true, "colour": "#ff8a20",
+      "texts": [{ "at": [80, 16], "text": "{train.line} {train.destination}", "size": 18, "align": "centre", "width": 156 }]
+    }
+  ]
 }

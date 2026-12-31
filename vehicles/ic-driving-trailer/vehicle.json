@@ -5,5 +5,13 @@
   "description": "Coach with a driver's cab and a room for bicycles: the train can run with the locomotive at the rear",
   "kind": "coach",
   "authors": ["Weltgleis"],
-  "license": "CC-BY-SA-4.0"
+  "license": "CC-BY-SA-4.0",
+  "signs": [
+    { "part": "sign_side", "size": [128, 71], "dots": true, "colour": "#ff6a1e",
+      "texts": [
+        { "at": [2, 19], "text": "{train.line}", "size": 20, "width": 124 },
+        { "at": [2, 43], "text": "{train.destination}", "size": 20, "width": 124 },
+        { "at": [2, 64], "text": "{track.station.next.name}", "size": 14, "width": 124, "when": "track.station.next.distance >= 0 and track.station.next.distance < track.stop.distance - 50" }
+      ] }
+  ]
 }

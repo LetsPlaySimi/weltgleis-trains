@@ -48,6 +48,15 @@ the driving trailer, down below the driver's window and around to the opening fo
 its sign, the numbers, the seats on the boards beside the doors and the name of the driving trailer, Wolkenbrück, are invented. The
 numbers have a right check digit, and the masses, lengths and brake weights on the lower edge are those in `physics.json`.
 
+## The displays
+
+The lit part of each display is an object of its own (`sign_side`, `sign_front`), and `signs` in `vehicle.json` says what the game writes on it.
+
+- **At the side**, from a photo ("Intercity2-10" on Wikimedia Commons): amber lights, 144 x 24 of them 8 mm apart, the number of the train
+  above the destination, both on the left. The real one also has the number of the coach with a small picture of a coach on the right.
+  That is left out, because the game has no numbers for coaches yet.
+- **At the front**, from three photos: the same two lines in red to orange light. That there are 144 x 28 lights is an estimate.
+
 ## What is measured and what is not
 
 Lengths, height, width, pivots and doors are from data sheets; windows and the line of the front are from drawings and were checked in

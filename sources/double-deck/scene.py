@@ -17,6 +17,7 @@ MATERIALS = {
     "hole": ((0.003, 0.003, 0.003), 1.0, 0.0, 1),
     "screen": ((0.006, 0.007, 0.006), 0.12, 0.0, 1),
     "buffer": ((0.3, 0.3, 0.3), 0.6, 0.0, 1),
+    "sign": ((0.006, 0.007, 0.006), 0.12, 0.0, 1),  # what the game shows while a sign is off
     "light_head": ((0.85, 0.87, 0.88), 0.12, 0.0, 1),
     "light_tail": ((0.10, 0.006, 0.005), 0.15, 0.0, 1),
     # Inside: walls and ceilings, shells of the seats and frames of the windows, floor, steps, the seats with their head rests, backs and arms, rails, lamps

@@ -37,6 +37,14 @@ at, and `place.npz`, which says where on the coach every point of the paint is.
 The low-entry coaches that Bombardier built in Görlitz from 2004 on, DBpza 780 and DBpbzfa 766, with doors between the bogies and the
 round front. Railways of the state and private ones ran both.
 
+## The displays
+
+The lit part of each display is an object of its own (`sign_side`, `sign_front`), and `signs` in `vehicle.json` says what the game writes on it.
+Both are after photos of trains in Lower Saxony from 2023 and 2024: yellowish green points on dark ground, the line large on the left. At the
+front the destination is beside it, at the side it is above a second, smaller line. What the second line says cannot be read for certain; here
+it is the next stop, until that is the destination. Other coaches of this type have amber lights. How many points there are (144 x 32 at the
+front, 144 x 24 at the side) is an estimate.
+
 ## What is measured and what is not
 
 Lengths, height, width, pivots and doors are from data sheets, the windows from a drawing, checked in photos. The front was measured in a

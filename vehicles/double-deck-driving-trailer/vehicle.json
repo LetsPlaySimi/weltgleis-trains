@@ -5,5 +5,19 @@
   "description": "Low-entry double-deck coach with a driver's cab for 160 km/h, built from 2004 on (DBpbzfa 766)",
   "kind": "coach",
   "authors": ["Weltgleis"],
-  "license": "CC-BY-SA-4.0"
+  "license": "CC-BY-SA-4.0",
+  "signs": [
+    { "part": "sign_front", "size": [144, 32], "dots": true, "background": "#101510", "colour": "#c4e06a",
+      "texts": [
+        { "at": [3, 27], "text": "{train.line}", "size": 30, "width": 38 },
+        { "at": [44, 23], "text": "{train.destination}", "size": 17, "width": 99 }
+      ] },
+    { "part": "sign_side", "size": [144, 24], "dots": true, "background": "#101510", "colour": "#b8d070",
+      "texts": [
+        { "at": [3, 21], "text": "{train.line}", "size": 25, "width": 36 },
+        { "at": [93, 11], "text": "{train.destination}", "size": 13, "width": 100, "align": "centre" },
+        { "at": [93, 21], "text": "{track.station.next.name}", "size": 11, "width": 100, "align": "centre",
+          "when": "track.station.next.distance >= 0 and track.station.next.distance + 400 < track.stop.distance" }
+      ] }
+  ]
 }

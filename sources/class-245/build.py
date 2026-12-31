@@ -78,6 +78,12 @@ def objects():
         "glass": scene.make("glass", only(whole, lambda m: m in GLASS)),
         "sheet": sheet, "flat": flat,
     }
+    lights = Mesh()
+    body.sign(lights)
+    scene.make("sign_front", lights)
+    rear = bpy.data.objects.new("sign_rear", bpy.data.objects["sign_front"].data)
+    bpy.context.collection.objects.link(rear)
+    rear.rotation_euler = (0, 0, math.pi)
     cabs(o, base, inside)
     parts = {"frame": (only(frame, lambda m: m == UNDER), 0, 0), "cables": (only(frame, lambda m: m != UNDER), 0, 0),
              "axle_1": (axle, -WHEELBASE / 2, WHEEL), "axle_2": (axle, WHEELBASE / 2, WHEEL)}
