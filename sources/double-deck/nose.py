@@ -274,5 +274,7 @@ def apron(m):
     for a, b in ((-r, -k - 0.003), (-k + 0.003, k - 0.003), (k + 0.003, r)):
         line = [(a, 0.185), (b, 0.185), (b, 0.462), (a, 0.462)]
         m.surface(f, line, U, step=(0.12, 0.12), tint=FRONT)
-        m.surface(offset(f, -0.012), line, U, step=(0.12, 0.3), tint=DARK, flip=True)
+        back = [(a, 0.185), (b, 0.185), (b, 0.50), (a, 0.50)]
+        for flip in (False, True):  # behind the joints too
+            m.surface(offset(f, -0.012), back, U, step=(0.12, 0.3), tint=DARK, flip=flip)
         m.rim(f, line, U, 0.012, tint=GREY, inward=False)
