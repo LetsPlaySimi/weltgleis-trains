@@ -19,6 +19,7 @@ This takes about five minutes; with `quick` at the end a few seconds, but withou
 | `roof.py` | Slopes with the air inlets, covers, pantographs, high voltage equipment, horns |
 | `cab.py` | The desk of the driver with its instruments, levers and displays. The cab at the rear is a copy |
 | `room.py` | The room around it: lining, doors, side panels, the wall behind the driver, seats |
+| `liveries.py` | Paints `textures/paint.png` of the three liveries |
 | `kit.py` | Tools for the cab: places on slanted panels, buttons, screws, handles, cushions; mostly those of the class 193 |
 | `displays.py` | Writes `cab.json`: what the controls do, what instruments and displays show, with the German texts |
 | `textures.py` | Where everything is in `paint.png`, shadows, repeating textures |
@@ -61,3 +62,16 @@ Where the simulation is simpler than the locomotive:
 There is nothing yet for train protection, main switch, pantograph, lights, doors, horn, main air reservoir, battery and line voltage. Their
 switches move, are named "(not simulated yet)", their fields stay empty and their needles at zero. The lamps shine only for the electric
 brake and while they are tested with "Prüftaster Lampen".
+
+## The liveries
+
+`liveries.py` paints them after the layout in `textures.py`. Colours are drawn with fields, as for the class 193. Only the division of the colours
+follows real locomotives. The railway WB, its sign and the numbers are invented; the numbers are above 145, the last one that was built.
+
+| Livery | After | What is different |
+| --- | --- | --- |
+| `wb-traffic-red` | The usual red, "101 009 Intercity.jpg" and "101 001-6 E-Lok.jpg" on Wikimedia Commons | Sign and number |
+| `wb-intercity` | 101 013, painted in 2021 like the coaches of the Intercity trains: [photo](http://www.ulmereisenbahnen.de/fotos/101-110_101-013_2026-10-10_OerlingerTal_IC1971.htm) of its rear end. The frame is light, only the skirt and the lower part of the aprons are dark | Signs on side and front, their places are estimates |
+| `wb-55-years-ic` | 101 110, painted in 2026 for 55 years of Intercity trains: the same page, and pictures of models of it | "IC" for the whole word, no signs of sponsors, and the six small trains are simple drawings of our own |
+
+The shades are estimates by eye. The roof is painted darker than it looks on photos, because the sun of the game makes it lighter.

@@ -57,10 +57,15 @@ def shell(k):
         m.faces[-n:] = [(p[::-1], -q[::-1], *r) for p, q, *r in m.faces[-n:]]
     down = lambda a, b, h=0.0: V(a, b, CEILING - h)
     m.lathe([(0.050, 0), (0.050, 0.010), (0.044, 0.026), (0.026, 0.036), (0, 0.038)], "sw_white", down(0.0, -6.36), (0, 0, -1), 18, 40)
-    m.add([V(-1.43, BACK, FLOOR), V(-1.43, -8.46, FLOOR), V(1.43, -8.46, FLOOR), V(1.43, BACK, FLOOR)][::-1], "cab_floor")
-    if m.faces[-1][1][0][2] < 0:
-        p, n, *r = m.faces.pop()
-        m.faces.append((p[::-1], -n[::-1], *r))
+    # The floor gets narrower with the walls, or its corners would show outside.
+    level(m, [(wall_u(-y, FLOOR), y) for y in (BACK, -7.0, -7.7, -8.30, -8.46)], FLOOR, "cab_floor", True, both=True)
+
+
+def level(m, line, z, mat, up, both=False):
+    """A level sheet from the middle (or from the other side) out to a line of points (x, y)."""
+    for (x0, y0), (x1, y1) in zip(line, line[1:]):
+        q = np.array([V(-x0 if both else 0, y0, z), V(x0, y0, z), V(x1, y1, z), V(-x1 if both else 0, y1, z)])
+        m.add(q if (newell(q)[2] > 0) == up else q[::-1], mat)
 
 
 def inner():
@@ -139,18 +144,26 @@ def door(h):
     h.add(q if newell(np.array(q))[2] > 0 else q[::-1], "cab_drops")
 
 
+def ceiling_edge(z):
+    """Where the lining is as high as the ceiling, from the rear to the front: points (x, y)."""
+    out = []
+    for row in INNER[::-1]:
+        for p, q in zip(row, row[1:]):
+            if p[2] > z >= q[2]:
+                t = (p[2] - z) / (p[2] - q[2])
+                out.append((p + (q - p) * t)[:2])
+                break
+    # The corner at the front is where the edge of the cheek gets that high.
+    edge = INNER[:, 0]
+    corner = next(p + (q - p) * (z - p[2]) / (q[2] - p[2]) for p, q in zip(edge, edge[1:]) if p[2] <= z < q[2])
+    out = [p for p in out if corner[1] + 0.004 < p[1] < BACK - 0.02 and p[0] > corner[0]]
+    return [(out[0][0], BACK), *out, tuple(corner[:2])]
+
+
 def ceiling(h):
-    section = [(p[0], p[2]) for p in INNER[-1]]
-    cut = sorted((z, x) for x, z in section)
-    x = float(np.interp(CEILING, [c[0] for c in cut], [c[1] for c in cut]))
-    y = -7.985
-    h.add([V(0, BACK, CEILING), V(x, BACK, CEILING), V(x, y, CEILING), V(0, y, CEILING)], WALL)
-    if h.faces[-1][1][0][2] > 0:
-        p, n, *r = h.faces.pop()
-        h.faces.append((p[::-1], -n[::-1], *r))
+    level(h, ceiling_edge(CEILING), CEILING, WALL, False)
     # What faces away from the sun casts no shadow, so there is something above it that does.
-    q = [V(0, BACK + 0.1, CEILING + 0.02), V(x, BACK + 0.1, CEILING + 0.02), V(x, y, CEILING + 0.02), V(0, y, CEILING + 0.02)]
-    h.add(q if newell(np.array(q))[2] > 0 else q[::-1], DARK)
+    level(h, ceiling_edge(CEILING + 0.02), CEILING + 0.02, DARK, True)
     down = lambda a, b, d=0.0: V(a, b, CEILING - d)
     # Air comes through sheets with small holes; beside them is a lamp.
     for y0, y1 in ((-7.80, -7.12), (-7.08, -6.52)):

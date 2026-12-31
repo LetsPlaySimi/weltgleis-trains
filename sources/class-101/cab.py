@@ -708,7 +708,7 @@ def below(k):
     m = k.base
     low = DESK - 0.060
     for foot in (FOOT, RIGHT_FOOT):
-        c = ccw([(min(u, room.wall_u(v, FLOOR + 0.2) - 0.004), v) for u, v in foot])
+        c = ccw([(min(u, room.wall_u(v, low) - 0.004), v) for u, v in foot])  # the cheeks lean inwards
         for a, b in zip(c, c[1:] + c[:1]):
             n = np.array([b[1] - a[1], a[0] - b[0]])
             for z0, z1, mat, o in ((FLOOR, FLOOR + 0.070, "cab_dark", 0.004), (FLOOR + 0.070, low, WALL, 0.0)):
@@ -717,12 +717,16 @@ def below(k):
                 m.add(q if newell(q) @ V(-n[0], -n[1], 0) > 0 else q[::-1], mat)
     # The dark spaces behind, and the lower side of the desk
     for u0, u1 in ((-1.34, -0.215), (0.372, 0.905)):
-        m.add([P((u0, 8.42), FLOOR), P((u1, 8.42), FLOOR), P((u1, 8.42), low), P((u0, 8.42), low)], WALL if u0 < 0 else "cab_dark")
+        zs = np.linspace(FLOOR, low, 5)
+        left = [max(u0, 0.004 - room.wall_u(8.42, z)) for z in zs]
+        for i in range(4):
+            m.add([P((left[i], 8.42), zs[i]), P((u1, 8.42), zs[i]), P((u1, 8.42), zs[i + 1]), P((left[i + 1], 8.42), zs[i + 1])], WALL if u0 < 0 else "cab_dark")
     for a, b in ((-1.36, -0.215), (0.372, 0.905)):
         us = np.linspace(a, b, 6)
         front = [np.interp(u, *zip(*FRONT_EDGE)) + 0.058 for u in us]
         for i in range(5):
-            q = np.array([P((us[i], front[i]), low - 0.002), P((us[i], 8.43), low - 0.002), P((us[i + 1], 8.43), low - 0.002), P((us[i + 1], front[i + 1]), low - 0.002)])
+            inside = lambda u, v: P((max(u, 0.004 - room.wall_u(v, low)), v), low - 0.002)
+            q = np.array([inside(us[i], front[i]), inside(us[i], 8.43), inside(us[i + 1], 8.43), inside(us[i + 1], front[i + 1])])
             m.add(q if newell(q)[2] < 0 else q[::-1], "cab_dark")
     feet_switches(k)
     knee_switches(k)
