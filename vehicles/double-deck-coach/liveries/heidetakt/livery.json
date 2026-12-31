@@ -1,0 +1,8 @@
+{
+  "format": 1,
+  "id": "heidetakt",
+  "name": "Heidetakt",
+  "authors": ["Weltgleis"],
+  "license": "CC-BY-SA-4.0",
+  "wear": { "from": 0.5, "to": 0.9 }
+}

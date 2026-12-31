@@ -9,6 +9,7 @@ cp /tmp/coach/model.glb ../../vehicles/double-deck-coach/
 blender --background --factory-startup --python-exit-code 1 --python build.py -- trailer /tmp/trailer
 cp /tmp/trailer/model.glb ../../vehicles/double-deck-driving-trailer/
 python3 displays.py ../../vehicles/double-deck-driving-trailer/cab.json
+blender --background --factory-startup --python-exit-code 1 --python liveries.py -- ../../vehicles
 ```
 
 Each takes about three minutes; with `quick` at the end a few seconds, but without baked shadows. The folder then also has a `.blend` to look
@@ -24,6 +25,7 @@ at, and `place.npz`, which says where on the coach every point of the paint is.
 | `room.py` | The room around it: lining, blind, ceiling, the wall behind with door and fuses, the seat |
 | `sheet.py` | Draws the panels of the cab with their signs |
 | `displays.py` | Writes `cab.json`: what the controls do and what the displays show, with the German texts |
+| `liveries.py` | Paints `paint.png` of every livery for both vehicles |
 | `ends.py` | Buffers, coupling, hoses, sockets, steps, boxes and air tanks beside the bogies |
 | `bogie.py` | Bogie and wheelset |
 | `textures.py` | Where everything is in `paint.png`, joints, shadows, the fine textures of the inside |
@@ -60,3 +62,14 @@ Estimates:
 
 The real pressure gauge has a second, red needle for the main reservoir. The simulation does not have that pressure, so it is left out.
 Traction and electric brake have a lever each, but one value in the game: whoever moves one takes the other back to 0.
+
+## Liveries
+
+One function each in `liveries.py`; the background is drawn with formulas of the place on the vehicle, so that both vehicles fit together.
+
+| Livery | `wear` | Content |
+| --- | --- | --- |
+| `wb-gebrauchtzug` | 0.75 to 1 | The shop for used trains of the invented railway WB: bleached red with a few sheets that were painted again, and an offer to rent or buy |
+| `heidetakt` | 0.5 to 0.9 | An invented railway through the heath: yellow ends, a white bow, blue roof and doors, and a twig of heather as its sign |
+
+The buffers and the plough below the hood belong to `underframe`, so they are grey with every livery.
