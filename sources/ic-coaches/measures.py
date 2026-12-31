@@ -7,6 +7,7 @@
     drawings, with the length for the scale; good to about 4 cm.
 [3] Measured in photos on Wikimedia Commons, good to a few centimetres. The driving trailer: "IC Steuerwagen Bremen Hbf seite" (square to the
     side, the wheelbase gives the scale), "L01 331 ... Führerstand" (from the front, the buffers give it) and "L01 330" (its row of windows).
+[5] Photo of the Bpmz 294.5 60 80 20-91 596-2 in Hamburg-Altona, 26.05.2015, on the page of [1]: the only one with a lit sign on the side.
 Everything without a number is an estimate.
 """
 LENGTH = 26.4  # [1]
@@ -27,6 +28,7 @@ APRON_END = 10.98  # [3]
 BAY = 7.35  # [3] the skirt between the bogies reaches to here
 CUT = 12.80, 1.25  # [3] the lower corner is cut out for the buffers: beyond this y, below this z
 
+SIGN = 0.366, 0.204  # [5] the field with the lights in the sign for the destination, good to about 2 cm
 DOOR = (11.86, 0.65, 12.72, 3.09)  # [2], [3]
 DOOR_WINDOW = (12.06, 1.97, 12.50, 2.88)  # [2], [3]
 WINDOW_PITCH = 1.908  # [2]

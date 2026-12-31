@@ -148,18 +148,23 @@ def wall(m, s, y0, y1, holes, door=None):
 
 
 def display(m, s, y):
-    """The screen that shows where the train goes: black behind glass in a white frame screwed onto the wall [3]."""
+    """The screen that shows where the train goes: black glass in a white frame screwed onto the wall [3], and in its middle the lights."""
     f = lambda a, b: V(HALF, a, b)
 
     def build(a):
         line = rect(y - 0.31, 1.25, y + 0.31, 1.68, 0.02, 2)
-        glass = inset(line, 0.055)
+        glass = rect(y - 0.255, 1.305, y + 0.255, 1.625)  # not an inset: the round corners are smaller than the frame is wide
         a.surface(offset_x(f, 0.014), line, U, holes=[glass], step=(9, 9), tint=WHITE)
         a.rim(offset_x(f, 0.014), line, U, 0.016, tint=WHITE, inward=False)
         a.surface(offset_x(f, 0.006), glass, "rubber", step=(9, 9))
         a.rim(offset_x(f, 0.014), glass, "rubber", 0.008)
 
     on(m, s, build)
+    # The field with the lights is smaller than the glass [5]. The picture is upright and not mirrored on both sides.
+    w, h = SIGN
+    corners = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
+    q = [V(s * (HALF + 0.0095), y + s * a * w / 2, 1.465 + b * h / 2) for a, b in corners]
+    m.add(q, "sign", uv=[((a + 1) / 2, (b + 1) / 2) for a, b in corners])
 
 
 def board(m, s, y):

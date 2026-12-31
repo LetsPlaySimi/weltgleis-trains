@@ -17,6 +17,7 @@ MATERIALS = {
     "light_head": ((0.85, 0.87, 0.88), 0.12, 0.0, 1),
     "light_tail": ((0.05, 0.006, 0.005), 0.15, 0.0, 1),
     "lamp": ((0.80, 0.78, 0.70), 0.6, 0.0, 1),
+    "sign": ((0.010, 0.010, 0.011), 0.3, 0.0, 1),
     # The cab: lining, cover of the instruments, desk, its dark parts, floor, metal below the feet, cloth
     "lining": ((0.53, 0.515, 0.495), 0.5, 0.0, 1),
     "hood": ((0.085, 0.105, 0.150), 0.5, 0.0, 1),
