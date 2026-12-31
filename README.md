@@ -17,7 +17,7 @@ Every folder in `vehicles/` is one vehicle:
 | `physics.json` | Mass, brakes, drive, measures |
 | `liveries/<id>/` | One way it is painted: `livery.json`, the textures that it replaces in the model, and pictures from the side |
 
-Only the class 193 has a model so far; the game shows the others as coloured boxes.
+The game shows a vehicle without a `model.glb` as a coloured box.
 
 `sources/<id>/` has what a model is made from, such as scripts or Blender files. It is not in the archives that players download.
 
