@@ -353,8 +353,8 @@ def cab():
     screens = [main_display(), technical_display(), timetable(), radio()]
     lamps = [{"part": f"lamp_{name}", "on": f"cab.reverser == {value}", "colour": "#eef4ff"} for name, value in (("forward", 1), ("neutral", 0), ("reverse", -1))]
     lamps += [{"part": part, "on": "cab.parking_brake", "colour": "#ff3020"} for part in ("lamp_parking", "lamp_parking_rear")]
-    # The needles stand at 0 in the model and go clockwise over 270 degrees.
-    gauges = [{"part": f"needle_{part}", "value": f"loco.brake.{value}", "turn": turn("y", (0, 0), (10, -270))} for part, value in (("pipe", "pipe_pressure"), ("cylinder", "cylinder_pressure"))]
+    # The needles stand at 0 in the model and go clockwise over 270 degrees. Their Y points into the panel, not to the driver.
+    gauges = [{"part": f"needle_{part}", "value": f"loco.brake.{value}", "turn": turn("y", (0, 0), (10, 270))} for part, value in (("pipe", "pipe_pressure"), ("cylinder", "cylinder_pressure"))]
     missing, unknown = sorted(s for s in used if s not in GERMAN and any(ch.isalpha() for ch in s) and "{" not in s and len(s) > 2 and s not in ("bar", "km/h")), set(GERMAN) - used
     if missing or unknown:
         print("Without a translation:", missing, "- not on any screen:", sorted(unknown))

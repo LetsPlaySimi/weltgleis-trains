@@ -653,7 +653,7 @@ def left_plate(k, f):
         g.text(name, x - 0.001, v + (y1 - 0.0100 if up else y0 + 0.0035), 0.0080)
     g.text("0", u + 0.037, v - 0.0030, 0.0080)
     # Direction
-    for u, v, name, a in ((-0.320, -0.092, "forward", 90), (-0.322, -0.126, "neutral", None), (-0.322, -0.160, "reverse", -90)):
+    for u, v, name, a in ((-0.343, -0.092, "forward", 90), (-0.345, -0.126, "neutral", None), (-0.345, -0.160, "reverse", -90)):
         draw = (lambda q, a=a: q.arrow(0, 0, a, 0.013, 0.0010, INK, 0.0042)) if a else lambda q: q.text("N", 0, -0.0036, 0.0100, INK)
         button(k, f, *at(u, v), f"button_{name}", "ring", draw, 0.0112, lamp=f"lamp_{name}")
 

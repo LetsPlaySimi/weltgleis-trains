@@ -5,6 +5,7 @@ The model is not drawn by hand: these scripts for Blender 5.1 make it. They need
 ```bash
 blender --background --factory-startup --python-exit-code 1 --python build.py -- /tmp/class-245
 cp /tmp/class-245/model.glb ../../vehicles/class-245/
+python3 displays.py ../../vehicles/class-245/cab.json
 ```
 
 This takes about five minutes; with `quick` at the end some 20 seconds, but without textures. The folder then also has `class-245.blend` to look at.
@@ -19,7 +20,11 @@ This takes about five minutes; with `quick` at the end some 20 seconds, but with
 | `textures.py` | Where everything is in `paint.png`, shadows, the mesh of the inlets |
 | `scene.py` | Materials and Blender objects |
 | `shapes.py` | Surfaces with holes, tubes, springs and so on |
-| `sheet.py` | For the black panels of the cab, not used yet |
+| `cab.py` | The desk of the cab with its levers and buttons. The cab at the rear is a copy |
+| `room.py` | The room around it: lining, doors, windows from inside, the wall to the machine room, seats |
+| `sheet.py` | Draws the dark panels of the cab with their signs, and how rough and high everything on them is |
+| `fine.py` | The fine textures of the cab, which repeat |
+| `displays.py` | Writes `cab.json`: what the controls do and what the displays show, with the German texts |
 
 ## Version
 
@@ -33,4 +38,25 @@ locomotive, and the front follows photos: the camera of three photos was calcula
 The roof was measured in a photo from a bridge in the same way; what lies on its ridge is good to 10 or 20 cm only.
 
 Estimates, because no photo or drawing showed them: the inner side of the bogies, and the equipment between fuel tank and bogies as seen
-from below. The room behind the windows is only a stand-in until the cab is made.
+from below.
+
+## The cab
+
+There is only one small picture of a cab of the class 245, in the maker's presentation. It shows the same desk as in the class 186, so the
+desk was measured in a photo of that one: the size of its three displays is known, which gave the camera, and with the camera the places of all
+switches, levers and edges, good to about 2 cm. The shapes of the switches, the panels beside the side windows and the left end of the desk
+are from photos of the classes 146, 186 and 188. The files are named in `cab.py`. Names of makers are left out.
+
+Estimates:
+
+- the wall behind the driver with the cupboards, the black panel and the door to the machine room, the ceiling, and the doors from inside
+- the height of the desk: its upper edge is as high as the lower edge of the windscreen
+- what some switches do. In the class 186 a T-shaped switch raises the pantograph; here it starts and stops the engines. Compressor, power for
+  the coaches, the key, and the yellow, white and red buttons beside the main display are assigned by likelihood
+- the page of the displays about the engines
+
+What the simulation does not have yet (single engines, fuel, train protection, lights, horn, doors, air conditioner) has its switches and its
+fields on the displays, but the switches only move and the fields stay empty.
+
+In the real locomotive the levers for traction and brake spring back to a middle position and raise or lower a value. Here their place is the
+value, as everywhere in the game, so the signs beside them show wedges instead of `+`, `const` and `-`.

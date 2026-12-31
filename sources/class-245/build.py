@@ -242,7 +242,7 @@ def panel(o, folder, shade=None):
     textures.connect(bpy.data.materials["cab_panel"], textures.picture("cab_panel", s.image[::-1], folder, True), textures.picture("cab_panel_orm", orm[::-1], folder, kind="JPEG"), textures.picture("cab_panel_normal", normal[::-1], folder, kind="JPEG"))
 
 
-PANEL_SHADE = 0.45
+PANEL_SHADE = 0.62
 
 
 def room(o, folder):

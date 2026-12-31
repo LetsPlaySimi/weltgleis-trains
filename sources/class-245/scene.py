@@ -20,11 +20,11 @@ MATERIALS = {
     "light_head": ((0.85, 0.87, 0.88), 0.12, 0.0, 1),
     "light_tail": ((0.30, 0.012, 0.010), 0.15, 0.0, 1),
     # The cab: plastic and painted sheet, floor, plate with raised drops, cloth of the seats and of the blinds, sheet with holes
-    "lining": ((0.455, 0.520, 0.540), 0.5, 0.0, 1),
-    "desk": ((0.420, 0.485, 0.500), 0.5, 0.0, 1),
+    "lining": ((0.475, 0.525, 0.535), 0.5, 0.0, 1),
+    "desk": ((0.440, 0.490, 0.497), 0.5, 0.0, 1),
     "hood": ((0.315, 0.365, 0.385), 0.5, 0.0, 1),
     "kick": ((0.030, 0.031, 0.034), 0.6, 0.0, 1),
-    "floor": ((0.062, 0.060, 0.058), 0.6, 0.0, 1),
+    "floor": ((0.055, 0.054, 0.053), 0.6, 0.0, 1),
     "chequer": ((0.30, 0.295, 0.285), 0.35, 1.0, 1),
     "cloth": ((0.150, 0.142, 0.195), 0.95, 0.0, 1),
     "blind": ((0.50, 0.51, 0.51), 0.95, 0.0, 1),
@@ -34,7 +34,7 @@ MATERIALS = {
 }
 
 # Fine textures that repeat: which one, and how many metres of the surface it shows
-TILED = {"lining": ("moulded", 0.5), "desk": ("moulded", 0.5), "hood": ("moulded", 0.5), "kick": ("moulded", 0.5), "floor": ("speckled", 0.5), "chequer": ("drops", 0.24), "cloth": ("ribs", 0.10), "blind": ("ribs", 0.10), "perforated": ("holes", 0.096)}
+TILED = {"lining": ("moulded", 0.5), "desk": ("moulded", 0.5), "hood": ("moulded", 0.5), "kick": ("moulded", 0.5), "floor": ("moulded", 0.5), "chequer": ("drops", 0.24), "cloth": ("ribs", 0.10), "blind": ("moulded", 0.5), "perforated": ("holes", 0.096)}
 
 
 def material(name):

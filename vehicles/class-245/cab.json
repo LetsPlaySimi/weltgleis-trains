@@ -502,8 +502,8 @@
     }
   ],
   "gauges": [
-    {"part": "needle_pipe", "value": "loco.brake.pipe_pressure", "turn": {"axis": "y", "points": [[0, 0], [10, -270]]}},
-    {"part": "needle_cylinder", "value": "loco.brake.cylinder_pressure", "turn": {"axis": "y", "points": [[0, 0], [10, -270]]}}
+    {"part": "needle_pipe", "value": "loco.brake.pipe_pressure", "turn": {"axis": "y", "points": [[0, 0], [10, 270]]}},
+    {"part": "needle_cylinder", "value": "loco.brake.cylinder_pressure", "turn": {"axis": "y", "points": [[0, 0], [10, 270]]}}
   ],
   "lamps": [
     {"part": "lamp_forward", "on": "cab.reverser == 1", "colour": "#eef4ff"},

@@ -84,10 +84,10 @@ def shell(m):
     lo, hi = s_of(2.30), s_of(3.62)
     ss = np.linspace(lo, hi, 9)
     w = lambda s: mask(s) - 0.02
-    holes = [inset(p, -0.004) for p in panes()]
+    holes = [inset(p, 0.0015) for p in panes()]
     m.surface(inner, [(-w(lo), lo)] + [(w(s), s) for s in ss] + [(-w(s), s) for s in ss[::-1]][:-1], "lining", holes=holes, step=(0.25, 0.2), flip=True)
     for p in panes():
-        m.rim(offset(face, -0.034), inset(p, -0.004), "lining", 0.032)
+        m.rim(offset(face, -0.034), inset(p, 0.0015), "lining", 0.032)
     t = Mesh()
     half(t)
     # Left and right are the same.
@@ -144,8 +144,9 @@ def side_window(h, wall, opening):
     """A broad black frame with screws around the pane."""
     outer = rounded([(q[0] + (0.05 if q[0] > -7.5 else -0.035), q[1] + (0.05 if q[1] > 3.1 else -0.055 if q[1] < 2.75 else 0.012)) for q in rounded([(-7.875, 2.600), (-7.297, 2.600), (-7.297, 3.246), (-7.665, 3.246), (-7.875, 2.930)], 0.001, 1)][::2], [0.10, 0.09, 0.09, 0.12, 0.16], 5)
     flat(h, wall, outer, 0.014, "sw_soft", [opening])
+    # As far as the pane, or one would look through behind the outer seal.
+    flat(h, wall, opening, -0.033, "sw_soft", [inset(WINDOW, 0.047)])
     n = ccw(outer)
-    out = V(-1, 0, 0)
     for a, b in zip(n, n[1:] + n[:1]):
         q = np.array([wall(*a, 0.0), wall(*b, 0.0), wall(*b, 0.014), wall(*a, 0.014)])
         c = wall(-7.58, 2.92)
@@ -199,10 +200,10 @@ def screens(h):
     for c in (a, b):
         h.lathe([(0.036, -0.006), (0.036, 0.006), (0, 0.006)], "sw_silver", c, b - a, 14)
     # The cloth hangs down in front of the pane, with a bar at its lower edge.
-    p = [f(0.040, 3.430, 0.014), f(1.030, 3.430, 0.014), f(1.022, 3.285, 0.012), f(0.040, 3.285, 0.012)]
+    p = [f(0.040, 3.430, 0.014), f(1.030, 3.430, 0.014), f(1.026, 3.350, 0.012), f(0.040, 3.350, 0.012)]
     h.add(p if newell(np.array(p))[1] > 0 else p[::-1], "blind")
     h.add(p if newell(np.array(p))[1] <= 0 else p[::-1], "blind")
-    a, b = f(0.036, 3.280, 0.014), f(1.026, 3.280, 0.014)
+    a, b = f(0.036, 3.345, 0.014), f(1.030, 3.345, 0.014)
     h.tube([a, b], 0.011, "sw_silver", 8)
 
 
@@ -406,13 +407,13 @@ def machine_door(k, at):
 
 def extinguisher(m, x, y):
     z = FLOOR + 0.06
-    m.lathe([(0.0, 0.0), (0.060, 0.0), (0.070, 0.012), (0.071, 0.02), (0.071, 0.40), (0.066, 0.435), (0.048, 0.465), (0.022, 0.480), (0.022, 0.500), (0.0, 0.500)], "sw_red", (x, y, z), (0, 0, 1), 20, 50)
-    m.lathe([(0.0715, 0.14), (0.0718, 0.145), (0.0718, 0.30), (0.0715, 0.305)], "sw_white", (x, y, z), (0, 0, 1), 20)
+    m.lathe([(0.0, 0.0), (0.060, 0.0), (0.070, 0.012), (0.071, 0.02), (0.071, 0.40), (0.066, 0.435), (0.048, 0.465), (0.022, 0.480), (0.022, 0.500), (0.0, 0.500)], "sw_red", (x, y, z), (0, 0, 1), 16, 50)
+    m.lathe([(0.0715, 0.14), (0.0718, 0.145), (0.0718, 0.30), (0.0715, 0.305)], "sw_white", (x, y, z), (0, 0, 1), 16)
     m.box((x - 0.016, y - 0.016, z + 0.495), (x + 0.016, y + 0.016, z + 0.535), "sw_steel")
     m.box((x - 0.011, y - 0.10, z + 0.535), (x + 0.011, y + 0.02, z + 0.545), "sw_black")
     m.tube([(x, y - 0.012, z + 0.520), (x + 0.05, y - 0.03, z + 0.52), (x + 0.088, y - 0.03, z + 0.45), (x + 0.086, y - 0.03, z + 0.30), (x + 0.082, y - 0.03, z + 0.18)], 0.009, "sw_soft", 8)
     for h in (0.10, 0.36):
-        m.lathe([(0.0735, h), (0.0745, h + 0.002), (0.0745, h + 0.023), (0.0735, h + 0.025)], "sw_soft", (x, y, z), (0, 0, 1), 20)
+        m.lathe([(0.0735, h), (0.0745, h + 0.002), (0.0745, h + 0.023), (0.0735, h + 0.025)], "sw_soft", (x, y, z), (0, 0, 1), 16)
         m.box((x - 0.03, y + 0.06, z + h), (x + 0.03, y + 0.095, z + h + 0.025), "sw_soft")
 
 
