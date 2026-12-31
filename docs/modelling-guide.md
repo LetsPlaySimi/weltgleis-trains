@@ -158,6 +158,22 @@ nix run nixpkgs#imagemagick -- montage photo.jpg render.png -tile 2x -geometry 9
 Go through it from top to bottom and write down every difference before you correct the first one. Do this for front, side, bogie, roof,
 buffers, and later for each panel of the cab. The first round found wheel rims that were too bright and a gap in the ceiling of the cab.
 
+**Better than moving the camera by hand (Intercity 2 coaches): calculate it.** Eight to twelve points of the vehicle whose places are known
+from the drawing (axles, door corners, window corners, joints) and their pixels in the photo give position, direction and focal length by
+least squares. Then:
+
+- `look.py` takes the picture from exactly there, so photo and model can be compared pixel by pixel, also at an angle.
+- The other way round, a pixel gives a ray, and where it meets a known plane is a measure. The line of the front came from there.
+- One wrong point spoils it: print the error of each point, and look at those above 3 or 4 pixels. In the first try a corner was given
+  the wrong height, and the front came out 0.2 m too far back.
+- Small drawings of rescue sheets are worth enlarging ten times without smoothing. Lines of one pixel are still good to about 3 cm.
+
+### A vehicle that looks like one you already have
+
+The Intercity 2 coaches grew out of the older double-deck coaches. The cross-section, most window sizes and the frame of the bogies are the
+same; doors, front, buffers, end walls, grilles and roof are not. Copy the scripts, but go through a list of all parts with a photo of the
+new vehicle beside each, and mark it "same" only after you have seen it. **Compare both sides**: their windows and grilles differ.
+
 ## 3. Blender
 
 ### Scripts without a window are the right way

@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "intercity-2-coach-first",
+  "name": "Intercity 2 coach, first class",
+  "description": "High-entry double-deck coach for long distances, first class, 160 km/h, built from 2013 on (DApza 687.2)",
+  "kind": "coach",
+  "authors": [
+    "Weltgleis"
+  ],
+  "license": "CC-BY-SA-4.0"
+}
