@@ -27,6 +27,11 @@ class Mesh:
             if np.linalg.norm(n) < 1e-12:
                 return
             normals = np.repeat(unit(n)[None], len(pts), 0)
+        else:
+            # Where a surface is mirrored or has an edge, its slope can give the opposite direction. The side that is seen decides.
+            normals, n = np.array(normals, float), newell(pts)
+            if np.linalg.norm(n) > 1e-12:
+                normals[normals @ unit(n) < -0.05] *= -1
         self.faces.append((pts, np.asarray(normals, float), mat, isl, tint, uv))
 
     def extend(self, other, matrix=None):

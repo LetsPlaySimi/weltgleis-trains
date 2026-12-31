@@ -127,13 +127,23 @@ def extinguisher(m, x, y):
 
 # ---- Lining
 
+def finer(line, step):
+    """The outline with the points that `surface` adds to it, so that the edge of a hole follows the same curve."""
+    out = []
+    for a, b in zip(line, line[1:] + line[:1]):
+        k = max(1, math.ceil(max(abs(b[i] - a[i]) / step[i] for i in (0, 1)) - 1e-6))
+        out += [(a[0] + (b[0] - a[0]) * t / k, a[1] + (b[1] - a[1]) * t / k) for t in range(k)]
+    return out
+
+
 def lining(k):
     m = k.base
     top = s_of(CEILING + 0.03)
     step = (0.14, 0.16)
     for s in (-1, 1):
         zs = np.linspace(FLOOR, CEILING + 0.03, 12)
-        line = [(s * nose.CUT, FLOOR)] + [(s * nose.a_side(BACK - 0.0, z), s_of(z)) for z in zs] + [(s * nose.CUT, top)]
+        # The corner at the height where the middle piece begins gives both the same points along their joint.
+        line = [(s * nose.CUT, SHELF - 0.05), (s * nose.CUT, FLOOR)] + [(s * nose.a_side(BACK - 0.0, z), s_of(z)) for z in zs] + [(s * nose.CUT, top)]
         opening = [(s * a, b) for a, b in nose.smaller(0.04)]
         m.surface(inner, line, "cab_lining", holes=[opening], step=step, flip=True)
         # A dark strip around the window
@@ -142,6 +152,7 @@ def lining(k):
         m.rim(offset(nose.hood, -IN + 0.002), out, "sw_grey", 0.006, inward=False)
     c = nose.CUT
     glass, hole, seal = (nose.field(2.30 + d, 3.235 - d, 0.045 + d, 0.04 - d) for d in (0.0, 0.004, 0.018))
+    hole = finer(hole, step)
     m.surface(inner, [(-c, SHELF - 0.05), (c, SHELF - 0.05), (c, top), (-c, top)], "cab_lining", holes=[hole], step=step, flip=True)
     m.rim(offset(nose.hood, -0.016), hole, "cab_lining", IN - 0.016)
     m.surface(offset(nose.hood, -0.016), glass, "sw_soft", holes=[seal], step=step, flip=True)

@@ -263,7 +263,7 @@ def radio():
 def information():
     """The small box beside the gauges: what the passengers are told."""
     ink = "#10240c"
-    e = [text(16, 62, "Next stop:", 50, colour=ink), text(16, 142, "{track.stop.name}", 58, colour=ink), text(504, 180, "{world.time_of_day:clock}", 34, "right", ink)]
+    e = [text(16, 62, "Next stop:", 50, colour=ink), text(16, 128, "{track.stop.name}", 39, colour=ink), text(504, 180, "{world.time_of_day:clock}", 34, "right", ink)]
     return {"part": "screen_info", "id": "info", "size": [520, 196], "background": "#58a63a", "pages": {"info": {"elements": e}}}
 
 
