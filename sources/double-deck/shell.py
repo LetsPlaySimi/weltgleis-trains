@@ -140,10 +140,20 @@ def louvre(m, y0, y1, z0, z1, upright=True, n=17, depth=0.03):
 
 
 def display(m):
-    """Shows where the train goes: a black screen behind glass, in a frame."""
+    """Shows where the train goes: dark behind glass, in a frame. The lights are an object of their own, see `sign`."""
     y0, y1, z0, z1 = DISPLAY
     m.prism(rect(y0, z0, y1, z1, 0.02, 2), "paint", (SIDE - 0.002, 0, 0), (0, 1, 0), (0, 0, 1), 0.010, holes=[rect(y0 + 0.055, z0 + 0.05, y1 - 0.055, z1 - 0.05)], isl="wall", back=False)
-    m.add([V(SIDE + 0.0025, y0 + 0.05, z0 + 0.045), V(SIDE + 0.0025, y1 - 0.05, z0 + 0.045), V(SIDE + 0.0025, y1 - 0.05, z1 - 0.045), V(SIDE + 0.0025, y0 + 0.05, z1 - 0.045)], "screen")
+    m.add([V(SIDE + 0.0015, y0 + 0.05, z0 + 0.045), V(SIDE + 0.0015, y1 - 0.05, z0 + 0.045), V(SIDE + 0.0015, y1 - 0.05, z1 - 0.045), V(SIDE + 0.0015, y0 + 0.05, z1 - 0.045)], "screen")
+
+
+def sign(s):
+    """The lit part of the display on one side (1 is the left one), as a picture that can be read from outside. The game draws on it."""
+    m = Mesh()
+    w, h = SIGN_SIDE[0] / 2, SIGN_SIDE[1] / 2
+    z = (DISPLAY[2] + DISPLAY[3]) / 2
+    # From outside, the front of the vehicle is on the left of the left side and on the right of the other one.
+    m.add([V(s * (SIDE + 0.004), s * y, z + v) for y, v in ((-w, -h), (w, -h), (w, h), (-w, h))], "sign", uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    return m
 
 
 def latch(m, y, z):

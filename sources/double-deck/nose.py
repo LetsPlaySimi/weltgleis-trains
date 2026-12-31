@@ -160,6 +160,17 @@ def side_window(m, s):
     m.surface(offset(hood, -0.006), bar, "rubber", step=(9, 9))
 
 
+def sign():
+    """The lit part of the display above the windscreen, as a picture that can be read from outside. The game draws on it."""
+    m = Mesh()
+    w, z0, z1 = SIGN_FRONT
+    f = offset(hood, -0.005)
+    u, v = np.linspace(0, 1, 13), np.linspace(0, 1, 5)
+    # Seen from in front, +X is on the right.
+    m.grid(np.array([[f(a_of(w * (2 * a - 1), z), s_of(z)) for z in z0 + (z1 - z0) * v] for a in u]), "sign", uv=np.array([[(a, b) for b in v] for a in u]))
+    return m
+
+
 def screens(m):
     st = (0.085, 0.13)
     f = offset(hood, -0.003)
@@ -167,7 +178,7 @@ def screens(m):
     m.surface(f, PANEL, "black", holes=[SCREEN, SIGN, *lamps_], step=st)
     m.rim(hood, PANEL, "rubber", 0.006)
     m.surface(offset(hood, -0.004), inset(SCREEN, -0.006), "glass", step=st)
-    m.surface(offset(hood, -0.005), inset(SIGN, -0.006), "screen", step=st)
+    m.surface(offset(hood, -0.010), inset(SIGN, -0.006), "screen", step=st)
     # Joints of the lids of the lamps
     for x in (-0.265, 0.265):
         m.surface(offset(hood, -0.0022), on_front([(x - 0.003, 1.86), (x + 0.003, 1.86), (x + 0.003, 2.255), (x - 0.003, 2.255)]), "hole", step=(9, 0.13))
