@@ -10,12 +10,13 @@ from measures import *
 SIZE = 4096
 # The layout of `paint`, the same for both vehicles, in pixels from the top left corner. Each side is cut at Y = 0 into two rows:
 # left front, left rear (front on the left), right rear, right front (front on the right). Beside them the roof in two columns.
-SIDE_SCALE, FRONT_SCALE = 255.0, 290.0  # pixels for a metre
+SIDE_SCALE, FRONT_SCALE = 255.0, 280.0  # pixels for a metre
 ROOF_SCALE, ROOF_ACROSS = 205.0, 110.0  # along the coach and across it
 LONG, HIGHEST, LOWEST = 13.2, 3.45, 0.50
 MARGIN, ROW = 8, 758
 ROWS = {(1, -1): MARGIN, (1, 1): MARGIN + ROW, (-1, 1): MARGIN + 2 * ROW, (-1, -1): MARGIN + 3 * ROW}  # (side, half): z = HIGHEST
 ROOF = {-1: 3566, 1: 3916}  # the middle line of the roof of the front half and of the rear half, the front at the top
+ROOF_HALF = 171  # as far as the dome of the driving trailer may reach
 ROW_FRONT = 3046  # the upper edge of the ends
 COLUMN_FRONT, COLUMN_REAR = 480, 1400  # their middle lines, seen from outside
 END_TOP = 4.06
@@ -51,7 +52,7 @@ def place(island, pts, normals):
     elif island == "end":
         out = [((COLUMN_REAR if half > 0 else COLUMN_FRONT) - half * p[0] * FRONT_SCALE, ROW_FRONT + (END_TOP - p[2]) * FRONT_SCALE) for p in pts]
     elif island == "roof":
-        out = [(ROOF[half] + math.copysign(body.arc(p[0], p[2]), p[0]) * ROOF_ACROSS, MARGIN + (p[1] + (LONG if half < 0 else 0)) * ROOF_SCALE) for p in pts]
+        out = [(ROOF[half] + math.copysign(min(body.arc(p[0], p[2]) * ROOF_ACROSS, ROOF_HALF), p[0]), MARGIN + (p[1] + (LONG if half < 0 else 0)) * ROOF_SCALE) for p in pts]
     elif island == "cloth":
         x, y, n = CLOTH
         lo, hi = pts.min(0), pts.max(0)

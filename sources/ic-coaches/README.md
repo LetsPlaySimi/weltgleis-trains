@@ -1,0 +1,58 @@
+# Intercity coaches: how the models are made
+
+These scripts for Blender 5.1 make both vehicles, `ic-coach` and `ic-driving-trailer`. They need nothing else.
+
+```bash
+blender --background --factory-startup --python-exit-code 1 --python build.py -- coach /tmp/coach
+cp /tmp/coach/model.glb ../../vehicles/ic-coach/
+blender --background --factory-startup --python-exit-code 1 --python build.py -- trailer /tmp/trailer
+cp /tmp/trailer/model.glb ../../vehicles/ic-driving-trailer/
+```
+
+With `quick` at the end a build takes a few seconds, but has no textures and writes only the `.blend` file.
+
+| File | Content | Used by |
+| --- | --- | --- |
+| `measures.py` | The measures and where they are from | both |
+| `body.py` | Walls, windows, doors, roof, ends with the gangway | both |
+| `nose.py` | The front of the driving trailer, from the windscreen to the seam behind the cab | trailer |
+| `bogie.py` | Wheelset, the bogie with coil springs (MD 523) and the one with air springs (SIG 725) | both |
+| `under.py` | Buffers, coupling, hoses, what hangs under the floor | both |
+| `interior.py` | Seats, tables, racks, walls, toilet | both |
+| `coach.py` | Puts the two vehicles together | both |
+| `textures.py` | Where everything is in `paint.png`, shadows, joints | both |
+| `scene.py` | Materials and Blender objects | both |
+| `shapes.py` | Surfaces with holes, tubes, springs and so on | both |
+
+## Which vehicles
+
+- **Open coach: Bpmz 294.4**, the most common open coach of the second class in these trains, with 80 seats around tables and in rows.
+- **Driving trailer: Bpmbdzf 296.1**, the only type with a cab in these trains, with a room for bicycles behind it.
+
+Both are 26.4 m long, 2.825 m wide and 4.05 m high, with 19 m between the bogies. The masses and brake weights in `physics.json` are theirs.
+
+## Measured and estimated
+
+Length, width, height, bogies and mass are data of the real vehicles. The places of doors, windows and seats come from photos and seating plans, so they are right to a few centimetres. Estimates are: everything under the floor, the covers on the roof, the depth of the seats and racks, the inside of the bogies.
+
+The doors do not open.
+
+## Weight
+
+A train has ten of these, so they are kept light. All seats of a coach are one object together with the room, and shapes that repeat (bogies, wheelsets) are in the file once.
+
+## Painting them
+
+`paint` is the only texture that a livery replaces, 4096 x 4096 pixels with the same layout for both vehicles. Each side is cut in the middle of the coach into two rows, 255 pixels for a metre.
+
+| Row | Starts at pixel | In it |
+| --- | --- | --- |
+| 1 | 8 | Left side, front half, front on the left |
+| 2 | 766 | Left side, rear half |
+| 3 | 1524 | Right side, rear half, rear on the left |
+| 4 | 2282 | Right side, front half, front on the right |
+| 5 | 3046 | Front (middle line at column 480) and rear (at 1400), 280 pixels for a metre |
+
+The roof is in two columns at the right, the front half (middle line 3566) and the rear half (3916), with the front at the top. The square at column 2000 in row 5 is the cloth on the headrests of all seats.
+
+Paint everything clean: the game adds the dirt, as much as `wear` in the `livery.json` says.
