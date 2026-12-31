@@ -171,7 +171,7 @@ def wire(n=256, holes=8):
     y, x = (np.mgrid[0:n, 0:n] + 0.5) / n * holes
     d = np.minimum(np.abs(x % 1 - 0.5), np.abs(y % 1 - 0.5))
     k = np.clip((0.5 - np.maximum(np.abs(x % 1 - 0.5), np.abs(y % 1 - 0.5))) / 0.13, 0, 1)
-    return (0.012 + 0.10 * (1 - k))[..., None] * np.array([1, 1, 1.02])
+    return (0.004 + 0.085 * (1 - k))[..., None] * np.array([1, 1, 1.02])
 
 
 def buffers():

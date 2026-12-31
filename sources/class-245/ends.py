@@ -196,7 +196,9 @@ def plough(m):
     m.grid([[at(u, 1.0), at(u, 1.0, 0.014)] for u in us], U, tint=SKIN)
     m.grid([[at(u, 0.0), at(u, 0.0, 0.014)] for u in us], U, tint=SKIN, flip=True)
     m.grid([[at(1.0, v), at(1.0, v, 0.014)] for v in vs], U, tint=SKIN, flip=True)
-    # What holds it
+    # What holds it: a plate behind the coupling, seen in the photo from the workshop, and two brackets (estimate)
+    m.box((0, -8.80, 0.40), (0.36, -8.765, 0.98), U, 0.0, tint=GREY, skip="-x")
+    m.box((0.02, -8.96, 0.40), (0.05, -8.80, 0.90), U, 0.0, tint=GREY)
     m.box((0.42, -8.72, 0.42), (0.47, -8.44, 0.90), U, 0.0, tint=GREY)
     m.box((0.95, -8.38, 0.60), (1.00, -8.10, 0.95), U, 0.0, tint=GREY)
 

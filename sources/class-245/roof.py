@@ -17,7 +17,7 @@ FANS = [-3.28, 2.61]  # [2]
 EXHAUSTS = [-2.42, 1.70]  # [2]
 FAN_X, FAN_R = 0.42, 0.43  # [2] [4] the round openings go over the edge of the ridge
 crown = lambda x: ROOF_TOP[1] + 0.012 * (1 - (x / ROOF_TOP[0]) ** 2)
-STRIP = (0.060, 0.056, 0.052)  # against slipping
+STRIP = (0.036, 0.034, 0.032)  # against slipping
 
 
 def low(y, t, d=0.0):
@@ -153,7 +153,7 @@ def fan(m, h, c):
     L = 0.825
     for t in tris:
         p = np.array([high(*pts[i], -0.015) for i in t])
-        uv = [(pts[i][0] / 0.12, pts[i][1] * L / 0.12) for i in t]
+        uv = [(pts[i][0] / 0.27, pts[i][1] * L / 0.27) for i in t]
         if newell(p) @ (high(0, 0.5, 1) - high(0, 0.5)) < 0:
             p, uv = p[::-1], uv[::-1]
         m.add(p, "wire", uv=uv)
@@ -173,7 +173,7 @@ def fan(m, h, c):
     for d, mat in ((0.003, "rubber"), (0.007, "wire")):
         for t in tris:
             p = np.array([V(pts[i][0], pts[i][1], crown(max(pts[i][0], 0)) + d) for i in t])
-            uv = [(pts[i][1] / 0.12, pts[i][0] / 0.12) for i in t]
+            uv = [(pts[i][1] / 0.27, pts[i][0] / 0.27) for i in t]
             if newell(p)[2] < 0:
                 p, uv = p[::-1], uv[::-1]
             m.add(p, mat, uv=uv if mat == "wire" else None)
