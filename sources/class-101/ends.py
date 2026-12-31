@@ -242,7 +242,7 @@ def under(m):
 def below(m):
     """A quarter, x > 0 and y < 0: floor, and the step that hangs at the door."""
     x = side_x(-7.5) - 0.035
-    m.add([V(0, -8.40, 0.93), V(x, APRON_END, 0.93), V(SIDE - 0.04, CAB_END, 0.93), V(SIDE - 0.04, 0, 0.93), V(0, 0, 0.93)], "rubber")
+    m.add([V(0, -8.40, 1.055), V(x, APRON_END, 1.055), V(SIDE - 0.04, CAB_END, 1.055), V(SIDE - 0.04, 0, 1.055), V(0, 0, 1.055)], "rubber")
     # Cables along the skirt
     m.cable([(1.36, -3.4, 0.70), (1.34, -3.2, 0.52), (1.33, -2.9, 0.55), (1.34, -2.6, 0.72)], 0.014, "rubber", 5, 8)
     # Step below the skirt [4]

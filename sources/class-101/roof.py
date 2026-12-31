@@ -130,9 +130,9 @@ def cover(m, a, b):
     for i in range(4):
         j = (i + 1) % 4
         m.add([P[i], Q[i], Q[j], P[j]], U, tint=GREY)
-    # Its inner side goes down to the roof with brackets
-    for y in np.linspace(a2 + 0.10, b2 - 0.10, max(2, round((b2 - a2) / 0.62))):
-        m.prism([(lo[0] - 0.02, ROOF), (lo[0] - 0.02, lo[1] + 0.005), (hi[0] + 0.03, hi[1] - 0.03), (hi[0] + 0.10, ROOF)], U, (0, y + 0.004, 0), (1, 0, 0), (0, 0, 1), 0.008, tint=GREY)
+    # It stands on small brackets [4]
+    for y in np.linspace(a2 + 0.10, b2 - 0.10, max(2, round((b2 - a2) / 1.2))):
+        m.box((lo[0] - 0.10, y - 0.015, ROOF), (lo[0] - 0.075, y + 0.015, lo[1] + 0.055), U, 0.0, tint=SOOT)
 
 
 def insulator(m, x, y, z0, z1, tint=CERAMIC, r=0.036, sheds=5, n=14, wide=2.2, foot=True):

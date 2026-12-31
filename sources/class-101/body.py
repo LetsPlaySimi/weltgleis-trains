@@ -348,7 +348,9 @@ def wall(m):
     # The rest of the apron at the side
     ep, el = _line(APRON_EDGE, 200)
     # Joint below the sheet of the side
-    m.add([side(y, SKIRT_TOP + z) - V(0.008, 0, 0) for y, z in ((APRON_END, -0.03), (0, -0.03), (0, 0.03), (APRON_END, 0.03))][::-1], "rubber")
+    # in short pieces, for the side bends inwards towards the front
+    ys = [*np.linspace(APRON_END, CAB_END, 13), -3.0, 0]
+    m.grid([[side(y, SKIRT_TOP + z) - V(0.024, 0, 0) for z in (-0.03, 0.03)] for y in ys], "rubber")
     window(m, win)
     leaf(m, door)
 
