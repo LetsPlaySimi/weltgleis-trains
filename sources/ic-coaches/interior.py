@@ -8,11 +8,11 @@ from measures import *
 from shapes import *
 
 I = "interior"
-WALL, CEILING, CARPET = (0.60, 0.59, 0.56), (0.66, 0.66, 0.64), (0.050, 0.060, 0.085)
-CLOTH, HEAD, SHELL = (0.030, 0.045, 0.120), (0.060, 0.085, 0.200), (0.20, 0.205, 0.215)
+WALL, CEILING, CARPET = (0.62, 0.59, 0.52), (0.70, 0.69, 0.65), (0.075, 0.072, 0.055)
+CLOTH, SHELL = (0.060, 0.085, 0.130), (0.055, 0.053, 0.050)
 WOOD, METAL, DARK = (0.36, 0.22, 0.11), (0.42, 0.43, 0.44, 0.8), (0.035, 0.036, 0.038)
 FRAME, CABINET, BLUE = (0.30, 0.31, 0.32), (0.47, 0.47, 0.45), (0.10, 0.16, 0.27)
-RUBBISH = (0.12, 0.125, 0.13)
+DIVIDER = (0.13, 0.19, 0.22)
 
 
 def slab(m, line, x0, x1, tint):
@@ -29,13 +29,14 @@ def seat():
     back = rounded([(0.10, 0.40), (0.24, 0.40), (0.345, 1.02), (0.375, 1.17), (0.31, 1.19), (0.255, 1.02), (0.17, 0.62)], [0.04, 0.03, 0.05, 0.03, 0.03, 0.2, 0.1], 2)
     shell = [(0.20, 0.30), (0.265, 0.30), (0.385, 1.00), (0.35, 1.02), (0.255, 0.42)]
     cushion = rounded([(-0.30, 0.31), (0.16, 0.29), (0.18, 0.43), (-0.24, 0.475), (-0.315, 0.43)], [0.03, 0, 0, 0.05, 0.04], 2)
-    ear = rounded([(0.265, 0.98), (0.345, 0.98), (0.375, 1.17), (0.31, 1.19), (0.235, 1.15)], 0.03, 1)
     for a in (0.065, w / 2 + 0.025):
         b = a + w / 2 - 0.09
         slab(m, back, a, b, CLOTH)
         slab(m, cushion, a - 0.005, b + 0.005, CLOTH)
-        for e in (a - 0.004, b - 0.040):
-            slab(m, ear, e, e + 0.044, HEAD)
+        # The cloth for the head has a place in `paint`, so every livery gives it a colour of its own
+        c, d = a + 0.09, b - 0.09
+        top = [(0.258, 0.98), (0.244, 1.05), (0.300, 1.196), (0.345, 1.200), (0.383, 1.172)]
+        m.grid(np.array([[V(x, y, z) for y, z in top] for x in (c, d)]), "paint", isl="cloth")
     slab(m, shell, 0.045, w - 0.045, SHELL)
     # Armrests: beside the wall, in the middle and at the aisle
     for x in (0.02, w / 2 - 0.02, w - 0.055):
@@ -55,7 +56,7 @@ def table(m, y, s):
     m.cyl((s * (INSIDE - 0.80), y, FLOOR), (s * (INSIDE - 0.80), y, FLOOR + 0.70), 0.03, I, 8, caps=False, tint=METAL)
 
 
-def partition(m, y, tint=WALL, door=0.41, t=0.05, glass=True):
+def partition(m, y, tint=DIVIDER, door=0.41, t=0.05, glass=True):
     """A wall across the coach with a door of glass in the middle."""
     top = CEILING_Z
     for s in (-1, 1):
@@ -79,10 +80,7 @@ def racks(m, y0, y1):
     for s in (-1, 1):
         m.box((s * (INSIDE - 0.01), y0, RACK), (s * (INSIDE - 0.44), y1, RACK + 0.018), I, tint=FRAME)
         m.box((s * (INSIDE - 0.44), y0, RACK - 0.012), (s * (INSIDE - 0.47), y1, RACK + 0.045), I, tint=METAL)
-        n = max(2, round((y1 - y0) / WINDOW_PITCH) + 1)
-        for y in np.linspace(y0 + 0.02, y1 - 0.02, n):
-            m.prism([(0, 0), (0.42, 0), (0.42, 0.02), (0, 0.13)] if s > 0 else [(0, 0), (0, 0.13), (-0.42, 0.02), (-0.42, 0)][::1], I,
-                    (s * INSIDE, y + 0.012, RACK + 0.13), (-1, 0, 0), (0, 0, -1), 0.024, tint=METAL) if False else None
+        for y in np.linspace(y0 + 0.02, y1 - 0.02, max(2, round((y1 - y0) / WINDOW_PITCH) + 1)):
             m.box((s * (INSIDE - 0.01), y - 0.012, RACK - 0.05), (s * (INSIDE - 0.42), y + 0.012, RACK), I, tint=METAL, skip="+z")
 
 

@@ -4,55 +4,61 @@ import os
 import bpy
 import numpy as np
 import body
+import nose
 from measures import *
-from sheet import grain
 
 SIZE = 4096
-# The layout of `paint`, in pixels from the top left corner. Sides and roof have SIDE_SCALE pixels for a metre, the two fronts FRONT_SCALE.
-SIDE_SCALE, FRONT_SCALE = 221.0, 620.0
-MIDDLE = 2048
-ROW_LEFT, ROW_RIGHT = 8, 716  # Z = 3.93 of the left side (+X, front on the left) and of the right side (-X, front on the right)
-ROW_ROOF = 1696  # the middle line of the roof, seen from above with the front on the left
-ROW_FRONT, COLUMN_FRONT, COLUMN_REAR = 1996, 712, 2140  # upper edge and middle line of the fronts
-HIGHEST = 3.93
+# The layout of `paint`, the same for both vehicles, in pixels from the top left corner. Each side is cut at Y = 0 into two rows:
+# left front, left rear (front on the left), right rear, right front (front on the right). Beside them the roof in two columns.
+SIDE_SCALE, ROOF_SCALE, FRONT_SCALE = 255.0, 205.0, 290.0  # pixels for a metre
+LONG, HIGHEST, LOWEST = 13.2, 3.45, 0.50
+MARGIN, ROW = 8, 758
+ROWS = {(1, -1): MARGIN, (1, 1): MARGIN + ROW, (-1, 1): MARGIN + 2 * ROW, (-1, -1): MARGIN + 3 * ROW}  # (side, half): z = HIGHEST
+ROOF = {-1: 3566, 1: 3916}  # the middle line of the roof of the front half and of the rear half, the front at the top
+ROW_FRONT = 3046  # the upper edge of the ends
+COLUMN_FRONT, COLUMN_REAR = 480, 1400  # their middle lines, seen from outside
+END_TOP = 4.06
+CLOTH = 2000, 3060, 256  # the cloth for the heads: x, y, size
+
+# How far the front reaches along its surface beside the middle, halfway up
+_x = np.linspace(0, nose.FACE, 60)
+_q = np.array([nose.front(x, nose.s_of(2.3)) for x in _x])
+_g = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(_q, axis=0), axis=1))])
+
+
+def spread(x):
+    return float(np.interp(abs(x), _x, _g)) * (1 if x > 0 else -1)
 
 
 def _s(p):
-    """How far up the upper front a point is."""
-    lo, hi = 0.0, body.S_END
-    s = np.linspace(lo, hi, 80)
+    """How far up the front a point is."""
+    lo, hi = 0.0, nose.S_TOP + 0.1
+    s = np.linspace(lo, hi, 70)
     for _ in range(3):
-        d = [np.linalg.norm(body.upper(p[0], q) - p) for q in s]
+        d = [np.linalg.norm(nose.front(p[0], q) - p) for q in s]
         k = int(np.argmin(d))
         s = np.linspace(s[max(k - 1, 0)], s[min(k + 1, len(s) - 1)], 12)
-    return float(s[np.argmin([np.linalg.norm(body.upper(p[0], q) - p) for q in s])])
+    return float(s[np.argmin([np.linalg.norm(nose.front(p[0], q) - p) for q in s])])
 
 
 def place(island, pts, normals):
     """The corners of a painted face in the texture."""
-    if island == "front_edge":
-        # The edge of a sheet has the colour of the line where it begins.
-        near = [pts[0:2], pts[3:1:-1]]
-        near = max(near, key=lambda q: abs(q[:, 1]).mean())
-        pts, island = np.array([near[0], near[1], near[1], near[0]]), "front"
     c = pts.mean(0)
-    out = []
+    half = 1 if c[1] > 0 else -1
     if island == "front":
-        rear = c[1] > 0
-        for p in pts:
-            q = np.array([-p[0], -p[1], p[2]]) if rear else p
-            up = c[2] > CREASE
-            v = ROW_FRONT + ((body.S_END - _s(q)) if up else body.S_END + (CREASE - q[2]) * 1.02) * FRONT_SCALE
-            out.append(((COLUMN_REAR if rear else COLUMN_FRONT) + q[0] * FRONT_SCALE, v))
+        out = [(COLUMN_FRONT + spread(p[0]) * FRONT_SCALE, ROW_FRONT + (nose.S_TOP - _s(p)) * FRONT_SCALE) for p in pts]
+    elif island == "end":
+        out = [((COLUMN_REAR if half > 0 else COLUMN_FRONT) - half * p[0] * FRONT_SCALE, ROW_FRONT + (END_TOP - p[2]) * FRONT_SCALE) for p in pts]
     elif island == "roof":
-        out = [(MIDDLE + p[1] * SIDE_SCALE, ROW_ROOF + p[0] * SIDE_SCALE) for p in pts]
+        out = [(ROOF[half] + math.copysign(body.arc(p[0], p[2]), p[0]) * ROOF_SCALE, MARGIN + (p[1] + (LONG if half < 0 else 0)) * ROOF_SCALE) for p in pts]
+    elif island == "cloth":
+        x, y, n = CLOTH
+        lo, hi = pts.min(0), pts.max(0)
+        out = [(x + n * (0.1 + 0.8 * (p[0] - lo[0]) / (hi[0] - lo[0])), y + n * (0.9 - 0.8 * (p[2] - 0.98) / 0.22)) for p in pts]
     else:
         s = 1 if c[0] > 0 else -1
-        for x, y, z in pts:
-            # Around the corner of the nose the surface is longer than it looks from the side.
-            t = min(max((abs(y) - 7.94) / 0.5, 0), 1)
-            y += np.sign(y) * 0.5 * t * t * (3 - 2 * t) * (SIDE - abs(x))
-            out.append((MIDDLE + s * y * SIDE_SCALE, (ROW_LEFT if s > 0 else ROW_RIGHT) + (HIGHEST - z) * SIDE_SCALE))
+        for_corner = lambda x, y: y + math.copysign(0.6 * max(body.taper(y) - abs(x), 0) if abs(y) > 11 else 0, y)
+        out = [(MARGIN + (s * for_corner(p[0], p[1]) + (LONG if s * half < 0 else 0)) * SIDE_SCALE, ROWS[s, half] + (HIGHEST - max(p[2], LOWEST)) * SIDE_SCALE) for p in pts]
     return [(u / SIZE, 1 - v / SIZE) for u, v in out]
 
 
@@ -102,150 +108,71 @@ def clouds(p, scale, seed=0):
     return noise(p, scale, seed) * 0.55 + noise(p, scale * 2.3, seed + 1) * 0.28 + noise(p, scale * 5.1, seed + 2) * 0.17
 
 
-def seams():
-    """The normal map of `paint`: joints between the sheets, which are too fine to be modelled."""
-    n = SIZE
-    h = np.zeros((n, n), np.float32)
-
-    def line(u0, v0, u1, v1, w=1.4, d=1.0):
-        u0, u1, v0, v1 = min(u0, u1), max(u0, u1), min(v0, v1), max(v0, v1)
-        a, b, c, e = int(u0 - 4), int(u1 + 5), int(v0 - 4), int(v1 + 5)
-        y, x = np.mgrid[c:e, a:b].astype(np.float32)
-        q = np.maximum(np.maximum(u0 - x, x - u1), np.maximum(v0 - y, y - v1))
-        h[c:e, a:b] = np.minimum(h[c:e, a:b], -d * np.clip(1 - np.maximum(q, 0) / w, 0, 1))
-
-    for row, s in ((ROW_LEFT, 1), (ROW_RIGHT, -1)):
-        U, W = lambda y: MIDDLE + s * y * SIDE_SCALE, lambda z: row + (HIGHEST - z) * SIDE_SCALE
-        line(U(-7.92), W(SOLE), U(7.92), W(SOLE))
-        line(U(-5.88), W(3.14), U(5.88), W(3.14), d=0.6)
-        for y in (-5.90, 5.90):
-            line(U(y), W(3.26), U(y), W(1.02))
-        for y in (-3.8, 1.2, 3.8):
-            line(U(y), W(3.13), U(y), W(SOLE + 0.01), d=0.45)
-        # Covers in the frame
-        for y in (-3.95, 3.95):
-            for d in (-0.075, 0.075):
-                line(U(y + d), W(1.30), U(y + d), W(1.19), 2.0)
-    for y in (-3.05, 3.05):
-        line(MIDDLE + y * SIDE_SCALE, ROW_ROOF - 1.2 * SIDE_SCALE, MIDDLE + y * SIDE_SCALE, ROW_ROOF + 1.2 * SIDE_SCALE, d=0.4)
-    gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 0.55
-    gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 0.55
-    # Rows from the top here; green points up in glTF.
+def normals(h, k=0.55):
+    """The normal map of a height in pixels, with the first row at the top."""
+    gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k
+    gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k
+    # Green points up in glTF
     v = np.stack([-gx, gy, np.ones_like(h)], 2)
     v /= np.linalg.norm(v, axis=2, keepdims=True)
     return (v * 0.5 + 0.5)[::-1]
 
 
-# ---- Fine textures that repeat, for the cab. Each gives how light it is (1 is the plain colour), how rough, how metallic, and its normal map.
+def seams(trailer):
+    """Joints between the sheets and the ribs of the roof, which are too fine to be modelled."""
+    h = np.zeros((SIZE, SIZE), np.float32)
 
-def _normals(slope_x, slope_y):
-    n = np.stack([-slope_x, -slope_y, np.ones_like(slope_x)], 2)
-    return n / np.linalg.norm(n, axis=2, keepdims=True) * 0.5 + 0.5
+    def line(u0, v0, u1, v1, w=1.4, d=1.0):
+        u0, u1, v0, v1 = min(u0, u1), max(u0, u1), min(v0, v1), max(v0, v1)
+        a, b, c, e = int(max(u0 - 4, 0)), int(u1 + 5), int(max(v0 - 4, 0)), int(v1 + 5)
+        y, x = np.mgrid[c:e, a:b].astype(np.float32)
+        q = np.maximum(np.maximum(u0 - x, x - u1), np.maximum(v0 - y, y - v1))
+        h[c:e, a:b] = np.minimum(h[c:e, a:b], -d * np.clip(1 - np.maximum(q, 0) / w, 0, 1))
 
+    def along(y0, y1, z, **k):
+        for (s, half), row in ROWS.items():
+            a, b = (max(y0, 0), y1) if half > 0 else (y0, min(y1, 0))
+            if b > a:
+                U = lambda y: MARGIN + (s * y + (LONG if s * half < 0 else 0)) * SIDE_SCALE
+                line(U(a), row + (HIGHEST - z) * SIDE_SCALE, U(b), row + (HIGHEST - z) * SIDE_SCALE, **k)
 
-def _slopes(h, pixel):
-    """How steep a height in metres is, with the first row below."""
-    return (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * pixel), (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / (2 * pixel)
+    def upright(y, z0, z1, **k):
+        for (s, half), row in ROWS.items():
+            if y * half > 0:
+                u = MARGIN + (s * y + (LONG if s * half < 0 else 0)) * SIDE_SCALE
+                line(u, row + (HIGHEST - z1) * SIDE_SCALE, u, row + (HIGHEST - z0) * SIDE_SCALE, **k)
 
-
-def _bumps(shape, wave, seed, steep):
-    """Bumps whose sides have this slope."""
-    x, y = _slopes(grain(shape, wave, seed), 1)
-    k = steep / x.std()
-    return x * k, y * k
-
-
-def _add(*slopes):
-    return sum(s[0] for s in slopes), sum(s[1] for s in slopes)
-
-
-def _scratches(n, count, seed, length=(0.05, 0.3), wide=0.7):
-    """Fine lines in all directions, across the edges to the other side."""
-    r, out = np.random.default_rng(seed), np.zeros((n, n), np.float32)
-    for _ in range(count):
-        x, y, a, l, deep = r.random() * n, r.random() * n, r.random() * 6.28, r.uniform(*length) * n, r.uniform(0.25, 1)
-        t = np.arange(0, l, 0.5)
-        bend = r.normal() * 0.15 * t * t / l
-        px, py = x + math.cos(a) * t - math.sin(a) * bend, y + math.sin(a) * t + math.cos(a) * bend
-        np.maximum.at(out, (py.astype(int) % n, px.astype(int) % n), (deep * np.sin(np.pi * t / l) ** 0.5).astype(np.float32))
-    return out
-
-
-def moulded(n=1024):
-    """Plastic from a mould: a fine grain, slightly uneven, wiped, with a few scratches."""
-    s = (n, n)
-    wiped, lines = np.clip(grain(s, 190, 1) * 0.6 + grain(s, 60, 2) * 0.4, -2, 2), _scratches(n, 46, 3)
-    tone = 1 + 0.014 * grain(s, 5, 4) + 0.008 * wiped - 0.05 * lines
-    rough = 0.46 + 0.040 * wiped + 0.02 * grain(s, 5, 5) + 0.12 * lines
-    return tone, rough, None, _normals(*_add(_bumps(s, 4.5, 6, 0.034), _bumps(s, 34, 7, 0.006)))
-
-
-def flakes(n=512):
-    """Silvery paint on sheet: tiny flakes that shine."""
-    s = (n, n)
-    f, wiped = grain(s, 2.6, 11), grain(s, 90, 12)
-    tone = 1 + 0.10 * np.clip(f, -1.5, 2.5) + 0.02 * wiped
-    return tone, 0.42 + 0.05 * wiped - 0.05 * f, np.clip(0.35 + 0.15 * f, 0, 0.8), _normals(*_add(_bumps(s, 3, 13, 0.05), _bumps(s, 40, 14, 0.010)))
-
-
-def speckled(n=1024):
-    """The floor: rubber with light and dark specks, with the dust of shoes."""
-    s = (n, n)
-    a, b, dust = grain(s, 5, 21), grain(s, 7, 22), np.clip(grain(s, 150, 23) * 0.6 + grain(s, 30, 24) * 0.4, -2, 2)
-    tone = 1 + 0.9 * np.clip((a - 1.5) / 0.3, 0, 1) - 0.45 * np.clip((b - 1.4) / 0.3, 0, 1) + 0.10 * np.clip(dust, 0, 2) + 0.04 * grain(s, 3, 25)
-    return tone, 0.58 + 0.07 * dust, None, _normals(*_bumps(s, 7, 26, 0.09))
-
-
-def drops(n=1024):
-    """Plate with raised drops in pairs, each pair across the next. Between them is dirt, and shoes have polished their tops."""
-    cells, metre = 8, 0.24
-    y, x = (np.mgrid[0:n, 0:n] + 0.5) / n * cells
-    h = np.zeros((n, n))
-    size = metre / cells
-    for i in range(-1, cells + 1):
-        for j in range(-1, cells + 1):
-            u, v = (x - i - 0.5) * size, (y - j - 0.5) * size
-            near = (abs(u) < size) & (abs(v) < size)
-            u, v = u[near], v[near]
-            if (i + j) % 2:
-                u, v = -v, u
-            for side in (-0.0046, 0.0046):
-                # A drop is pointed at both ends and a little bent.
-                w = v - side - 0.0010 * np.cos(u / 0.012 * math.pi / 2)
-                q = 1 - (u / 0.0145) ** 2 - (w / 0.0030) ** 2
-                h[near] = np.maximum(h[near], np.clip(q * 1.5, 0, 1) ** 0.6)
-    s = (n, n)
-    big, fine, lines = grain(s, 170, 31), grain(s, 4, 32), _scratches(n, 260, 33, (0.02, 0.12))
-    dirt = np.clip((1 - h) * (0.30 + 0.16 * big) + 0.05 * fine, 0, 0.75)
-    edge = np.clip(1 - np.abs(h - 0.25) / 0.25, 0, 1)
-    tone = (1 - dirt) * (0.86 + 0.14 * h) * (1 - 0.35 * edge) + 0.10 * lines
-    rough = 0.40 + 0.35 * dirt - 0.12 * h + 0.03 * fine
-    metal = np.clip(1 - 0.7 * dirt, 0, 1)
-    return tone, rough, metal, _normals(*_add(_slopes(h * 0.0013, metre / n), _bumps(s, 3.5, 34, 0.03)))
-
-
-def ribs(n=512):
-    """Cloth of the seats: ribs lengthwise, woven across, rubbed and faded in places."""
-    s = (n, n)
-    y, x = (np.mgrid[0:n, 0:n] + 0.5) / n
-    wave = 0.5 + 0.5 * np.cos(2 * math.pi * 32 * x + 0.35 * grain(s, 40, 41))
-    yarn = 0.5 + 0.5 * np.cos(2 * math.pi * 86 * y + math.pi * np.floor(64 * x))
-    fuzz, worn = grain(s, 2.8, 42), grain(s, 110, 43)
-    h = 0.0006 * np.sqrt(wave) + 0.00016 * yarn * wave + 0.00004 * fuzz
-    tone = (0.50 + 0.55 * wave) * (0.86 + 0.20 * yarn) * (1 + 0.10 * fuzz + 0.08 * worn)
-    a, b = _slopes(h, 0.10 / n)
-    return tone, 0.93 + 0.03 * fuzz, None, _normals(a * 0.55, b * 0.55)
-
-
-def holes(n=256):
-    """Sheet with small holes, for the air."""
-    y, x = ((np.mgrid[0:n, 0:n] + 0.5) / n * 12) % 1 - 0.5
-    r = np.hypot(x, y) * 0.008
-    open_ = np.clip((0.0022 - r) / 0.0003, 0, 1)
-    return 1 - 0.96 * open_, 0.5 + 0.4 * open_, None, _normals(*_slopes(-0.0002 * open_, 0.096 / n))
-
-
-FINE = {"moulded": moulded, "flakes": flakes, "speckled": speckled, "drops": drops, "ribs": ribs, "holes": holes}
+    first = SEAM if trailer else -TAPER
+    along(first, TAPER, SOLE + 0.215, d=0.5)  # [3] the edge of the strong beam below the wall
+    along(first, TAPER, WALL_TOP, d=0.35)
+    along(first, TAPER, GUTTER + 0.012, d=0.8, w=2.0)
+    for y in (TAPER, -TAPER)[:1 if trailer else 2]:
+        upright(y, APRON, HIGHEST, d=0.7)
+    # Flaps in the skirt between the bogies
+    for y in (-6.3, -4.9, -3.4, -1.9, -0.6, 0.7, 2.1, 3.7, 5.2, 6.4):
+        upright(y, LOWEST, SOLE, d=0.7)
+    if trailer:
+        upright(SEAM, SOLE, HIGHEST, w=2.6, d=2.2)
+        along(-11.85, SEAM, 1.12, w=2.2, d=1.8)
+        upright(-11.85, SOLE, 1.12, w=2.0, d=1.6)
+        along(-12.9, -11.3, SOLE, w=1.8, d=1.4)
+    # The roof: its middle part has ribs along the coach, the ends are smooth [3]
+    ribbed = 10.55
+    girth = body.GIRTH - body.EDGE_L
+    for half, mid in ROOF.items():
+        a, b = ((-ribbed if not trailer else SEAM + 0.03) + LONG, LONG) if half < 0 else (0, ribbed)
+        v0, v1 = int(MARGIN + a * ROOF_SCALE), int(MARGIN + b * ROOF_SCALE)
+        u = np.arange(int(mid - girth * ROOF_SCALE), int(mid + girth * ROOF_SCALE))
+        q = np.abs((u + 0.5 - mid) / ROOF_SCALE)
+        # Beads of 25 mm, every 0.115 m, not in the very middle
+        k = np.abs((q / 0.115) % 1 - 0.5) * 0.115
+        bead = np.clip(1.4 - k / 0.012, 0, 1) * (q > 0.10)
+        h[v0:v1, u[0]:u[-1] + 1] = np.maximum(h[v0:v1, u[0]:u[-1] + 1], bead[None].astype(np.float32) * 1.3)
+        for y in (-8.1, -5.4, -2.7, 2.7, 5.4, 8.1, *((-ribbed, ribbed) if not trailer else (SEAM, ribbed))):
+            if y * half > 0:
+                v = MARGIN + (y + (LONG if half < 0 else 0)) * ROOF_SCALE
+                line(mid - girth * ROOF_SCALE, v, mid + girth * ROOF_SCALE, v, d=0.9)
+    return normals(h)
 
 
 def slats():
@@ -258,22 +185,17 @@ def slats():
 
 
 def buffers():
-    """The faces of the two buffers beside each other, after photos: rubbed steel with scratches and specks. The game adds the grease."""
-    h, w = 384, 608
+    """The faces of the two buffers beside each other: dark, worn plastic with a lighter ring where others rub [3]. The game adds the grease."""
+    h, w = 256, 420
     out = []
     for seed in range(2):
-        x, z = np.meshgrid(((np.arange(w) + 0.5) / w - 0.5) * 0.534, ((np.arange(h) + 0.5) / h - 0.5) * 0.338)
+        x, z = np.meshgrid(((np.arange(w) + 0.5) / w - 0.5) * 0.60, ((np.arange(h) + 0.5) / h - 0.5) * 0.36)
         p = np.stack([x, z, np.full_like(x, 0.37)], 2)
-        fine, mid, big = noise(p, 420, seed), noise(p, 90, seed + 5), noise(p, 16, seed + 9)
-        scratch = noise(p * np.array([0.25, 1, 1]), 500, seed + 3)
-        steel = 0.25 + 0.07 * (scratch - 0.5) + 0.07 * (mid - 0.5) + 0.12 * (big - 0.5)
-        # Specks of dirt
-        steel *= 1 - 0.45 * np.clip((fine * 0.65 + mid * 0.35 - 0.68) / 0.08, 0, 1)
-        # Paint and dirt are left at the edge
-        edge = np.minimum(0.267 - np.abs(x), 0.169 - np.abs(z)) + 0.010 * (big - 0.5) + 0.006 * (mid - 0.5) + 0.004 * (fine - 0.5)
-        k = np.clip((edge - 0.016) / 0.010, 0, 1)
-        colour = (1 - k)[..., None] * np.array([0.085, 0.080, 0.070]) + (k * steel)[..., None] * np.array([1, 0.99, 0.96])
-        out.append(np.clip(colour, 0.01, 0.6))
+        mid, big = noise(p, 90, seed + 5), noise(p, 16, seed + 9)
+        r = np.hypot(x / 1.35, z) + 0.02 * (big - 0.5)
+        ring = np.clip(1 - np.abs(r - 0.085) / 0.028, 0, 1)
+        k = 0.045 + 0.012 * (mid - 0.5) + 0.07 * ring * (0.4 + big)
+        out.append(k[..., None] * np.array([1, 0.99, 0.96]))
     return np.concatenate(out, 1)
 
 
