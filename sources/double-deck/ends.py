@@ -122,6 +122,7 @@ def coach_end(m):
 def trailer_front(m):
     wall = 13.33
     m.box((-0.64, -wall + 0.015, 0.50), (0.64, -wall + 0.40, 1.33), U, tint=DARK)
+    m.box((-0.64, -wall + 0.12, 0.40), (0.64, -wall + 0.40, 0.51), U, tint=DARK)  # behind the joint above the plough
     m.box((-0.62, -wall - 0.012, 1.10), (0.62, -wall + 0.03, 1.215), U, 0.008, tint=GREY)
     m.box((-0.62, -wall - 0.012, 0.86), (0.62, -wall + 0.03, 0.96), U, 0.008, tint=GREY)
     for x in (-0.47, 0.47):
