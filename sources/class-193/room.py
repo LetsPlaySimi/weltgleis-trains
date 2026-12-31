@@ -201,7 +201,7 @@ def door(h, wall):
     rail(h, wall(-6.185, 1.98), wall(-6.185, 3.02), (-1, 0, 0))
     # The sill
     floor = lambda y, x, d=0.0: V(x, y, FLOOR + d)
-    h.add([floor(y0, INSIDE - 0.10, 0.003), floor(y1, INSIDE - 0.10, 0.003), floor(y1, INSIDE + DEEP, 0.003), floor(y0, INSIDE + DEEP, 0.003)], "tread")
+    h.add([floor(y0, INSIDE - 0.10, 0.003), floor(y1, INSIDE - 0.10, 0.003), floor(y1, INSIDE + DEEP, 0.003), floor(y0, INSIDE + DEEP, 0.003)], "chequer")
     f = h.faces.pop()
     h.faces.append(f if f[1][0][2] > 0 else (f[0][::-1], -f[1], *f[2:]))
     hazard(h, floor, y0, y1, INSIDE - 0.138, INSIDE - 0.10, 0.003)

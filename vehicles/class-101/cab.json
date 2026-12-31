@@ -1,0 +1,1183 @@
+{
+  "format": 1,
+  "variables": [
+    {"name": "lamp_test"},
+    {"name": "compressor", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "fans", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "pantograph", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "main", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "train_power", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "train_lights", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "headlamps", "min": -1, "max": 2, "start": 0, "whole": true},
+    {"name": "instrument_light", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "cab_light", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "doors", "min": -1, "max": 1, "start": 0, "whole": true},
+    {"name": "dim_digits", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "dim_dials", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "dim_lamps", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "afb", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "window_heating", "min": 0, "max": 2, "start": 0, "whole": true},
+    {"name": "floor_heating", "min": 0, "max": 2, "start": 0, "whole": true},
+    {"name": "foot_heating", "min": 0, "max": 2, "start": 0, "whole": true},
+    {"name": "fan", "min": 0, "max": 3, "start": 0, "whole": true},
+    {"name": "temperature", "min": 0, "max": 4, "start": 0, "whole": true},
+    {"name": "climate", "min": 0, "max": 3, "start": 0, "whole": true},
+    {"name": "pressure", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "dim_desk", "min": 0, "max": 4, "start": 0, "whole": true},
+    {"name": "dim_cab", "min": 0, "max": 4, "start": 0, "whole": true},
+    {"name": "wipers", "min": 0, "max": 3, "start": 0, "whole": true},
+    {"name": "multiple", "min": 0, "max": 3, "start": 1, "whole": true},
+    {"name": "door_control", "min": 0, "max": 2, "start": 0, "whole": true},
+    {"name": "signal_lamps", "min": 0, "max": 2, "start": 1, "whole": true},
+    {"name": "lzb", "min": 0, "max": 1, "start": 1, "whole": true},
+    {"name": "battery", "min": 0, "max": 2, "start": 1, "whole": true},
+    {"name": "pantograph_choice", "min": 0, "max": 3, "start": 1, "whole": true},
+    {"name": "brake_mode", "min": 0, "max": 2, "start": 2, "whole": true},
+    {"name": "ep_brake", "min": 0, "max": 1, "start": 1, "whole": true},
+    {"name": "el_pn", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "computer", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "machine_light", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "wiper_circuit", "min": 0, "max": 5, "start": 0, "whole": true}
+  ],
+  "controls": [
+    {
+      "part": "lever_afb",
+      "kind": "lever",
+      "name": "Speed of the automatic drive (km/h)",
+      "variable": "cab.afb.speed_kmh",
+      "positions": [0],
+      "turn": {"axis": "x", "points": [[0, -36], [230, 36]]}
+    },
+    {
+      "part": "lever_power",
+      "kind": "lever",
+      "name": "Traction",
+      "variable": "cab.combined_lever",
+      "positions": [0],
+      "turn": {"axis": "x", "points": [[0, -36], [1, 36]]}
+    },
+    {
+      "part": "lever_ebrake",
+      "kind": "lever",
+      "name": "Electric brake",
+      "variable": "cab.combined_lever",
+      "positions": [0],
+      "turn": {"axis": "x", "points": [[-1, -30], [0, 34]]}
+    },
+    {
+      "part": "lever_brake",
+      "kind": "lever",
+      "name": "Train brake",
+      "variable": "cab.brake_lever",
+      "positions": [0, -1, 1, 2],
+      "turn": {"axis": "x", "points": [[-1, 44], [0, 32], [1, -24], [2, -40]]}
+    },
+    {
+      "part": "lever_direct",
+      "kind": "lever",
+      "name": "Direct brake",
+      "variable": "cab.direct_brake",
+      "positions": [0],
+      "turn": {"axis": "x", "points": [[0, 0], [1, -24]]}
+    },
+    {
+      "part": "lever_direction",
+      "kind": "lever",
+      "name": "Direction",
+      "variable": "cab.reverser",
+      "positions": [0, 1, -1],
+      "turn": {"axis": "x", "points": [[-1, -36], [0, -10], [1, 14]]}
+    },
+    {
+      "part": "lever_emergency",
+      "kind": "button",
+      "name": "Emergency brake",
+      "press": [{"set": "cab.brake_lever", "to": "2"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, 0]]},
+      "turn": {"axis": "z", "points": [[0, 0], [1, 50]]}
+    },
+    {
+      "part": "switch_sand",
+      "kind": "button",
+      "name": "Sand",
+      "turn": {"axis": "x", "points": [[0, 0], [1, -17]]},
+      "press": [{"set": "cab.sander", "to": "1"}],
+      "release": [{"set": "cab.sander", "to": "0"}]
+    },
+    {
+      "part": "button_parking_on",
+      "kind": "button",
+      "name": "Apply the parking brake",
+      "press": [{"set": "cab.parking_brake", "to": "1"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.003]]}
+    },
+    {
+      "part": "button_parking_off",
+      "kind": "button",
+      "name": "Release the parking brake",
+      "press": [{"set": "cab.parking_brake", "to": "0"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.003]]}
+    },
+    {
+      "part": "button_lamp_test",
+      "kind": "button",
+      "name": "Test the lamps",
+      "press": [{"set": "cab.own.lamp_test", "to": "1"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0012]]},
+      "release": [{"set": "cab.own.lamp_test", "to": "0"}]
+    },
+    {
+      "part": "button_lamp_test_rear",
+      "kind": "button",
+      "name": "Test the lamps",
+      "press": [{"set": "cab.own.lamp_test", "to": "1"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.003]]},
+      "release": [{"set": "cab.own.lamp_test", "to": "0"}]
+    },
+    {
+      "part": "lock_key",
+      "kind": "button",
+      "name": "Key of the brake valve: insert",
+      "press": [{"set": "cab.key", "to": "cab.key == 0 ? 1 : cab.key"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, 0]]}
+    },
+    {
+      "part": "switch_key",
+      "kind": "switch",
+      "name": "Key of the brake valve: turn, or take out in neutral",
+      "variable": "cab.key",
+      "positions": [0, 1, 2],
+      "slide": {"axis": "z", "points": [[0, -0.1], [1, 0], [2, 0]]},
+      "turn": {"axis": "z", "points": [[0, 0], [1, 0], [2, -90]]}
+    },
+    {
+      "part": "switch_compressor",
+      "kind": "switch",
+      "name": "Air compressor (not simulated yet)",
+      "variable": "cab.own.compressor",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -14], [1, 14]]}
+    },
+    {
+      "part": "switch_fans",
+      "kind": "switch",
+      "name": "Fans (not simulated yet)",
+      "variable": "cab.own.fans",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -14], [1, 14]]}
+    },
+    {
+      "part": "button_pzb_order",
+      "kind": "button",
+      "name": "Train protection: order (Befehl) (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.003]]}
+    },
+    {
+      "part": "switch_pzb_free",
+      "kind": "button",
+      "name": "Train protection: free (Frei) (not simulated yet)",
+      "turn": {"axis": "x", "points": [[0, 0], [1, -17]]}
+    },
+    {
+      "part": "switch_pzb_watchful",
+      "kind": "button",
+      "name": "Train protection: acknowledge (Wachsam) (not simulated yet)",
+      "turn": {"axis": "x", "points": [[0, 0], [1, -17]]}
+    },
+    {
+      "part": "switch_pantograph",
+      "kind": "switch",
+      "name": "Pantograph (not simulated yet)",
+      "variable": "cab.own.pantograph",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -14], [1, 14]]}
+    },
+    {
+      "part": "switch_main",
+      "kind": "switch",
+      "name": "Main switch (not simulated yet)",
+      "variable": "cab.own.main",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -14], [1, 14]]}
+    },
+    {
+      "part": "switch_train_power",
+      "kind": "switch",
+      "name": "Power for the coaches (not simulated yet)",
+      "variable": "cab.own.train_power",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, 40], [1, -40]]}
+    },
+    {
+      "part": "switch_train_lights",
+      "kind": "switch",
+      "name": "Lights of the train (not simulated yet)",
+      "variable": "cab.own.train_lights",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -14], [1, 14]]}
+    },
+    {"part": "switch_release", "kind": "button", "name": "Release the brake (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, -17]]}},
+    {
+      "part": "switch_headlamps",
+      "kind": "switch",
+      "name": "Headlamps (not simulated yet)",
+      "variable": "cab.own.headlamps",
+      "positions": [0, 1, 2, -1],
+      "turn": {"axis": "x", "points": [[-1, -20], [2, 20]]}
+    },
+    {
+      "part": "switch_instrument_light",
+      "kind": "switch",
+      "name": "Light of desk and instruments (not simulated yet)",
+      "variable": "cab.own.instrument_light",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -14], [1, 14]]}
+    },
+    {
+      "part": "switch_cab_light",
+      "kind": "switch",
+      "name": "Light in the cab (not simulated yet)",
+      "variable": "cab.own.cab_light",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -14], [1, 14]]}
+    },
+    {
+      "part": "switch_doors",
+      "kind": "switch",
+      "name": "Release of the doors (not simulated yet)",
+      "variable": "cab.own.doors",
+      "positions": [0, 1, -1],
+      "turn": {"axis": "z", "points": [[-1, 45], [1, -45]]}
+    },
+    {
+      "part": "button_blue",
+      "kind": "button",
+      "name": "Blue button (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.003]]}
+    },
+    {
+      "part": "button_overcharge",
+      "kind": "button",
+      "name": "Equalise the brake pipe (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.002]]}
+    },
+    {"part": "switch_horn", "kind": "button", "name": "Horn (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 17]]}},
+    {
+      "part": "switch_dim_digits",
+      "kind": "switch",
+      "name": "Brightness of the digits (not simulated yet)",
+      "variable": "cab.own.dim_digits",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -7], [1, 7]]}
+    },
+    {
+      "part": "switch_dim_dials",
+      "kind": "switch",
+      "name": "Brightness of the dials (not simulated yet)",
+      "variable": "cab.own.dim_dials",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -7], [1, 7]]}
+    },
+    {
+      "part": "switch_dim_lamps",
+      "kind": "switch",
+      "name": "Brightness of the lamps (not simulated yet)",
+      "variable": "cab.own.dim_lamps",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -7], [1, 7]]}
+    },
+    {
+      "part": "pedal_sifa",
+      "kind": "button",
+      "name": "Vigilance device (Sifa) (not simulated yet)",
+      "turn": {"axis": "x", "points": [[0, 0], [1, -3]]}
+    },
+    {"part": "pedal_horn", "kind": "button", "name": "Horn (not simulated yet)", "press": [], "slide": {"axis": "z", "points": [[0, 0], [1, -0.008]]}},
+    {
+      "part": "switch_afb",
+      "kind": "switch",
+      "name": "Automatic drive on and off (not simulated yet)",
+      "variable": "cab.own.afb",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, 22.5], [1, -22.5]]}
+    },
+    {
+      "part": "switch_window_heating",
+      "kind": "switch",
+      "name": "Heating of the windscreen (not simulated yet)",
+      "variable": "cab.own.window_heating",
+      "positions": [0, 1, 2],
+      "turn": {"axis": "z", "points": [[0, 45.0], [2, -45.0]]}
+    },
+    {
+      "part": "switch_floor_heating",
+      "kind": "switch",
+      "name": "Heating of the floor (not simulated yet)",
+      "variable": "cab.own.floor_heating",
+      "positions": [0, 1, 2],
+      "turn": {"axis": "z", "points": [[0, 45.0], [2, -45.0]]}
+    },
+    {
+      "part": "switch_foot_heating",
+      "kind": "switch",
+      "name": "Heating at the feet (not simulated yet)",
+      "variable": "cab.own.foot_heating",
+      "positions": [0, 1, 2],
+      "turn": {"axis": "z", "points": [[0, 45.0], [2, -45.0]]}
+    },
+    {
+      "part": "switch_fan",
+      "kind": "switch",
+      "name": "Fan (not simulated yet)",
+      "variable": "cab.own.fan",
+      "positions": [0, 1, 2, 3],
+      "turn": {"axis": "z", "points": [[0, 67.5], [3, -67.5]]}
+    },
+    {
+      "part": "switch_temperature",
+      "kind": "switch",
+      "name": "Temperature (not simulated yet)",
+      "variable": "cab.own.temperature",
+      "positions": [0, 1, 2, 3, 4],
+      "turn": {"axis": "z", "points": [[0, 90.0], [4, -90.0]]}
+    },
+    {
+      "part": "switch_climate",
+      "kind": "switch",
+      "name": "Air conditioning (not simulated yet)",
+      "variable": "cab.own.climate",
+      "positions": [0, 1, 2, 3],
+      "turn": {"axis": "z", "points": [[0, 67.5], [3, -67.5]]}
+    },
+    {
+      "part": "switch_pressure",
+      "kind": "switch",
+      "name": "Protection from pressure waves (not simulated yet)",
+      "variable": "cab.own.pressure",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, 22.5], [1, -22.5]]}
+    },
+    {
+      "part": "switch_dim_desk",
+      "kind": "switch",
+      "name": "Brightness of the desk (not simulated yet)",
+      "variable": "cab.own.dim_desk",
+      "positions": [0, 1, 2, 3, 4],
+      "turn": {"axis": "z", "points": [[0, 90.0], [4, -90.0]]}
+    },
+    {
+      "part": "switch_dim_cab",
+      "kind": "switch",
+      "name": "Brightness of the cab (not simulated yet)",
+      "variable": "cab.own.dim_cab",
+      "positions": [0, 1, 2, 3, 4],
+      "turn": {"axis": "z", "points": [[0, 90.0], [4, -90.0]]}
+    },
+    {
+      "part": "switch_wipers",
+      "kind": "switch",
+      "name": "Wipers (not simulated yet)",
+      "variable": "cab.own.wipers",
+      "positions": [0, 1, 2, 3],
+      "turn": {"axis": "z", "points": [[0, 90.0], [3, -90.0]]}
+    },
+    {
+      "part": "switch_watchful_right",
+      "kind": "button",
+      "name": "Train protection: acknowledge (Wachsam) (not simulated yet)",
+      "turn": {"axis": "x", "points": [[0, 0], [1, -17]]}
+    },
+    {
+      "part": "button_free_right",
+      "kind": "button",
+      "name": "Train protection: free (Frei) (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.003]]}
+    },
+    {
+      "part": "lever_shunt_right",
+      "kind": "lever",
+      "name": "Traction",
+      "variable": "cab.combined_lever",
+      "positions": [0],
+      "turn": {"axis": "z", "points": [[0, 28], [1, -28]]}
+    },
+    {
+      "part": "button_reading_right",
+      "kind": "button",
+      "name": "Reading lamp (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.002]]}
+    },
+    {
+      "part": "switch_watchful_left",
+      "kind": "button",
+      "name": "Train protection: acknowledge (Wachsam) (not simulated yet)",
+      "turn": {"axis": "x", "points": [[0, 0], [1, -17]]}
+    },
+    {
+      "part": "button_free_left",
+      "kind": "button",
+      "name": "Train protection: free (Frei) (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.003]]}
+    },
+    {
+      "part": "lever_shunt_left",
+      "kind": "lever",
+      "name": "Traction",
+      "variable": "cab.combined_lever",
+      "positions": [0],
+      "turn": {"axis": "z", "points": [[0, 28], [1, -28]]}
+    },
+    {
+      "part": "button_reading_left",
+      "kind": "button",
+      "name": "Reading lamp (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.002]]}
+    },
+    {
+      "part": "switch_multiple",
+      "kind": "switch",
+      "name": "Control of a second locomotive (not simulated yet)",
+      "variable": "cab.own.multiple",
+      "positions": [0, 1, 2, 3],
+      "turn": {"axis": "z", "points": [[0, 67.5], [3, -67.5]]}
+    },
+    {
+      "part": "switch_door_control",
+      "kind": "switch",
+      "name": "Control of the doors (not simulated yet)",
+      "variable": "cab.own.door_control",
+      "positions": [0, 1, 2],
+      "turn": {"axis": "z", "points": [[0, 45.0], [2, -45.0]]}
+    },
+    {
+      "part": "switch_signal_lamps",
+      "kind": "switch",
+      "name": "Signal lamps (not simulated yet)",
+      "variable": "cab.own.signal_lamps",
+      "positions": [0, 1, 2],
+      "turn": {"axis": "z", "points": [[0, 45.0], [2, -45.0]]}
+    },
+    {
+      "part": "switch_lzb",
+      "kind": "switch",
+      "name": "Continuous train control (LZB) (not simulated yet)",
+      "variable": "cab.own.lzb",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, 22.5], [1, -22.5]]}
+    },
+    {
+      "part": "switch_battery",
+      "kind": "switch",
+      "name": "Battery (not simulated yet)",
+      "variable": "cab.own.battery",
+      "positions": [0, 1, 2],
+      "turn": {"axis": "z", "points": [[0, 45.0], [2, -45.0]]}
+    },
+    {
+      "part": "switch_pantograph_choice",
+      "kind": "switch",
+      "name": "Which pantograph (not simulated yet)",
+      "variable": "cab.own.pantograph_choice",
+      "positions": [0, 1, 2, 3],
+      "turn": {"axis": "z", "points": [[0, 67.5], [3, -67.5]]}
+    },
+    {
+      "part": "switch_brake_mode",
+      "kind": "switch",
+      "name": "Kind of brake (not simulated yet)",
+      "variable": "cab.own.brake_mode",
+      "positions": [0, 1, 2],
+      "turn": {"axis": "z", "points": [[0, 45.0], [2, -45.0]]}
+    },
+    {
+      "part": "button_battery_test",
+      "kind": "button",
+      "name": "Test the battery (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.003]]}
+    },
+    {
+      "part": "switch_ep_brake",
+      "kind": "switch",
+      "name": "Electric control of the train brake (not simulated yet)",
+      "variable": "cab.own.ep_brake",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, 30.0], [1, -30.0]]}
+    },
+    {
+      "part": "switch_el_pn",
+      "kind": "switch",
+      "name": "Brake valve: electric or pneumatic (not simulated yet)",
+      "variable": "cab.own.el_pn",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, 30.0], [1, -30.0]]}
+    },
+    {
+      "part": "switch_computer",
+      "kind": "switch",
+      "name": "Central computer 1 or 2 (not simulated yet)",
+      "variable": "cab.own.computer",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, 30.0], [1, -30.0]]}
+    },
+    {
+      "part": "switch_machine_light",
+      "kind": "switch",
+      "name": "Light in the machine room (not simulated yet)",
+      "variable": "cab.own.machine_light",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, 30.0], [1, -30.0]]}
+    },
+    {
+      "part": "switch_wiper_circuit",
+      "kind": "switch",
+      "name": "Circuit of the wipers (not simulated yet)",
+      "variable": "cab.own.wiper_circuit",
+      "positions": [0, 1, 2, 3, 4, 5],
+      "turn": {"axis": "z", "points": [[0, 75.0], [5, -75.0]]}
+    }
+  ],
+  "gauges": [
+    {
+      "part": "needle_force",
+      "value": "loco.dynamic_brake_force > 0 ? -loco.dynamic_brake_force / 1000 * 118 / 150 : loco.traction_force / 4000 * 116 / 80",
+      "turn": {"axis": "y", "points": [[-118, -118], [116, 116]]}
+    },
+    {"part": "needle_speed", "value": "loco.speed_kmh", "turn": {"axis": "y", "points": [[0, -121], [250, 121]]}},
+    {"part": "needle_set", "value": "cab.afb.speed_kmh", "turn": {"axis": "y", "points": [[0, -121], [250, 121]]}},
+    {"part": "needle_cylinder_1", "value": "loco.brake.cylinder_pressure", "turn": {"axis": "y", "points": [[0, -135], [10, 135]]}},
+    {"part": "needle_cylinder_2", "value": "loco.brake.cylinder_pressure", "turn": {"axis": "y", "points": [[0, -135], [10, 135]]}},
+    {"part": "needle_pipe", "value": "loco.brake.pipe_pressure", "turn": {"axis": "y", "points": [[0, -135], [12, 135]]}},
+    {"part": "needle_reservoir", "value": "0", "turn": {"axis": "y", "points": [[0, -135], [12, 135]]}},
+    {"part": "needle_battery", "value": "0", "turn": {"axis": "y", "points": [[0, -45], [150, 45]]}}
+  ],
+  "lamps": [
+    {"part": "lamp_braking", "on": "cab.own.lamp_test", "colour": "#ffb070"},
+    {"part": "lamp_train_power", "on": "cab.own.lamp_test", "colour": "#fff2d0"},
+    {"part": "lamp_doors", "on": "cab.own.lamp_test", "colour": "#ffd040"},
+    {"part": "lamp_sifa", "on": "cab.own.lamp_test", "colour": "#fff2d0"},
+    {"part": "lamp_ebrake", "on": "cab.own.lamp_test or loco.dynamic_brake_force > 500", "colour": "#ffe8b0"},
+    {"part": "lamp_main", "on": "cab.own.lamp_test", "colour": "#ffe8b0"},
+    {"part": "lamp_alarm", "on": "cab.own.lamp_test", "colour": "#ff4040"},
+    {"part": "lamp_55", "on": "cab.own.lamp_test", "colour": "#70b8ff"},
+    {"part": "lamp_70", "on": "cab.own.lamp_test", "colour": "#70b8ff"},
+    {"part": "lamp_85", "on": "cab.own.lamp_test", "colour": "#70b8ff"},
+    {"part": "lamp_h", "on": "cab.own.lamp_test", "colour": "#ff4040"},
+    {"part": "lamp_e40", "on": "cab.own.lamp_test", "colour": "#fff2d0"},
+    {"part": "lamp_ende", "on": "cab.own.lamp_test", "colour": "#ffd040"},
+    {"part": "lamp_b", "on": "cab.own.lamp_test", "colour": "#70b8ff"},
+    {"part": "lamp_ue", "on": "cab.own.lamp_test", "colour": "#70b8ff"},
+    {"part": "lamp_befehl", "on": "cab.own.lamp_test", "colour": "#fff2d0"},
+    {"part": "lamp_500hz", "on": "cab.own.lamp_test", "colour": "#ff4040"},
+    {"part": "lamp_1000hz", "on": "cab.own.lamp_test", "colour": "#ffd040"},
+    {"part": "lamp_g", "on": "cab.own.lamp_test", "colour": "#ff4040"},
+    {"part": "lamp_el", "on": "cab.own.lamp_test", "colour": "#d0e8ff"},
+    {"part": "lamp_v40", "on": "cab.own.lamp_test", "colour": "#fff2d0"},
+    {"part": "lamp_s", "on": "cab.own.lamp_test", "colour": "#ff4040"},
+    {"part": "lamp_fault", "on": "cab.own.lamp_test", "colour": "#fff2d0"},
+    {"part": "lamp_parking", "on": "cab.parking_brake or cab.own.lamp_test", "colour": "#ffc020"}
+  ],
+  "screens": [
+    {
+      "part": "screen_mtd",
+      "id": "mtd",
+      "size": [1024, 768],
+      "background": "#0d0f0f",
+      "always": [
+        {"type": "line", "at": [0, 662], "points": [[0, 0], [1024, 0]], "line": 2, "colour": "#8d9290"},
+        {"type": "line", "at": [0, 560], "points": [[0, 0], [1024, 0]], "line": 2, "colour": "#8d9290"},
+        {"type": "line", "at": [102, 662], "points": [[0, 0], [0, 106]], "line": 2, "colour": "#8d9290"},
+        {"type": "line", "at": [205, 662], "points": [[0, 0], [0, 106]], "line": 2, "colour": "#8d9290"},
+        {"type": "line", "at": [308, 662], "points": [[0, 0], [0, 106]], "line": 2, "colour": "#8d9290"},
+        {"type": "line", "at": [411, 662], "points": [[0, 0], [0, 106]], "line": 2, "colour": "#8d9290"},
+        {"type": "line", "at": [514, 662], "points": [[0, 0], [0, 106]], "line": 2, "colour": "#8d9290"},
+        {"type": "line", "at": [617, 662], "points": [[0, 0], [0, 106]], "line": 2, "colour": "#8d9290"},
+        {"type": "line", "at": [720, 662], "points": [[0, 0], [0, 106]], "line": 2, "colour": "#8d9290"},
+        {"type": "line", "at": [823, 662], "points": [[0, 0], [0, 106]], "line": 2, "colour": "#8d9290"},
+        {"type": "line", "at": [926, 662], "points": [[0, 0], [0, 106]], "line": 2, "colour": "#8d9290"},
+        {"type": "line", "at": [300, 560], "points": [[0, 0], [0, 102]], "line": 2, "colour": "#8d9290"},
+        {"type": "line", "at": [420, 560], "points": [[0, 0], [0, 102]], "line": 2, "colour": "#8d9290"},
+        {"type": "line", "at": [760, 560], "points": [[0, 0], [0, 102]], "line": 2, "colour": "#8d9290"},
+        {"type": "text", "at": [154, 706], "text": "State", "size": 21, "align": "centre", "colour": "#b9bdbb"},
+        {"type": "text", "at": [360, 706], "text": "Train", "size": 21, "align": "centre", "colour": "#b9bdbb"},
+        {"type": "text", "at": [669, 706], "text": "Z/Br", "size": 21, "align": "centre", "colour": "#b9bdbb"},
+        {"type": "text", "at": [978, 706], "text": "G", "size": 21, "align": "centre", "colour": "#b9bdbb"},
+        {"type": "text", "at": [16, 620], "text": "AFB {cab.afb.speed_kmh:0} km/h", "size": 27, "colour": "#b9bdbb", "when": "cab.afb.speed_kmh > 0"},
+        {"type": "text", "at": [16, 620], "text": "AFB off", "size": 27, "colour": "#7f8583", "when": "cab.afb.speed_kmh == 0"},
+        {"type": "box", "at": [424, 574], "size": [332, 74], "colour": "#2b7fd6", "when": "(cab.key < 2)"},
+        {"type": "text", "at": [590, 620], "text": "Key not turned", "size": 24, "align": "centre", "colour": "#ffffff", "when": "(cab.key < 2)"},
+        {"type": "box", "at": [424, 574], "size": [332, 74], "colour": "#2b7fd6", "when": "(loco.traction_lock == 2) and not (cab.key < 2)"},
+        {
+          "type": "text",
+          "at": [590, 620],
+          "text": "No line voltage",
+          "size": 24,
+          "align": "centre",
+          "colour": "#ffffff",
+          "when": "(loco.traction_lock == 2) and not (cab.key < 2)"
+        },
+        {
+          "type": "box",
+          "at": [424, 574],
+          "size": [332, 74],
+          "colour": "#2b7fd6",
+          "when": "(cab.parking_brake) and not (cab.key < 2) and not (loco.traction_lock == 2)"
+        },
+        {
+          "type": "text",
+          "at": [590, 620],
+          "text": "Parking brake on",
+          "size": 24,
+          "align": "centre",
+          "colour": "#ffffff",
+          "when": "(cab.parking_brake) and not (cab.key < 2) and not (loco.traction_lock == 2)"
+        },
+        {
+          "type": "box",
+          "at": [424, 574],
+          "size": [332, 74],
+          "colour": "#2b7fd6",
+          "when": "(loco.wheel_slip) and not (cab.key < 2) and not (loco.traction_lock == 2) and not (cab.parking_brake)"
+        },
+        {
+          "type": "text",
+          "at": [590, 620],
+          "text": "Wheel slip",
+          "size": 24,
+          "align": "centre",
+          "colour": "#ffffff",
+          "when": "(loco.wheel_slip) and not (cab.key < 2) and not (loco.traction_lock == 2) and not (cab.parking_brake)"
+        },
+        {
+          "type": "box",
+          "at": [424, 574],
+          "size": [332, 74],
+          "colour": "#2b7fd6",
+          "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and not (cab.key < 2) and not (loco.traction_lock == 2) and not (cab.parking_brake) and not (loco.wheel_slip)"
+        },
+        {
+          "type": "text",
+          "at": [590, 620],
+          "text": "Train brake",
+          "size": 24,
+          "align": "centre",
+          "colour": "#ffffff",
+          "when": "(loco.traction_lock == 4 and cab.combined_lever > 0) and not (cab.key < 2) and not (loco.traction_lock == 2) and not (cab.parking_brake) and not (loco.wheel_slip)"
+        },
+        {
+          "type": "box",
+          "at": [424, 574],
+          "size": [332, 74],
+          "colour": "#2b7fd6",
+          "when": "(cab.reverser == 0 and cab.combined_lever != 0) and not (cab.key < 2) and not (loco.traction_lock == 2) and not (cab.parking_brake) and not (loco.wheel_slip) and not (loco.traction_lock == 4 and cab.combined_lever > 0)"
+        },
+        {
+          "type": "text",
+          "at": [590, 620],
+          "text": "Direction 0",
+          "size": 24,
+          "align": "centre",
+          "colour": "#ffffff",
+          "when": "(cab.reverser == 0 and cab.combined_lever != 0) and not (cab.key < 2) and not (loco.traction_lock == 2) and not (cab.parking_brake) and not (loco.wheel_slip) and not (loco.traction_lock == 4 and cab.combined_lever > 0)"
+        }
+      ],
+      "pages": {
+        "force": {
+          "keys": {"mtd_key_7": [{"page": "force"}], "mtd_key_2": [{"page": "state"}], "mtd_key_4": [{"page": "train"}], "mtd_key_0": [{"page": "base"}]},
+          "elements": [
+            {"type": "text", "at": [98, 52], "text": "kV", "size": 20, "align": "centre", "colour": "#b9bdbb"},
+            {"type": "box", "at": [76, 96], "size": [44, 374], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [98, 504], "text": "U", "size": 20, "align": "centre", "colour": "#b9bdbb"},
+            {"type": "text", "at": [64, 476], "text": "0", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [69, 470], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [64, 382.5], "text": "5", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [69, 376.5], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [64, 289], "text": "10", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [69, 283], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [64, 195.5], "text": "15", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [69, 189.5], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [64, 102], "text": "20", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [69, 96], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [702, 52], "text": "A", "size": 20, "align": "centre", "colour": "#b9bdbb"},
+            {"type": "box", "at": [680, 96], "size": [44, 374], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [702, 504], "text": "I", "size": 20, "align": "centre", "colour": "#b9bdbb"},
+            {"type": "text", "at": [668, 476], "text": "0", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [673, 470], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [668, 413.7], "text": "100", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [673, 407.7], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [668, 351.3], "text": "200", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [673, 345.3], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [668, 289], "text": "300", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [673, 283], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [668, 226.7], "text": "400", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [673, 220.7], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [668, 164.3], "text": "500", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [673, 158.3], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [668, 102], "text": "600", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [673, 96], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {
+              "type": "dial",
+              "at": [896, 104],
+              "radius": 84,
+              "value": "0",
+              "max": 60,
+              "from": 0,
+              "to": 360,
+              "step": 5,
+              "colour": "#b9bdbb",
+              "needleColour": "#00000000"
+            },
+            {
+              "type": "dial",
+              "at": [896, 104],
+              "radius": 55.4,
+              "value": "world.time_of_day % 43200",
+              "max": 43200,
+              "from": 0,
+              "to": 360,
+              "colour": "#b9bdbb",
+              "needleColour": "#b9bdbb"
+            },
+            {
+              "type": "dial",
+              "at": [896, 104],
+              "radius": 84,
+              "value": "world.time_of_day % 3600",
+              "max": 3600,
+              "from": 0,
+              "to": 360,
+              "colour": "#b9bdbb",
+              "needleColour": "#b9bdbb"
+            },
+            {
+              "type": "dial",
+              "at": [896, 104],
+              "radius": 82.3,
+              "value": "world.time_of_day % 60",
+              "max": 60,
+              "from": 0,
+              "to": 360,
+              "colour": "#b9bdbb",
+              "needleColour": "#7f8583"
+            },
+            {"type": "text", "at": [896, 226], "text": "{world.time_of_day:time}", "size": 24, "align": "centre", "colour": "#b9bdbb"},
+            {"type": "text", "at": [214, 476], "text": "0", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [219, 470], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [214, 429.2], "text": "10", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [219, 423.2], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [214, 382.5], "text": "20", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [219, 376.5], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [214, 335.8], "text": "30", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [219, 329.8], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [214, 289], "text": "40", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [219, 283], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [214, 242.2], "text": "50", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [219, 236.2], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [214, 195.5], "text": "60", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [219, 189.5], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [214, 148.8], "text": "70", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [219, 142.8], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [214, 102], "text": "80", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [219, 96], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [226, 52], "text": "kN", "size": 20, "align": "centre", "colour": "#b9bdbb"},
+            {"type": "box", "at": [238, 96], "size": [40, 374], "line": 2, "colour": "#2a2e2d"},
+            {"type": "bar", "at": [238, 96], "size": [40, 374], "value": "loco.traction_force / 4000", "max": "80", "colour": "#2b7fd6"},
+            {"type": "bar", "at": [238, 96], "size": [40, 374], "value": "loco.dynamic_brake_force / 4000", "max": "80", "colour": "#d8c21f"},
+            {"type": "text", "at": [258, 504], "text": "FM1", "size": 20, "align": "centre", "colour": "#b9bdbb"},
+            {"type": "box", "at": [336, 96], "size": [40, 374], "line": 2, "colour": "#2a2e2d"},
+            {"type": "bar", "at": [336, 96], "size": [40, 374], "value": "loco.traction_force / 4000", "max": "80", "colour": "#2b7fd6"},
+            {"type": "bar", "at": [336, 96], "size": [40, 374], "value": "loco.dynamic_brake_force / 4000", "max": "80", "colour": "#d8c21f"},
+            {"type": "text", "at": [356, 504], "text": "FM2", "size": 20, "align": "centre", "colour": "#b9bdbb"},
+            {"type": "box", "at": [434, 96], "size": [40, 374], "line": 2, "colour": "#2a2e2d"},
+            {"type": "bar", "at": [434, 96], "size": [40, 374], "value": "loco.traction_force / 4000", "max": "80", "colour": "#2b7fd6"},
+            {"type": "bar", "at": [434, 96], "size": [40, 374], "value": "loco.dynamic_brake_force / 4000", "max": "80", "colour": "#d8c21f"},
+            {"type": "text", "at": [454, 504], "text": "FM3", "size": 20, "align": "centre", "colour": "#b9bdbb"},
+            {"type": "box", "at": [532, 96], "size": [40, 374], "line": 2, "colour": "#2a2e2d"},
+            {"type": "bar", "at": [532, 96], "size": [40, 374], "value": "loco.traction_force / 4000", "max": "80", "colour": "#2b7fd6"},
+            {"type": "bar", "at": [532, 96], "size": [40, 374], "value": "loco.dynamic_brake_force / 4000", "max": "80", "colour": "#d8c21f"},
+            {"type": "text", "at": [552, 504], "text": "FM4", "size": 20, "align": "centre", "colour": "#b9bdbb"},
+            {"type": "text", "at": [896, 290], "text": "Force", "size": 24, "align": "centre", "colour": "#b9bdbb"},
+            {"type": "text", "at": [896, 322], "text": "Sum:", "size": 22, "align": "centre", "colour": "#b9bdbb"},
+            {
+              "type": "text",
+              "at": [896, 360],
+              "text": "{loco.traction_force / 1000:0} kN",
+              "size": 27,
+              "align": "centre",
+              "colour": "#2b7fd6",
+              "when": "loco.dynamic_brake_force <= 0"
+            },
+            {
+              "type": "text",
+              "at": [896, 360],
+              "text": "{loco.dynamic_brake_force / 1000:0} kN",
+              "size": 27,
+              "align": "centre",
+              "colour": "#d8c21f",
+              "when": "loco.dynamic_brake_force > 0"
+            }
+          ]
+        },
+        "base": {
+          "keys": {"mtd_key_7": [{"page": "force"}], "mtd_key_2": [{"page": "state"}], "mtd_key_4": [{"page": "train"}], "mtd_key_0": [{"page": "base"}]},
+          "elements": [
+            {"type": "text", "at": [98, 52], "text": "kV", "size": 20, "align": "centre", "colour": "#b9bdbb"},
+            {"type": "box", "at": [76, 96], "size": [44, 374], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [98, 504], "text": "U", "size": 20, "align": "centre", "colour": "#b9bdbb"},
+            {"type": "text", "at": [64, 476], "text": "0", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [69, 470], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [64, 382.5], "text": "5", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [69, 376.5], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [64, 289], "text": "10", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [69, 283], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [64, 195.5], "text": "15", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [69, 189.5], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [64, 102], "text": "20", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [69, 96], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [702, 52], "text": "A", "size": 20, "align": "centre", "colour": "#b9bdbb"},
+            {"type": "box", "at": [680, 96], "size": [44, 374], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [702, 504], "text": "I", "size": 20, "align": "centre", "colour": "#b9bdbb"},
+            {"type": "text", "at": [668, 476], "text": "0", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [673, 470], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [668, 413.7], "text": "100", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [673, 407.7], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [668, 351.3], "text": "200", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [673, 345.3], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [668, 289], "text": "300", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [673, 283], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [668, 226.7], "text": "400", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [673, 220.7], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [668, 164.3], "text": "500", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [673, 158.3], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {"type": "text", "at": [668, 102], "text": "600", "size": 17, "align": "right", "colour": "#b9bdbb"},
+            {"type": "line", "at": [673, 96], "points": [[0, 0], [7, 0]], "line": 2, "colour": "#8d9290"},
+            {
+              "type": "dial",
+              "at": [896, 104],
+              "radius": 84,
+              "value": "0",
+              "max": 60,
+              "from": 0,
+              "to": 360,
+              "step": 5,
+              "colour": "#b9bdbb",
+              "needleColour": "#00000000"
+            },
+            {
+              "type": "dial",
+              "at": [896, 104],
+              "radius": 55.4,
+              "value": "world.time_of_day % 43200",
+              "max": 43200,
+              "from": 0,
+              "to": 360,
+              "colour": "#b9bdbb",
+              "needleColour": "#b9bdbb"
+            },
+            {
+              "type": "dial",
+              "at": [896, 104],
+              "radius": 84,
+              "value": "world.time_of_day % 3600",
+              "max": 3600,
+              "from": 0,
+              "to": 360,
+              "colour": "#b9bdbb",
+              "needleColour": "#b9bdbb"
+            },
+            {
+              "type": "dial",
+              "at": [896, 104],
+              "radius": 82.3,
+              "value": "world.time_of_day % 60",
+              "max": 60,
+              "from": 0,
+              "to": 360,
+              "colour": "#b9bdbb",
+              "needleColour": "#7f8583"
+            },
+            {"type": "text", "at": [896, 226], "text": "{world.time_of_day:time}", "size": 24, "align": "centre", "colour": "#b9bdbb"}
+          ]
+        },
+        "state": {
+          "keys": {"mtd_key_7": [{"page": "force"}], "mtd_key_2": [{"page": "state"}], "mtd_key_4": [{"page": "train"}], "mtd_key_0": [{"page": "base"}]},
+          "elements": [
+            {"type": "text", "at": [40, 58], "text": "State of the locomotive", "size": 28, "colour": "#b9bdbb"},
+            {
+              "type": "dial",
+              "at": [896, 104],
+              "radius": 84,
+              "value": "0",
+              "max": 60,
+              "from": 0,
+              "to": 360,
+              "step": 5,
+              "colour": "#b9bdbb",
+              "needleColour": "#00000000"
+            },
+            {
+              "type": "dial",
+              "at": [896, 104],
+              "radius": 55.4,
+              "value": "world.time_of_day % 43200",
+              "max": 43200,
+              "from": 0,
+              "to": 360,
+              "colour": "#b9bdbb",
+              "needleColour": "#b9bdbb"
+            },
+            {
+              "type": "dial",
+              "at": [896, 104],
+              "radius": 84,
+              "value": "world.time_of_day % 3600",
+              "max": 3600,
+              "from": 0,
+              "to": 360,
+              "colour": "#b9bdbb",
+              "needleColour": "#b9bdbb"
+            },
+            {
+              "type": "dial",
+              "at": [896, 104],
+              "radius": 82.3,
+              "value": "world.time_of_day % 60",
+              "max": 60,
+              "from": 0,
+              "to": 360,
+              "colour": "#b9bdbb",
+              "needleColour": "#7f8583"
+            },
+            {"type": "text", "at": [896, 226], "text": "{world.time_of_day:time}", "size": 24, "align": "centre", "colour": "#b9bdbb"},
+            {"type": "text", "at": [40, 130], "text": "Speed", "size": 25, "colour": "#7f8583"},
+            {"type": "text", "at": [700, 130], "text": "{loco.speed_kmh:0} km/h", "size": 28, "align": "right", "colour": "#b9bdbb"},
+            {"type": "text", "at": [40, 192], "text": "Traction", "size": 25, "colour": "#7f8583"},
+            {"type": "text", "at": [700, 192], "text": "{loco.traction_force / 1000:0} kN", "size": 28, "align": "right", "colour": "#b9bdbb"},
+            {"type": "text", "at": [40, 254], "text": "Electric brake", "size": 25, "colour": "#7f8583"},
+            {"type": "text", "at": [700, 254], "text": "{loco.dynamic_brake_force / 1000:0} kN", "size": 28, "align": "right", "colour": "#b9bdbb"},
+            {"type": "text", "at": [40, 316], "text": "Brake pipe", "size": 25, "colour": "#7f8583"},
+            {"type": "text", "at": [700, 316], "text": "{loco.brake.pipe_pressure:0.0} bar", "size": 28, "align": "right", "colour": "#b9bdbb"},
+            {"type": "text", "at": [40, 378], "text": "Brake cylinder", "size": 25, "colour": "#7f8583"},
+            {"type": "text", "at": [700, 378], "text": "{loco.brake.cylinder_pressure:0.0} bar", "size": 28, "align": "right", "colour": "#b9bdbb"},
+            {"type": "text", "at": [40, 440], "text": "Direct brake", "size": 25, "colour": "#7f8583"},
+            {"type": "text", "at": [700, 440], "text": "{cab.direct_brake * 100:0} %", "size": 28, "align": "right", "colour": "#b9bdbb"},
+            {"type": "text", "at": [40, 502], "text": "Parking brake", "size": 25, "colour": "#7f8583"},
+            {"type": "text", "at": [700, 502], "text": "applied", "size": 28, "align": "right", "colour": "#d03a30", "when": "cab.parking_brake"},
+            {"type": "text", "at": [700, 502], "text": "released", "size": 28, "align": "right", "colour": "#b9bdbb", "when": "not cab.parking_brake"}
+          ]
+        },
+        "train": {
+          "keys": {"mtd_key_7": [{"page": "force"}], "mtd_key_2": [{"page": "state"}], "mtd_key_4": [{"page": "train"}], "mtd_key_0": [{"page": "base"}]},
+          "elements": [
+            {"type": "text", "at": [40, 58], "text": "Train data", "size": 28, "colour": "#b9bdbb"},
+            {
+              "type": "dial",
+              "at": [896, 104],
+              "radius": 84,
+              "value": "0",
+              "max": 60,
+              "from": 0,
+              "to": 360,
+              "step": 5,
+              "colour": "#b9bdbb",
+              "needleColour": "#00000000"
+            },
+            {
+              "type": "dial",
+              "at": [896, 104],
+              "radius": 55.4,
+              "value": "world.time_of_day % 43200",
+              "max": 43200,
+              "from": 0,
+              "to": 360,
+              "colour": "#b9bdbb",
+              "needleColour": "#b9bdbb"
+            },
+            {
+              "type": "dial",
+              "at": [896, 104],
+              "radius": 84,
+              "value": "world.time_of_day % 3600",
+              "max": 3600,
+              "from": 0,
+              "to": 360,
+              "colour": "#b9bdbb",
+              "needleColour": "#b9bdbb"
+            },
+            {
+              "type": "dial",
+              "at": [896, 104],
+              "radius": 82.3,
+              "value": "world.time_of_day % 60",
+              "max": 60,
+              "from": 0,
+              "to": 360,
+              "colour": "#b9bdbb",
+              "needleColour": "#7f8583"
+            },
+            {"type": "text", "at": [896, 226], "text": "{world.time_of_day:time}", "size": 24, "align": "centre", "colour": "#b9bdbb"},
+            {"type": "text", "at": [40, 130], "text": "Length", "size": 25, "colour": "#7f8583"},
+            {"type": "text", "at": [700, 130], "text": "{train.length:0} m", "size": 28, "align": "right", "colour": "#b9bdbb"},
+            {"type": "text", "at": [40, 192], "text": "Mass", "size": 25, "colour": "#7f8583"},
+            {"type": "text", "at": [700, 192], "text": "{train.mass / 1000:0} t", "size": 28, "align": "right", "colour": "#b9bdbb"},
+            {"type": "text", "at": [40, 254], "text": "Highest speed", "size": 25, "colour": "#7f8583"},
+            {"type": "text", "at": [700, 254], "text": "{train.max_speed_kmh:0} km/h", "size": 28, "align": "right", "colour": "#b9bdbb"},
+            {"type": "text", "at": [40, 316], "text": "Destination", "size": 25, "colour": "#7f8583"},
+            {"type": "text", "at": [700, 316], "text": "{track.stop.name}", "size": 28, "align": "right", "colour": "#b9bdbb"},
+            {"type": "text", "at": [40, 410], "text": "Whole train", "size": 25, "colour": "#7f8583"},
+            {
+              "type": "text",
+              "at": [700, 410],
+              "text": "{train.traction_force / 1000:0} kN / {train.dynamic_brake_force / 1000:0} kN",
+              "size": 28,
+              "align": "right",
+              "colour": "#b9bdbb"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "part": "screen_table",
+      "id": "table",
+      "size": [1024, 768],
+      "background": "#070707",
+      "pages": {
+        "table": {
+          "elements": [
+            {"type": "line", "at": [0, 58], "points": [[0, 0], [1024, 0]], "line": 3, "colour": "#e8e8e4"},
+            {"type": "line", "at": [180, 0], "points": [[0, 0], [0, 58]], "line": 3, "colour": "#e8e8e4"},
+            {"type": "line", "at": [820, 0], "points": [[0, 0], [0, 58]], "line": 3, "colour": "#e8e8e4"},
+            {"type": "text", "at": [500, 41], "text": "Timetable", "size": 28, "align": "centre", "colour": "#e8e8e4"},
+            {"type": "text", "at": [922, 41], "text": "{world.time_of_day:time}", "size": 28, "align": "centre", "colour": "#e8e8e4"},
+            {"type": "line", "at": [0, 100], "points": [[0, 0], [1024, 0]], "line": 3, "colour": "#e8e8e4"},
+            {"type": "line", "at": [120, 100], "points": [[0, 0], [0, 540]], "line": 3, "colour": "#e8e8e4"},
+            {"type": "line", "at": [330, 100], "points": [[0, 0], [0, 540]], "line": 3, "colour": "#e8e8e4"},
+            {"type": "line", "at": [800, 100], "points": [[0, 0], [0, 540]], "line": 3, "colour": "#e8e8e4"},
+            {"type": "line", "at": [338, 100], "points": [[0, 0], [0, 540]], "line": 2, "colour": "#e8e8e4"},
+            {"type": "text", "at": [12, 88], "text": "km/h", "size": 20, "colour": "#9a9a96"},
+            {"type": "text", "at": [132, 88], "text": "in km", "size": 20, "colour": "#9a9a96"},
+            {"type": "text", "at": [342, 88], "text": "Station", "size": 20, "colour": "#9a9a96"},
+            {"type": "text", "at": [812, 88], "text": "Stop", "size": 20, "colour": "#9a9a96"},
+            {"type": "line", "at": [338, 190], "points": [[0, 0], [462, 0]], "line": 1.5, "colour": "#3a3a38"},
+            {"type": "line", "at": [338, 280], "points": [[0, 0], [462, 0]], "line": 1.5, "colour": "#3a3a38"},
+            {"type": "line", "at": [338, 370], "points": [[0, 0], [462, 0]], "line": 1.5, "colour": "#3a3a38"},
+            {"type": "line", "at": [338, 460], "points": [[0, 0], [462, 0]], "line": 1.5, "colour": "#3a3a38"},
+            {"type": "line", "at": [338, 550], "points": [[0, 0], [462, 0]], "line": 1.5, "colour": "#3a3a38"},
+            {
+              "type": "text",
+              "at": [108, 618],
+              "text": "{track.speed_limit_kmh:0}",
+              "size": 34,
+              "align": "right",
+              "colour": "#e8e8e4",
+              "when": "track.speed_limit_kmh > 0"
+            },
+            {
+              "type": "text",
+              "at": [316, 528],
+              "text": "{track.station.next.distance / 1000:0.0}",
+              "size": 30,
+              "align": "right",
+              "colour": "#e8e8e4",
+              "when": "track.station.next.distance >= 0"
+            },
+            {"type": "text", "at": [356, 528], "text": "{track.station.next.name}", "size": 30, "colour": "#e8e8e4"},
+            {
+              "type": "text",
+              "at": [316, 168],
+              "text": "{track.stop.distance / 1000:0.0}",
+              "size": 30,
+              "align": "right",
+              "colour": "#e8e8e4",
+              "when": "track.stop.distance >= 0"
+            },
+            {"type": "text", "at": [356, 168], "text": "{track.stop.name}", "size": 30, "colour": "#e8e8e4", "when": "track.stop.distance >= 0"},
+            {"type": "box", "at": [890, 140], "size": [36, 30], "line": 2, "colour": "#e8e8e4", "when": "track.stop.distance >= 0"},
+            {"type": "box", "at": [345, 598], "size": [34, 20], "colour": "#e8e8e4"},
+            {"type": "box", "at": [0, 640], "size": [1024, 52], "colour": "#2d4796"},
+            {
+              "type": "text",
+              "at": [20, 676],
+              "text": "{train.length:0} m   {train.mass / 1000:0} t   {train.max_speed_kmh:0} km/h",
+              "size": 26,
+              "colour": "#e8e8e4"
+            },
+            {"type": "text", "at": [1004, 676], "text": "Gradient {track.gradient_permille:0.0} ‰", "size": 26, "align": "right", "colour": "#e8e8e4"}
+          ]
+        }
+      }
+    },
+    {
+      "part": "screen_radio",
+      "id": "radio",
+      "size": [956, 391],
+      "background": "#1b1d1f",
+      "pages": {
+        "radio": {
+          "elements": [
+            {"type": "text", "at": [150, 40], "text": "{world.time_of_day:time}", "size": 26, "colour": "#a9adb0"},
+            {"type": "text", "at": [480, 40], "text": "GSM-R", "size": 28, "align": "centre", "colour": "#a9adb0"},
+            {"type": "line", "at": [110, 54], "points": [[0, 0], [750, 0]], "line": 2, "colour": "#5c6063"},
+            {"type": "line", "at": [110, 0], "points": [[0, 0], [0, 391]], "line": 2, "colour": "#5c6063"},
+            {"type": "line", "at": [110, 320], "points": [[0, 0], [846, 0]], "line": 2, "colour": "#5c6063"},
+            {"type": "line", "at": [230, 320], "points": [[0, 0], [0, 71]], "line": 2, "colour": "#5c6063"},
+            {"type": "line", "at": [350, 320], "points": [[0, 0], [0, 71]], "line": 2, "colour": "#5c6063"},
+            {"type": "line", "at": [470, 320], "points": [[0, 0], [0, 71]], "line": 2, "colour": "#5c6063"},
+            {"type": "line", "at": [590, 320], "points": [[0, 0], [0, 71]], "line": 2, "colour": "#5c6063"},
+            {"type": "line", "at": [710, 320], "points": [[0, 0], [0, 71]], "line": 2, "colour": "#5c6063"},
+            {"type": "line", "at": [830, 320], "points": [[0, 0], [0, 71]], "line": 2, "colour": "#5c6063"},
+            {"type": "line", "at": [720, 54], "points": [[0, 0], [0, 266]], "line": 2, "colour": "#5c6063"},
+            {"type": "line", "at": [720, 130], "points": [[0, 0], [236, 0]], "line": 2, "colour": "#5c6063"},
+            {"type": "line", "at": [30, 88], "points": [[0, 0], [50, 0], [50, -30]], "filled": true, "colour": "#a9adb0"},
+            {"type": "box", "at": [37, 128], "size": [36, 36], "line": 3, "round": 18, "colour": "#a9adb0"},
+            {"type": "line", "at": [55, 130], "points": [[0, 0], [0, 32]], "line": 14, "colour": "#a9adb0"},
+            {"type": "box", "at": [43, 210], "size": [24, 24], "line": 3, "round": 12, "colour": "#a9adb0"}
+          ]
+        }
+      }
+    }
+  ],
+  "languages": {
+    "de": {
+      "Force": "Kraft",
+      "Sum:": "Summe:",
+      "AFB off": "AFB aus",
+      "State": "Zustand",
+      "Train": "Zug",
+      "Speed": "Geschwindigkeit",
+      "Traction": "Zugkraft",
+      "Electric brake": "E-Bremse",
+      "Brake pipe": "Hauptluftleitung",
+      "Brake cylinder": "Bremszylinder",
+      "Direct brake": "Direkte Bremse",
+      "Parking brake": "Federspeicher",
+      "applied": "angelegt",
+      "released": "gelöst",
+      "Length": "Länge",
+      "Mass": "Masse",
+      "Highest speed": "Höchstgeschwindigkeit",
+      "Destination": "Ziel",
+      "Whole train": "Ganzer Zug",
+      "Train data": "Zugdaten",
+      "State of the locomotive": "Zustand der Lok",
+      "Key not turned": "Schlüssel nicht gedreht",
+      "No line voltage": "Keine Fahrleitungsspannung",
+      "Parking brake on": "Federspeicher angelegt",
+      "Wheel slip": "Schleudern/Gleiten",
+      "Train brake": "Zugbremse",
+      "Direction 0": "Richtung 0",
+      "Timetable": "Fahrplan",
+      "Station": "Betriebsstelle",
+      "Stop": "Halt",
+      "Gradient {track.gradient_permille:0.0} \u2030": "Neigung {track.gradient_permille:0.0} ‰"
+    }
+  }
+}
