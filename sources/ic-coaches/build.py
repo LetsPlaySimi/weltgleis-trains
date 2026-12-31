@@ -47,13 +47,20 @@ def objects(kind):
     o = {
         "body": scene.make("body", only(outside, lambda m: m == "paint"), textures.place),
         "equipment": scene.make("equipment", only(outside, lambda m: m == UNDER)),
-        "fittings": scene.make("fittings", only(outside, lambda m: m not in ("paint", UNDER, *GLASS))),
+        "fittings": scene.make("fittings", only(outside, lambda m: m not in ("paint", "sign", UNDER, *GLASS))),
         # Of its own, because glass must not cast shadows. The milky one belongs to the fittings
         "glass": scene.make("glass", only(outside, lambda m: m in GLASS and m != "milk")),
         "milk": scene.make("milk", only(outside, lambda m: m == "milk")) if any(f[2] == "milk" for f in outside.faces) else None,
         "room": scene.make("room", only(inside, lambda m: m == INNER)),
         "lamps": scene.make("lamps", only(inside, lambda m: m == "lamp")),
     }
+    # The signs for the destination: the game finds them by their names and draws on them.
+    signs = only(outside, lambda m: m == "sign").faces
+    o["signs"] = []
+    for i, face in enumerate(signs):
+        one = Mesh()
+        one.faces = [face]
+        o["signs"].append(scene.make("sign_side" if i == 0 else f"sign_side.{i:03}", one))
     o["cab"], o["cab_parts"] = None, []
     if made:
         driver(o, *made)
@@ -313,7 +320,7 @@ def main(kind, folder, quick):
         unwrap([o["room"]], "room", ROOM)
         seat(o)
         took("unwrapped")
-        hidden = [o["glass"], o["fittings"], o["room"], o["lamps"], *o["seats"]] + ([o["milk"]] if o["milk"] else [])
+        hidden = [*o["signs"], o["glass"], o["fittings"], o["room"], o["lamps"], *o["seats"]] + ([o["milk"]] if o["milk"] else [])
         inside = [o["cab"], *o["cab_parts"], o["cab_glass"]] if o["cab"] else []
         hidden += inside
         for x in hidden:

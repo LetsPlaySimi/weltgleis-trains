@@ -43,6 +43,12 @@ Length, width, height, bogies and mass are data of the real vehicles. The places
 
 The doors do not open.
 
+## The signs for the destination
+
+Each side has one sign with orange lights, `sign_side`, in the middle of the black glass in its white frame. `signs` in `vehicle.json` says what is on it: the line, the destination, and the next station if it is another one.
+
+The kind of the sign, its colour and the size of the lit field are from one small photo of a real one ([5] in `measures.py`). The number of lights (128 x 71) and the size of the letters are estimates. In the photo the number of the coach is at the right; it is left out, because the game has no such number. No photo shows a sign at the front of the driving trailer, so there is none. The empty frame between the windows is for a board and stays empty.
+
 ## The cab
 
 It follows two photos through its glass door (see `measures.py`). The place of the camera was calculated from the windscreen, so the instruments and levers stand right to about 5 cm. The photos do not show everything clearly, so these are estimates: what most of the small switches are for, the scales of the small gauges, the seats, and the wall behind the driver.
