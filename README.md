@@ -22,6 +22,7 @@ Only the class 193 has a model so far; the game shows the others as coloured box
 `sources/<id>/` has what a model is made from, such as scripts or Blender files. It is not in the archives that players download.
 
 The format, and how to make a model in Blender, is described [in the main repository](https://github.com/LetsPlaySimi/weltgleis/blob/main/docs/train-format.md).
+How the class 193 was made, from the first photo to the published vehicle, with all that was learned on the way, is in the [modelling guide](docs/modelling-guide.md).
 
 After every change on `main`, a GitHub Action puts vehicles and liveries into archives and uploads them with an index to the release [`trains`](https://github.com/LetsPlaySimi/weltgleis-trains/releases/tag/trains). Do not edit the release by hand: the next change replaces it.
 
