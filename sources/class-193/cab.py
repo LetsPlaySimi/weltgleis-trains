@@ -684,13 +684,13 @@ def around(k, f, top):
         m.add(q if newell(q)[2] < 0 else q[::-1], "kick")
     # Where the feet stand
     for u0, u1, up in ((0.045, 1.195, 0.05), (-1.30, -0.80, 0.0)):
-        m.add([P((u0, 7.99), FLOOR + up), P((u1, 7.99), FLOOR + up), P((u1, 8.445), FLOOR + 0.17), P((u0, 8.445), FLOOR + 0.17)], "tread")
-        m.add([P((u0, 7.99), FLOOR), P((u1, 7.99), FLOOR), P((u1, 7.99), FLOOR + up), P((u0, 7.99), FLOOR + up)], "tread")
+        m.add([P((u0, 7.99), FLOOR + up), P((u1, 7.99), FLOOR + up), P((u1, 8.445), FLOOR + 0.17), P((u0, 8.445), FLOOR + 0.17)], "chequer")
+        m.add([P((u0, 7.99), FLOOR), P((u1, 7.99), FLOOR), P((u1, 7.99), FLOOR + up), P((u0, 7.99), FLOOR + up)], "chequer")
         # The worn edge
         m.tube([P((u0, 7.991), FLOOR + up - 0.002), P((u1, 7.991), FLOOR + up - 0.002)], 0.004, "sw_steel", 6)
         for u, s in ((u0, 1), (u1, -1)):
             q = [P((u, 7.99), FLOOR), P((u, 7.99), FLOOR + up), P((u, 8.445), FLOOR + 0.17), P((u, 8.445), FLOOR)]
-            m.add(q if newell(np.array(q))[0] * s > 0 else q[::-1], "tread")
+            m.add(q if newell(np.array(q))[0] * s > 0 else q[::-1], "chequer")
     pedals(k)
     # Fresh and warm air, on the left foot of the desk
     a, b = V(0.15, -7.72, 0), V(-0.09, -7.92, 0)

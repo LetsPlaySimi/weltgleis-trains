@@ -473,7 +473,7 @@ which vehicles have a model will conflict; take the current `main` in before you
 | Overlapped a tour with putting pictures together, and judged old ones | Wait for the end of the run, delete old pictures first |
 | Photographed the cab with the camera of the tour while the game was in the outside view: the screens showed garbage | Screens are only drawn while the player sits in the cab: `_cameras.Toggle()` first |
 | `git commit --amend` with a placeholder as message | Look at `git log` after every commit |
-| **`"tread"` is twice in `MATERIALS` of `scene.py`**, so the gratings above the buffers silently turned from dark steel into the light metal plate of the cab. Found only while writing this guide, not corrected yet | Give materials of the cab names of their own, `cab_…`. Do not copy this one |
+| `"tread"` was twice in `MATERIALS` of `scene.py`, so the gratings above the buffers silently turned from dark steel into the light metal plate of the cab. Noticed only after the model was published; the plate is called `chequer` now | Look at the outside again after changing the cab, and search for names that occur twice |
 | Merged with previews missing in the list of downloads | Open the page of downloads in the game after publishing |
 | One of about ten starts of the game ended without pictures and without an error. The reason is unknown | Count the pictures after a tour, and start again |
 | The app was closed during a build and a tour; test code stayed in `game/scripts` | `git status` first when you continue |
