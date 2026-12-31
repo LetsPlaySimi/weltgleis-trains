@@ -5,6 +5,8 @@
 [2] Side and top view in the rescue sheet "BR 245 DB AG" (12/2025) on deutschebahn.com, measured with the pivots from [1] as the scale:
     96.4 pixels for a metre in the enlarged picture. Its height agrees with [1]. Good to about 2 cm.
 [3] Measured in photos on Wikimedia Commons. Good to a few centimetres.
+[4] Bahnhof_Bredstedt_2023c.jpg on Wikimedia Commons, 245 206 seen from a bridge: its camera was calculated from known points, and places on
+    the roof measured with it. Good to about 5 cm.
 Everything without a number is an estimate.
 """
 LENGTH = 18.9  # [1]
@@ -35,7 +37,10 @@ SKIRT = (-8.828, 0.813, -7.865)  # [2] front, lower edge and rear of the deep pa
 
 ROOF_BREAK = (1.152, 3.73)  # [2] x, z where the roof of the machine room bends
 ROOF_TOP = (0.46, 4.18)  # [2] [3]
-JOINTS = (-2.03, 2.03)  # [2] between the three parts of the roof
+JOINTS = (-2.72, 2.03)  # [2] [4] between the three parts of the roof, each right beside a fan
+
+SUNK = 0.10  # [4] so far is the roof of the cab at its rear below the edges beside it, less and less towards the front
+SUNK_FROM = -7.60
 
 BUFFER_Z = 1.05
 EYE = -0.55, -7.35, 2.75  # of the driver, until the cab is made

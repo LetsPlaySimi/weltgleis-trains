@@ -1,7 +1,7 @@
 """The roof of the machine room in three parts that can be lifted off: coolers at both ends, the silencers of the four engines in the middle.
 
-Lengths and heights from the drawing [2], everything else from photos of 245 201 and 245 022 taken from the platform [3], see measures.py.
-No photo from above was found: the covers on the ridge are partly an estimate.
+Lengths and heights from the drawing [2], everything else from photos taken from the platform [3] and one from a bridge [4], see measures.py.
+What lies on the ridge is seen there from a low angle: its lengths are good to 10 or 20 cm only.
 """
 import math
 import numpy as np
@@ -14,8 +14,10 @@ STEEL, ALU, SOOT = (0.40, 0.40, 0.40, 0.7), (0.46, 0.47, 0.48, 0.35), (0.030, 0.
 FOOT = (1.462, 3.322)  # where the slope begins, above the flange
 PARTS = [(CAB_END + 0.008, JOINTS[0] - 0.006), (JOINTS[0] + 0.006, JOINTS[1] - 0.006), (JOINTS[1] + 0.006, -CAB_END - 0.008)]
 FANS = [-3.28, 2.61]  # [2]
-EXHAUSTS = [-2.38, 1.72]  # [2]
-VENT = 0.16
+EXHAUSTS = [-2.42, 1.70]  # [2]
+FAN_X, FAN_R = 0.42, 0.43  # [2] [4] the round openings go over the edge of the ridge
+crown = lambda x: ROOF_TOP[1] + 0.012 * (1 - (x / ROOF_TOP[0]) ** 2)
+STRIP = (0.060, 0.056, 0.052)  # against slipping
 
 
 def low(y, t, d=0.0):
@@ -45,20 +47,19 @@ def half(m):
     for i, (a, b) in enumerate(PARTS):
         slots, vents, fans = [], [], []
         if i == 1:
-            slots = [rect(0.70, 0.90, 1.34, 0.985, 0.0), rect(-1.12, 0.90, -0.42, 0.985, 0.0)]
-            vents = [rect(0.72, 0.28, 1.36, 0.66, 0.0)]
+            slots = [rect(-2.02, 0.585, 1.33, 0.655)]  # [4]
+            vents = [rect(0.32, 0.875, 1.29, 0.985), rect(0.26, 0.16, 1.27, 0.47)]  # [4]
         else:
             c = FANS[i // 2]
-            fans = [rounded([(c - 0.40, 0.36), (c + 0.40, 0.36), (c + 0.40, 0.985), (c - 0.40, 0.985)], [0.30, 0.10, 0.01, 0.01] if i == 0 else [0.10, 0.30, 0.01, 0.01], 6)]
+            to = lambda x: (ROOF_BREAK[0] - x) / (ROOF_BREAK[0] - ROOF_TOP[0])
+            e = math.acos((0.472 - FAN_X) / FAN_R)
+            fans = [[(c + FAN_R * math.sin(q), to(FAN_X + FAN_R * math.cos(q))) for q in np.linspace(-e, e, 21)]]
         m.surface(low, [(a, 0), (b, 0), (b, 1), (a, 1)], "paint", holes=slots + vents, isl="side", step=(9, 9))
-        upper = [rect(0.74, 0.10, 1.34, 0.34)] if i == 1 else []
-        m.surface(high, [(a, 0), (b, 0), (b, 1), (a, 1)], "paint", holes=fans + upper, isl="roof", step=(9, 9))
+        m.surface(high, [(a, 0), (b, 0), (b, 1), (a, 1)], "paint", holes=fans, isl="roof", step=(9, 9))
         for s in slots:
             dark_hole(m, low, s, 0.05)
         for v in vents:
-            blades(m, low, v, 8, "side")
-        for v in upper:
-            blades(m, high, v, 8, "roof")
+            blades(m, low, v, 6 if v[0][1] > 0.8 else 9, "side")
         for h in fans:
             fan(m, h, FANS[i // 2])
         # Flange with bolts and gussets above the side wall
@@ -74,7 +75,6 @@ def half(m):
         # Top
         n = 3
         xs = np.linspace(0, ROOF_TOP[0], n + 1)
-        crown = lambda x: ROOF_TOP[1] + 0.012 * (1 - (x / ROOF_TOP[0]) ** 2)
         for x0, x1 in zip(xs, xs[1:]):
             m.add([V(x0, a, crown(x0)), V(x1, a, crown(x1)), V(x1, b, crown(x1)), V(x0, b, crown(x0))], "paint", isl="roof")
         # Dark strip in the joints
@@ -86,11 +86,14 @@ def half(m):
         if i != 1:
             c = FANS[i // 2]
             # The frame of the cooler that can be lifted out: a seam, and what stands up at the ridge
-            seam(m, high, [(c - 0.53, 0.03), (c + 0.53, 0.03), (c + 0.53, 1.0), (c - 0.53, 1.0)])
-            for t in (0.12, 0.88):
+            seam(m, high, [(c - 0.53, 0.31), (c + 0.53, 0.31), (c + 0.53, 1.0), (c - 0.53, 1.0)], 0.007)
+            for t in (0.40, 0.90):
                 for y in (c - 0.49, c + 0.49):
                     rivet(m, high, y, t)
     middle(m)
+    for y in np.arange(0.20, 2.05, 0.26):
+        for s in (-1, 1):
+            strip(m, s * (-CAB_END - y), 0.40)
 
 
 def dark_hole(m, f, h, deep):
@@ -163,49 +166,84 @@ def fan(m, h, c):
         if newell(p) @ (high(0, 0.5, 1) - high(0, 0.5)) < 0:
             p = p[::-1]
         m.add(p, U, tint=GREY)
-    # The bracket of its motor at the ridge
-    m.box((0.20, c - 0.36, ROOF_TOP[1] - 0.005), (ROOF_TOP[0] + 0.015, c + 0.30, ROOF_TOP[1] + 0.018), U, 0.007, tint=DARK)
-    for k in (-0.26, 0.0, 0.20):
-        m.box((0.24, c + k - 0.045, ROOF_TOP[1] + 0.015), (ROOF_TOP[0] + 0.005, c + k + 0.045, ROOF_TOP[1] + 0.032), U, 0.010, tint=DARK)
+    # The rest of the opening is in the ridge.
+    e = math.acos((ROOF_TOP[0] - FAN_X) / FAN_R)
+    arc = [(FAN_X + FAN_R * math.cos(q), c + FAN_R * math.sin(q)) for q in np.linspace(e, 2 * math.pi - e, 21)]
+    pts, tris = triangulate(ccw(arc))
+    for d, mat in ((0.003, "rubber"), (0.007, "wire")):
+        for t in tris:
+            p = np.array([V(pts[i][0], pts[i][1], crown(max(pts[i][0], 0)) + d) for i in t])
+            uv = [(pts[i][1] / 0.12, pts[i][0] / 0.12) for i in t]
+            if newell(p)[2] < 0:
+                p, uv = p[::-1], uv[::-1]
+            m.add(p, mat, uv=uv if mat == "wire" else None)
+    for (x0, y0), (x1, y1) in zip(arc, arc[1:]):
+        r = lambda x, y, k: V(FAN_X + (x - FAN_X) * k, c + (y - c) * k, crown(max(x, 0)) + 0.010)
+        p = np.array([r(x0, y0, 1), r(x1, y1, 1), r(x1, y1, 1.045), r(x0, y0, 1.045)])
+        m.add(p if newell(p)[2] > 0 else p[::-1], U, tint=GREY)
+
+
+def line_on(m, f, a, b, w=0.0025):
+    """A dark joint between two sheets from a to b, along or across the slope."""
+    (y0, t0), (y1, t1) = a, b
+    d = (0, w / 0.65) if abs(t0 - t1) < 1e-6 else (w, 0)
+    p = np.array([f(y0 - d[0], t0 - d[1], 0.0012), f(y1 + d[0] * 0 - d[0], t1 - d[1], 0.0012), f(y1 + d[0], t1 + d[1], 0.0012), f(y0 + d[0], t0 + d[1], 0.0012)])
+    m.add(p if newell(p) @ (f(0, 0.5, 1) - f(0, 0.5)) > 0 else p[::-1], "rubber")
+
+
+def strip(m, y, x, w=0.05):
+    """Something rough across the ridge to walk on, x > 0."""
+    xs = [0] + [q for q in (ROOF_TOP[0] / 3, ROOF_TOP[0] * 2 / 3) if q < x] + [x]
+    for x0, x1 in zip(xs, xs[1:]):
+        h = lambda q: float(np.interp(q, np.linspace(0, ROOF_TOP[0], 4), [crown(k) for k in np.linspace(0, ROOF_TOP[0], 4)])) + 0.002
+        m.add([V(x0, y - w / 2, h(x0)), V(x1, y - w / 2, h(x1)), V(x1, y + w / 2, h(x1)), V(x0, y + w / 2, h(x0))], U, tint=STRIP)
 
 
 def middle(m):
-    """Bolted sheets over the silencers, x > 0."""
+    """Bolted sheets over the silencers, x > 0. All places from [4]."""
     a, b = PARTS[1]
-    for y in np.arange(a + 0.10, b - 0.05, 0.22):
-        for t in (0.93, 0.06):
-            if not (t < 0.5 and 0.60 < y < 1.45):
-                rivet(m, high, y, t)
-    for y in (a + 0.10, a + 0.30, -0.42, 0.20, b - 0.52, b - 0.10):
-        for t in (0.25, 0.42, 0.58, 0.76):
-            if not (t < 0.40 and 0.60 < y < 1.45):
-                rivet(m, high, y, t)
-    # A lid and a small bracket
-    lid = [(-1.12, 0.50), (-0.52, 0.50), (-0.52, 0.90), (-1.12, 0.90)]
-    seam(m, high, lid, 0.003)
-    seam(m, high, [(-0.40, 0.02), (0.18, 0.02), (0.18, 0.98), (-0.40, 0.98)], 0.0025)
-    c = high(0.55, 0.42)
+    for y in (-2.0, -1.24, 0.34):
+        line_on(m, high, (y, 0.02), (y, 0.985))
+        for t in (0.10, 0.27, 0.44, 0.61, 0.78, 0.93):
+            rivet(m, high, y - 0.035, t)
+    line_on(m, high, (1.50, 0.02), (1.50, 0.42))
+    for y in np.arange(a + 0.12, b - 0.05, 0.30):
+        rivet(m, high, y, 0.955)
+    c = high(-0.53, 0.38)
     m.box(c + V(-0.02, -0.04, -0.01), c + V(0.03, 0.04, 0.045), U, 0.007, tint=ALU)
-    # Seams of the lower sheets
-    for y in (-1.20, -0.34, 0.62, 1.44):
-        p = [low(y - 0.002, 0.03, 0.0012), low(y + 0.002, 0.03, 0.0012), low(y + 0.002, 0.88, 0.0012), low(y - 0.002, 0.88, 0.0012)]
-        m.add(p, "rubber")
-    for y in np.arange(-1.14, 1.40, 0.21):
-        rivet(m, low, y, 0.80, 0.007)
-    # The exhausts of two engines: a flat cap over an oval end of a pipe [2]
+    # The sheets below: a plain one at each end with a gap above it, between them the ones around the long slot
+    for y in (-2.05, 1.36):
+        line_on(m, low, (y, 0.03), (y, 0.985))
+    for y0, y1 in ((a + 0.01, -2.05), (1.36, b - 0.01)):
+        line_on(m, low, (y0, 0.980), (y1, 0.980), 0.006)
+    for y, t0, t1 in ((-1.27, 0.67, 0.985), (0.28, 0.67, 0.985), (0.20, 0.05, 0.57)):
+        line_on(m, low, (y, t0), (y, t1))
+    line_on(m, low, (0.32, 0.745), (1.30, 0.745), 0.005)
+    for y in np.arange(0.27, 1.28, 0.125):
+        line_on(m, low, (y, 0.085), (y + 0.075, 0.085), 0.004)
+    for y in np.arange(-1.80, 1.30, 0.25):
+        rivet(m, low, y, 0.815, 0.007)
+    for y, t in ((-2.42, 0.33), (-1.80, 0.95), (-0.75, 0.34), (1.70, 0.40)):
+        rivet(m, low, y, t, 0.007)
+    # A raised plate over the exhausts of two engines each
+    z = ROOF_TOP[1]
     for y in EXHAUSTS:
-        z = ROOF_TOP[1]
-        m.box((0.03, y - 0.17, z), (0.40, y + 0.17, z + 0.020), U, 0.008, tint=GREY)
-        m.lathe([(0.105, 0), (0.105, 0.045), (0.092, 0.048), (0.088, 0.030), (0.080, -0.02), (0.0, -0.02)], U, (0.20, y, z + 0.018), (0, 0, 1), 20, 40, tint=SOOT)
-        for sx in (0.055, 0.375):
-            for sy in (-0.14, 0.14):
-                m.lathe([(0.009, 0), (0.009, 0.007), (0, 0.009)], U, (sx, y + sy, z + 0.020), (0, 0, 1), 6, 60, tint=STEEL)
+        m.box((0, y - 0.26, z + 0.030), (0.44, y + 0.26, z + 0.062), U, 0.0, tint=GREY, skip="-x")
+        for q in (-0.21, 0.21):
+            m.box((0.36, y + q - 0.03, z - 0.004), (0.42, y + q + 0.03, z + 0.031), U, 0.0, tint=DARK)
+        m.lathe([(0.125, 0), (0.125, 0.012), (0.105, 0.014), (0.100, 0.0), (0.0, 0.0)], U, (0.20, y, z + 0.0625), (0, 0, 1), 20, 40, tint=SOOT)
+    # Behind the front one a grating
+    for y in np.arange(-2.08, -1.50, 0.055):
+        m.box((0, y, z + 0.012), (0.42, y + 0.012, z + 0.034), U, 0.0, tint=SOOT, skip="-x")
+    m.box((0.41, -2.09, z - 0.002), (0.425, -1.50, z + 0.036), U, 0.0, tint=SOOT)
+    for y in np.arange(-1.30, 1.40, 0.27):
+        strip(m, y, 0.42)
 
 
 def eyes(m):
     """Lugs for lifting, at the ends of the roof."""
-    for y, s in ((CAB_END + 0.06, 1), (-CAB_END - 0.06, -1)):
-        for x in (-0.29, 0.29):
+    for y, e in ((CAB_END + 0.06, 0.29), (-CAB_END - 0.06, 0.29), (JOINTS[0] - 0.012, 0.40), (JOINTS[1] + 0.012, 0.40)):
+        for x in (-e, e):
             z = ROOF_TOP[1] - 0.002
             line = rounded([(x - 0.070, z), (x + 0.070, z), (x + 0.036, z + 0.066), (x - 0.036, z + 0.066)], [0, 0, 0.04, 0.04], 4)
             m.prism(line, U, (0, y + 0.007, 0), (1, 0, 0), (0, 0, 1), 0.014, holes=[circle(x, z + 0.036, 0.016, 10)], tint=GREY)
@@ -218,23 +256,28 @@ def trumpet(m, x, y, z, s, l, r):
 
 
 def cab_top(m):
-    """Horns, antennas and the lid on the roof of a cab, y < 0. [3]"""
-    from body import face, s_at
-    f = lambda x, y: face(x, s_at(y))[2]
-    for x in (-0.80, 0.80):
-        y = -7.42
+    """What stands on the roof of a cab, y < 0. [3] [4]"""
+    from body import face, handle, roof_at as f, s_at
+    for s in (-1, 1):
+        x, y = s * 0.86, -7.36
         z = f(x, y)
-        m.box((x - 0.05, y - 0.055, z - 0.01), (x + 0.05, y + 0.055, z + 0.010), U, 0.0, tint=GREY)
-        m.box((x - 0.018, y - 0.020, z), (x + 0.018, y + 0.020, z + 0.055), U, 0.0, tint=GREY)
-        trumpet(m, x, y + 0.05, z + 0.080, -1, 0.30, 0.074)
-        trumpet(m, x + math.copysign(0.105, x), y + 0.10, z + 0.060, -1, 0.21, 0.050)
-    for x, y, h, r, c in ((0.0, -7.55, 0.150, 0.026, (0.60, 0.60, 0.58)), (0.17, -6.55, 0.085, 0.017, DARK), (-0.42, -6.50, 0.085, 0.017, DARK)):
-        z = f(x, y)
-        m.box((x - 0.045, y - 0.045, z - 0.01), (x + 0.045, y + 0.045, z + 0.012), U, 0.0, tint=GREY)
-        m.lathe([(r, 0), (r, h * 0.86), (r * 0.7, h * 0.97), (0, h)], U, (x, y, z + 0.010), (0, 0, 1), 12, 60, tint=c)
-    # Flat dome
-    z = f(-0.25, -7.35)
-    m.lathe([(0.075, 0), (0.070, 0.025), (0.045, 0.045), (0, 0.052)], U, (-0.25, -7.35, z - 0.004), (0, 0, 1), 18, 60, tint=DARK)
+        m.box((x - 0.05, y - 0.065, z - 0.02), (x + 0.05, y + 0.065, z + 0.010), U, 0.0, tint=GREY)
+        m.box((x - 0.018, y - 0.020, z), (x + 0.018, y + 0.020, z + 0.065), U, 0.0, tint=GREY)
+        # The long horn sounds to the front, the short one to the rear.
+        trumpet(m, x, y + 0.03, z + 0.090, -1, 0.31, 0.074)
+        trumpet(m, x - s * 0.07, y - 0.02, z + 0.075, 1, 0.21, 0.052)
+        # Three strips to walk on along the vehicle on each side, and in the middle five across
+        for q in (0.34, 0.49, 0.64):
+            k = [(s * q + d, w) for d, w in ((-0.025, -7.66), (0.025, -7.66), (0.025, -7.20), (-0.025, -7.20))]
+            m.add([V(p, w, f(p, w) + 0.003) for p, w in k], U, tint=STRIP)
+    for y in (-7.04, -6.90, -6.74, -6.57, -6.40):
+        m.add([V(p, w, f(p, w) + 0.003) for p, w in ((-0.25, y - 0.025), (0.25, y - 0.025), (0.25, y + 0.025), (-0.25, y + 0.025))], U, tint=STRIP)
+    # A white antenna on a plate, and a loop for lifting in the colour of the roof
+    y = -7.29
+    z = f(0, y)
+    m.box((-0.085, y - 0.085, z - 0.01), (0.085, y + 0.085, z + 0.022), "paint", isl="roof_bar")
+    m.lathe([(0.040, 0), (0.040, 0.012), (0.033, 0.020), (0.030, 0.140), (0.022, 0.152), (0, 0.155)], U, (0, y, z + 0.021), (0, 0, 1), 18, 45, tint=(0.70, 0.70, 0.66))
+    handle(m, face, (-0.032, s_at(-7.60)), (0.032, s_at(-7.60)), 0.085, 0.009, isl="roof")
 
 
 def build(m):

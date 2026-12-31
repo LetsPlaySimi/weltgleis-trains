@@ -589,13 +589,33 @@ def louvre(m, h, a, b):
 
 # ---- The roof of the cab
 
+def roof_line(s):
+    """Across the roof of a cab, from the middle to x > 0: flat, up to the edge at the side, and the edge. [4]"""
+    w = mask(s) - ROUND
+    down = V(0, 0, SUNK * float(np.clip((middle(s)[0] - SUNK_FROM) / (CAB_END - SUNK_FROM), 0, 1)))
+    return [face(k * (w - 0.075), s) - down for k in (0, 0.34, 0.67, 1)] + [face(w - 0.012, s), face(w, s)]
+
+
+def roof_at(x, y):
+    """Height of the roof of a cab."""
+    line = roof_line(s_at(y))
+    return float(np.interp(abs(x), [p[0] for p in line], [p[2] for p in line]))
+
+
 def cab_roof(m):
-    ss = [S_ROOF, s_at(-7.8), s_at(-7.6), S_END - 0.006]
-    w = lambda s: mask(s) - ROUND
-    P = [[face(k * w(s), s) for s in ss] for k in np.linspace(-1, 1, 9)]
-    m.grid(np.array(P), "paint", isl="roof")
+    ss = [S_ROOF, s_at(-7.8), s_at(SUNK_FROM), s_at(-7.1), s_at(-6.6), S_END - 0.006]
+    L = [roof_line(s) for s in ss]
+    mirror = V(-1, 1, 1)
+    whole = [[p * mirror for p in l[3:0:-1]] + l[:4] for l in L]
+    m.grid(np.array(whole).transpose(1, 0, 2), "paint", isl="roof")
+    a = Mesh()
+    for i, j in ((3, 4), (4, 5)):
+        # Upright at the edge, and at the front as flat as the rest
+        a.grid(np.array([[l[i] for l in L], [l[j] for l in L]]), "paint", isl="roof")
+    m.extend(a)
+    m.extend(a, MIRROR_X)
     # The edge towards the machine room
-    line = [face(k * w(S_END), S_END) for k in np.linspace(-1, 1, 9)]
+    line = roof_line(S_END)
     end = [V(p[0], CAB_END - 0.006, p[2]) for p in line] + [V(p[0], CAB_END - 0.006, p[2]) for p in SLOPE[-1]]
     left = [V(-p[0], CAB_END - 0.006, p[2]) for p in SLOPE[-1][::-1]]
     whole = left + end
@@ -636,7 +656,7 @@ def joint(m):
     """The dark ground of the gap between cab and machine room, x > 0."""
     a, b = CAB_END - 0.03, CAB_END + 0.03
     line = [V(SIDE - 0.012, 0, BOTTOM + 0.002), V(SIDE - 0.012, 0, CANT)] + [V(p[0] - 0.008, 0, p[2] - 0.009) for p in SLOPE[-1][::-1]]
-    line += [V(0, 0, face(0, S_END)[2] - 0.010)]
+    line += [V(p[0], 0, p[2] - 0.010) for p in roof_line(S_END)[::-1]]
     for p, r in zip(line, line[1:]):
         if np.linalg.norm(p - r) > 1e-6:
             m.add([p + V(0, a, 0), p + V(0, b, 0), r + V(0, b, 0), r + V(0, a, 0)], "rubber")
