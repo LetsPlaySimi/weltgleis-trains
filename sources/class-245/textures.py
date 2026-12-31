@@ -183,7 +183,7 @@ def buffers():
         p = np.stack([x, z, np.full_like(x, 0.37)], 2)
         fine, mid, big = noise(p, 420, seed), noise(p, 90, seed + 5), noise(p, 16, seed + 9)
         scratch = noise(p * np.array([0.25, 1, 1]), 500, seed + 3)
-        steel = 0.25 + 0.07 * (scratch - 0.5) + 0.07 * (mid - 0.5) + 0.12 * (big - 0.5)
+        steel = 0.150 + 0.05 * (scratch - 0.5) + 0.05 * (mid - 0.5) + 0.14 * (big - 0.5)
         # Specks of dirt
         steel *= 1 - 0.45 * np.clip((fine * 0.65 + mid * 0.35 - 0.68) / 0.08, 0, 1)
         # Paint and dirt are left at the edge

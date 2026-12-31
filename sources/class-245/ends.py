@@ -66,9 +66,10 @@ def deck(m):
 def corner_steps(m):
     """x > 0: the steps for the shunter behind the buffer"""
     x0, x1 = 1.030, 1.325
-    # Post at the front with a hole, and a loop to hold on to
-    post = rounded([(x0 + 0.05, 0.420), (x1, 0.420), (x1, 1.325), (x0 + 0.05, 1.325)], [0.02, 0.02, 0.08, 0.02], 3)
-    m.prism(post, U, (0, -9.150, 0), (1, 0, 0), (0, 0, 1), 0.016, holes=[rect(1.13, 0.56, 1.29, 0.86, 0.03, 3)], tint=SKIN)
+    # Post at the front, and a loop to hold on to
+    # Closed, as in the photo from the workshop in Mühldorf [3]
+    post = rounded([(x0 + 0.105, 0.420), (x1, 0.420), (x1, 1.325), (x0 + 0.105, 1.325)], [0.02, 0.02, 0.08, 0.02], 3)
+    m.prism(post, U, (0, -9.150, 0), (1, 0, 0), (0, 0, 1), 0.016, tint=SKIN)
     m.box((x1 - 0.012, -9.175, 0.420), (x1, -9.090, 1.300), U, 0.0, tint=SKIN)
     m.tube(rounded_path([(1.225, -9.165, 1.300), (1.225, -9.275, 1.300), (1.225, -9.300, 0.960), (1.225, -9.165, 0.930)], 0.07), 0.015, U, 8, tint=BLACK)
     for z in (0.940, 0.495):
@@ -77,7 +78,7 @@ def corner_steps(m):
     m.box((x0, -9.150, 0.465), (x0 + 0.012, -8.835, 1.325), U, 0.0, tint=SKIN)
     m.box((x0, -8.850, 0.465), (x1 - 0.02, -8.836, 1.325), U, 0.0, tint=DARK)
     for z in (0.62, 0.80, 1.05, 1.22):
-        bolt(m, (x0 + 0.075, -9.167, z), (0, -1, 0), 0.010, 0.008)
+        bolt(m, (x0 + 0.135, -9.167, z), (0, -1, 0), 0.010, 0.008)
     # A box with taps behind the lower opening
     m.box((x0 + 0.03, -9.02, 0.60), (x0 + 0.16, -8.87, 0.78), U, 0.010, tint=GREY)
     m.cyl((x0 + 0.10, -9.02, 0.70), (x0 + 0.10, -9.06, 0.70), 0.018, U, 8, tint=RED)
@@ -176,17 +177,20 @@ def middle(m):
 
 
 def plough(m):
-    """x > 0: half of the curved blade below the headstock. Seen from above the two halves make a V. [2] [3]"""
-    nu, nv = 12, 7
+    """x > 0: half of the curved blade below the headstock. Two halves meet in an edge, their rear ends are round. [2] [4]"""
+    us = np.concatenate([np.linspace(0, 0.75, 6), [0.80, 0.85, 0.89, 0.92, 0.945, 0.965, 0.982, 0.993, 1.0]])
+    vs = np.linspace(0, 1, 8)
+    back = lambda u: 0.30 * u + 0.85 * u**5
 
     def at(u, v, d=0.0):
-        lo = V(1.13 * u, -9.085 + 0.70 * u**1.7, 0.165)
-        hi = V(1.25 * u, -8.915 + 1.06 * u**1.9, 0.500 + 0.330 * u**2.2)
+        k = max(0.0, (u - 0.68) / 0.32)
+        round_ = 1 - math.sqrt(max(0.0, 1 - max(0.0, (u - 0.90) / 0.10) ** 2))
+        lo = V(1.23 * u, -9.06 + back(u), 0.170 + 0.24 * k**2 + 0.110 * round_)
+        hi = V(1.27 * u, -8.93 + 0.90 * back(u), 0.500 + 0.20 * u - 0.085 * round_)
         p = lo + (hi - lo) * v
         # Hollow like that of a snow plough
-        return p + V(0, 0.085 * math.sin(math.pi * v) + d, 0)
+        return p + V(0, 0.075 * math.sin(math.pi * v) * (1 - round_) + d, 0)
 
-    us, vs = np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1)
     m.grid([[at(u, v) for v in vs] for u in us], U, tint=SKIN)
     m.grid([[at(u, v, 0.014) for v in vs] for u in us], U, tint=SKIN, flip=True)
     m.grid([[at(u, 1.0), at(u, 1.0, 0.014)] for u in us], U, tint=SKIN)
@@ -199,10 +203,10 @@ def plough(m):
 
 def ladder(m):
     """x > 0: below the door"""
-    y0, y1 = -7.000, -6.490
+    y0, y1 = -6.965, -6.470
     w = width(-6.74)
     for y in (y0, y1):
-        m.box((w - 0.215, y - 0.010, 0.440), (w - 0.015, y + 0.010, BOTTOM + 0.03), U, 0.0, tint=SKIN)
+        m.prism(([(w - 0.100, 0.435), (w - 0.012, 0.435), (w - 0.012, 0.80), (w - 0.040, BOTTOM + 0.03), (w - 0.190, BOTTOM + 0.03), (w - 0.100, 0.84)]), U, (0, y + 0.010, 0), (1, 0, 0), (0, 0, 1), 0.020, tint=SKIN)
     for z in (0.775, 0.455):
         m.box((w - 0.215, y0, z - 0.026), (w - 0.010, y1, z), U, 0.0, tint=SKIN)
         m.box((w - 0.010, y0 + 0.01, z - 0.028), (w - 0.006, y1 - 0.01, z + 0.002), "metal")

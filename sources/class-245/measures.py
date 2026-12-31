@@ -6,7 +6,7 @@
     96.4 pixels for a metre in the enlarged picture. Its height agrees with [1]. Good to about 2 cm.
 [3] Measured in photos on Wikimedia Commons. Good to a few centimetres.
 [4] Bahnhof_Bredstedt_2023c.jpg on Wikimedia Commons, 245 206 seen from a bridge: its camera was calculated from known points, and places on
-    the roof measured with it. Good to about 5 cm.
+    the roof measured with it. DB-Diesellok_245_037_in_Langenargen.jpg in the same way for bogies and plough. Good to about 5 cm.
 Everything without a number is an estimate.
 """
 LENGTH = 18.9  # [1]

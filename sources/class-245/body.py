@@ -400,8 +400,8 @@ def cab_side(m):
     """The side of the cab, x > 0, y < 0."""
     g = 0.006
     top = [tuple(p) for p in _ep[::14]]
-    line = [(-8.828, 0.813), (-7.80, 0.813), (-7.40, BOTTOM), (CAB_END - g, BOTTOM), (CAB_END - g, CANT)]
-    line = rounded(line, [0.05, 0.40, 0.40, 0, 0], 6)
+    line = [(-8.828, 1.10), (-8.828, 0.813), (-7.80, 0.813), (-7.40, BOTTOM), (CAB_END - g, BOTTOM), (CAB_END - g, CANT)]
+    line = rounded(line, [0, 0.05, 0.40, 0.40, 0, 0], 6)[1:]
     # Back along the line where the slope begins, down to the deck
     edges = [edge(s) for s in ALONG]
     # and below it round the corner to the front

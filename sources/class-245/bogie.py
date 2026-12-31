@@ -58,7 +58,7 @@ def ribbon(m, path, x0, x1, t, tint):
 def side_frame(m):
     """x > 0"""
     top = rounded([(0, 0.80), (0.37, 0.80), (0.46, 0.855), (0.66, 1.17), (0.84, 1.17), (2.16, 1.08)], [0, 0.12, 0.10, 0.10, 0.3, 0], 4)
-    low = rounded([(2.16, 0.91), (0.94, 0.91), (0.76, 0.72), (0.66, 0.405), (0, 0.405)], [0, 0.16, 0.25, 0.12, 0], 5)
+    low = rounded([(2.16, 0.91), (0.94, 0.91), (0.76, 0.72), (0.66, 0.470), (0, 0.470)], [0, 0.16, 0.25, 0.12, 0], 5)
     half = top + low
     outline = [(-y, z) for y, z in half[::-1]][:-1] + half
     clean = [p for i, p in enumerate(outline) if math.dist(p, outline[i - 1]) > 1e-4]
@@ -111,12 +111,16 @@ def axle_box(m, s):
     # Brake: calipers with their cylinder at the end of the wheel
     m.box((0.86, min(yy(0.44), yy(0.74)), 0.52), (1.0, max(yy(0.44), yy(0.74)), 0.84), U, 0.035, tint=CAST)
     m.cyl((1.0, yy(0.66), 0.68), (1.09, yy(0.66), 0.68), 0.10, U, 14, tint=CAST, bevel=0.015)
-    # Guard in front of the wheel: a strong post down to the rail, with the nozzle for sand
-    y = yy(0.80)
-    m.box((0.79, y - 0.065, 0.20), (0.90, y + 0.065, 0.95), U, 0.012, tint=FRAME)
-    m.box((0.70, y - 0.09, 0.915), (0.91, y + 0.09, 0.935), U, 0.004, tint=FRAME)
-    m.box((0.80, y - 0.095, 0.115), (0.89, y + 0.095, 0.21), U, 0.012, tint=FRAME)
-    m.cable([(0.78, y - s * 0.02, 0.50), (0.78, y - s * 0.09, 0.30), (0.77, y - s * 0.20, 0.15), (0.76, y - s * 0.30, 0.10)], 0.017, "rubber", 6, 6)
+
+
+def guard(m):
+    """x > 0: in front of the wheel a strong post down to the rail, with the nozzle for sand. Only at the outer end of the bogie; at the inner end
+    there is a pipe. [4]"""
+    y = -(WHEELBASE / 2 + 0.71)
+    m.box((0.925, y - 0.075, 0.24), (1.035, y + 0.075, 0.95), U, 0.012, tint=FRAME)
+    m.box((0.70, y - 0.09, 0.915), (1.05, y + 0.09, 0.935), U, 0.004, tint=FRAME)
+    m.cable([(0.78, y + 0.02, 0.50), (0.78, y + 0.09, 0.30), (0.77, y + 0.20, 0.15), (0.76, y + 0.30, 0.10)], 0.017, "rubber", 6, 6)
+    m.cable([(1.10, 2.12, 1.00), (1.10, 2.10, 0.70), (1.07, 2.02, 0.48), (0.98, 1.84, 0.36), (0.90, 1.66, 0.30)], 0.055, U, 10, 8)
 
 
 def flank(m):
@@ -129,32 +133,34 @@ def flank(m):
         m.cyl((x, 0, 0.80), (x, 0, 0.835), 0.165, U, 18, tint=CAST, bevel=0.01)
         helix(m, x, 0, 0.835, 0.46, 0.125, 0.027, 4.4, 11)
     m.box((0.98, -0.42, 0.79), (1.24, 0.42, 0.81), U, 0.004, tint=FRAME)
-    # Upright damper
-    y = -0.325
-    m.box((1.17, y - 0.07, 0.40), (1.36, y + 0.07, 0.44), U, 0.006, tint=FRAME)
-    m.box((1.17, y - 0.07, 0.985), (1.36, y + 0.07, 1.02), U, 0.006, tint=FRAME)
-    m.cyl((1.31, y, 0.44), (1.31, y, 0.50), 0.035, U, 10, tint=CAST)
-    m.cyl((1.31, y, 0.49), (1.31, y, 0.70), 0.048, U, 14, tint=CAST, bevel=0.006)
-    m.cyl((1.31, y, 0.70), (1.31, y, 0.93), 0.060, U, 14, tint=CAST, bevel=0.006)
-    m.cyl((1.31, y, 0.93), (1.31, y, 0.985), 0.03, U, 10, tint=CAST)
-    # The damper against hunting, and the arm of the body that it pulls at
-    a, b = V(1.36, -0.13, 0.665), V(1.36, 0.80, 0.77)
+    # The damper against hunting, over the axle box towards the middle of the vehicle, and what holds it. Places from [4]
+    a, b = V(1.36, 0.29, 0.73), V(1.36, 1.05, 0.73)
     d = unit(b - a)
-    m.cyl(a + d * 0.06, a + d * 0.40, 0.066, U, 16, tint=CAST, bevel=0.008)
-    m.cyl(a + d * 0.40, a + d * 0.78, 0.074, U, 18, tint=(0.33, 0.34, 0.35, 0.3), bevel=0.008)
-    m.cyl(a + d * 0.76, b, 0.028, U, 10, tint=CAST)
-    m.box((1.430, 0.42, 0.700), (1.436, 0.48, 0.745), U, tint=(0.6, 0.6, 0.58))
-    for p in (a, b):
-        m.cyl(p - V(0, 0, 0.075), p + V(0, 0, 0.075), 0.038, U, 12, tint=CAST, bevel=0.006)
-        m.cyl(p - V(0, 0, 0.10), p + V(0, 0, 0.10), 0.016, U, 6, tint=BOLT)
-    m.box((1.17, -0.20, 0.565), (1.41, -0.06, 0.59), U, 0.005, tint=FRAME)
-    m.box((1.17, -0.20, 0.74), (1.41, -0.06, 0.765), U, 0.005, tint=FRAME)
-    arm = rounded([(0.62, 1.02), (0.72, 0.90), (0.72, 0.68), (0.95, 0.68), (0.95, 0.88), (1.12, 1.02)], [0, 0.08, 0.02, 0.02, 0.10, 0], 4)
-    m.prism(arm, U, (1.285, 0, 0), (0, 1, 0), (0, 0, 1), 0.03, 0.004, tint=FRAME)
-    for z in (0.855, 0.685):
-        m.box((1.30, 0.735, z - 0.012), (1.405, 0.865, z + 0.012), U, 0.004, tint=FRAME)
-    for y, z in ((0.90, 0.72), (0.90, 0.80), (0.90, 0.88)):
-        m.lathe([(0.016, 0), (0.016, 0.016), (0, 0.016)], U, (1.315, y, z), (1, 0, 0), 6, tint=BOLT)
+    m.cyl(a + d * 0.12, a + d * 0.42, 0.062, U, 16, tint=CAST, bevel=0.008)
+    m.cyl(a + d * 0.42, a + d * 0.72, 0.070, U, 18, tint=CAST, bevel=0.008)
+    m.cyl(a + d * 0.70, b, 0.028, U, 10, tint=CAST)
+    m.box((1.427, 0.80, 0.710), (1.432, 0.86, 0.750), U, tint=(0.40, 0.32, 0.12))
+    m.box((1.325, 0.27, 0.690), (1.395, 0.42, 0.770), U, 0.012, tint=CAST)
+    m.cyl(a - V(0, 0, 0.075), a + V(0, 0, 0.075), 0.036, U, 12, tint=CAST, bevel=0.006)
+    m.cyl(a - V(0, 0, 0.10), a + V(0, 0, 0.10), 0.016, U, 6, tint=BOLT)
+    arm = rounded([(1.03, 1.02), (1.03, 0.955), (1.13, 0.90), (1.22, 0.78), (1.27, 0.625), (1.42, 0.655), (1.47, 1.02)], [0, 0.02, 0.10, 0.10, 0.03, 0.03, 0], 4)
+    m.prism(arm[::-1], U, (1.26, 0, 0), (0, 1, 0), (0, 0, 1), 0.07, 0.006, tint=FRAME)
+    m.box((1.30, 1.03, 0.66), (1.40, 1.09, 0.80), U, 0.010, tint=CAST)
+    # The front end hangs in a fork of the body, with the link of the roll bar below
+    fork = rounded([(0.06, 1.02), (0.06, 0.82), (0.13, 0.76), (0.27, 0.79), (0.35, 0.90), (0.35, 1.02)], [0, 0.06, 0.03, 0.03, 0.05, 0], 4)
+    for x in (1.24, 1.325):
+        m.prism(fork[::-1], U, (x, 0, 0), (0, 1, 0), (0, 0, 1), 0.022, 0.0, tint=FRAME)
+    m.cyl((1.29, 0.17, 0.80), (1.29, 0.17, 0.60), 0.026, U, 10, tint=CAST)
+    for z in (0.79, 0.61):
+        m.cyl((1.245, 0.17, z), (1.375, 0.17, z), 0.045, U, 12, tint=CAST, bevel=0.008)
+        m.cyl((1.375, 0.17, z), (1.392, 0.17, z), 0.020, U, 6, tint=BOLT)
+    # The stop that carries the bogie when the body is lifted, and the two arms that hold it
+    m.box((1.08, -0.52, 0.600), (1.34, -0.10, 0.760), U, 0.015, tint=FRAME)
+    m.box((1.335, -0.525, 0.585), (1.350, -0.385, 0.775), U, 0.0, tint=CAST)
+    for y, z in ((-0.495, 0.62), (-0.495, 0.74), (-0.415, 0.62), (-0.415, 0.74)):
+        m.lathe([(0.012, 0), (0.012, 0.010), (0, 0.010)], U, (1.350, y, z), (1, 0, 0), 6, tint=BOLT)
+    m.prism([(-0.40, 0.75), (-0.22, 0.75), (-0.15, 1.02), (-0.32, 1.02)], U, (1.20, 0, 0), (0, 1, 0), (0, 0, 1), 0.12, 0.008, tint=FRAME)
+    m.prism(rounded([(-0.12, 0.59), (0.00, 0.58), (0.05, 0.70), (0.10, 1.02), (-0.10, 1.02), (-0.12, 0.78)], [0.01, 0.03, 0.05, 0, 0, 0.02], 3), U, (1.17, 0, 0), (0, 1, 0), (0, 0, 1), 0.13, 0.0, tint=FRAME)
     # Cable along the frame
     m.cable([(1.19, -0.90, 1.08), (1.215, -0.80, 0.95), (1.215, -0.66, 0.70), (1.215, -0.55, 0.52), (1.215, -0.44, 0.47)], 0.011, "rubber")
     m.cable([(1.19, 0.30, 0.95), (1.24, 0.40, 0.90), (1.24, 0.55, 0.93), (1.19, 0.66, 1.02)], 0.014, "rubber")
@@ -177,6 +183,10 @@ def magnet(m):
 def frame(m):
     flank(m)
     m.extend(m_copy(m), TURN)
+    a = Mesh()
+    guard(a)
+    m.extend(a)
+    m.extend(a, MIRROR_X)
     magnet(m)
     # Between the sides
     m.box((-0.92, -0.42, 0.44), (0.92, 0.42, 0.79), U, 0.03, tint=FRAME)
