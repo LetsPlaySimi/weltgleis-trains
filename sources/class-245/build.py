@@ -176,7 +176,7 @@ def paint(o, folder):
     p = textures.numbers(img2)[..., :3] - 20
     rough = 0.30 + 0.10 * textures.clouds(p, 2.5, 5) + 0.05 * np.clip((1.6 - p[..., 2]) / 0.8, 0, 1)
     orm = np.stack([0.25 + 0.75 * ao, rough, np.zeros_like(ao)], 2)
-    colour = np.ones((textures.SIZE, textures.SIZE, 3), np.float32) * textures.srgb(PLAIN)
+    colour = textures.grilles(np.ones((textures.SIZE, textures.SIZE, 3), np.float32) * textures.srgb(PLAIN))[::-1]
     textures.connect(m, textures.picture("paint", colour, folder, True), textures.picture("paint_orm", orm, folder, kind="JPEG"), textures.picture("paint_normal", textures.seams(), folder))
 
 
@@ -314,8 +314,6 @@ def main(folder, quick):
     o = objects()
     os.makedirs(folder, exist_ok=True)
     overlap(o["body"])
-    tone, normal = textures.vents()
-    textures.connect(bpy.data.materials["vents"], textures.picture("vents", textures.srgb(PLAIN * tone[..., None]), folder, True), None, textures.picture("vents_normal", normal, folder))
     textures.connect(bpy.data.materials["wire"], textures.picture("wire", textures.srgb(textures.wire()), folder, True))
     textures.connect(bpy.data.materials["buffer"], textures.picture("buffer", textures.srgb(textures.buffers()), folder, True))
     if not quick:

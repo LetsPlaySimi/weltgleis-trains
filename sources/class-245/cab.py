@@ -10,6 +10,7 @@ u is to the right of the driver (-x), v forwards (-y). What moves is a part of i
 import math
 import numpy as np
 from mathutils import Matrix
+import body
 import room
 from measures import *
 from scene import TILED
@@ -877,6 +878,31 @@ def below(k):
         m.lathe([(0.022, 0.010), (0.020, 0.0125), (0.018, 0.0105), (0.017, 0.004), (0, 0.004)], "sw_black", f(0.080, v), f.out, 14, 30)
 
 
+def keep_inside(m, gap=0.012):
+    """Moves what would stick out through the skin of the vehicle back behind it."""
+    count = 0
+    for i, (p, *rest) in enumerate(m.faces):
+        q = p.copy()
+        for a in q:
+            if a[1] >= CAB_END:
+                continue
+            a[0] = math.copysign(min(abs(a[0]), body.width(a[1]) - gap), a[0])
+            if NOSE_BOTTOM < a[2] < 3.7:
+                s = body.s_of(a[2])
+                if abs(a[0]) < body.mask(s) - body.ROUND:
+                    a[1] = max(a[1], body.face(abs(a[0]), s)[1] + gap)
+                else:
+                    slope = np.array(body.across(s))
+                    if a[1] < slope[-1][1]:
+                        a[0] = math.copysign(min(abs(a[0]), np.interp(a[1], slope[:, 1], slope[:, 0]) - gap), a[0])
+        if not np.array_equal(p, q):
+            count += 1
+            if np.abs(p - q).max() > 0.10:
+                raise ValueError(f"Part of the cab in {rest[1]} is far outside, at {p.mean(0).round(2)}")
+            m.faces[i] = (q, *rest)
+    print("INSIDE", count, "faces of the cab moved")
+
+
 def build():
     """Everything of one cab: what stands still, the parts as (name, shape, place), and the picture of the panels."""
     k = Kit()
@@ -887,4 +913,5 @@ def build():
     below(k)
     room.build(k)
     base_, parts = k.finish()
+    keep_inside(base_)
     return base_, parts, k.sheet, k.flat

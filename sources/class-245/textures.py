@@ -143,6 +143,8 @@ def seams():
             line(X(k * 6.14), Y(x), X(k * 6.95), Y(x), d=0.8)
     for k in (-1, 1):
         line(MIDDLE + k * 7.62 * SIDE_SCALE, ROW_ROOF - 1.04 * SIDE_SCALE, MIDDLE + k * 7.62 * SIDE_SCALE, ROW_ROOF + 1.04 * SIDE_SCALE, d=0.5)
+    for here, fold, _ in _meshes():
+        h[here] = 1.1 * fold
     gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 0.55
     gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 0.55
     # Rows from the top here; green points up in glTF.
@@ -158,12 +160,25 @@ def _normals(h, pixel):
     return n / np.linalg.norm(n, axis=2, keepdims=True) * 0.5 + 0.5
 
 
-def vents(n=256, bars=8):
-    """The mesh in front of the inlets in the side: upright folds. How light it is, and its normal map."""
-    y, x = (np.mgrid[0:n, 0:n] + 0.5) / n
-    w = 0.5 + 0.5 * np.cos(2 * math.pi * bars * x)
-    cross = 0.5 + 0.5 * np.cos(2 * math.pi * 16 * y)
-    return 0.22 + 0.78 * w ** 1.5 * (0.88 + 0.12 * cross), _normals(0.0035 * w, 0.16 / n)
+FOLD = 0.030  # metres from one bar of a mesh to the next [3]
+
+
+def _meshes():
+    """For every mesh in the sides: its place in the picture, how far each pixel is into a fold from 0 to 1, and whether it is one of the dark ones."""
+    for row, s in ((ROW_LEFT, 1), (ROW_RIGHT, -1)):
+        motors, *others = body.inlets_of(s)
+        for (y0, z0, y1, z1), dark in [(q, False) for q in motors] + [(q, True) for group in others for q in group]:
+            u0, u1 = sorted((MIDDLE + s * y0 * SIDE_SCALE, MIDDLE + s * y1 * SIDE_SCALE))
+            here = slice(int(row + (HIGHEST - z1) * SIDE_SCALE), int(row + (HIGHEST - z0) * SIDE_SCALE) + 1), slice(int(u0), int(u1) + 1)
+            x = (np.arange(here[1].start, here[1].stop) + 0.5 - u0) / SIDE_SCALE / FOLD
+            yield here, (0.5 + 0.5 * np.cos(2 * math.pi * x))[None].astype(np.float32), dark
+
+
+def grilles(image):
+    """Draws the meshes of the inlets into a finished `paint` (sRGB, rows from the top): bars in the colour of the wall and dark gaps."""
+    for here, fold, dark in _meshes():
+        image[here] *= ((0.20 + 0.30 * fold) if dark else (0.42 + 0.50 * fold))[..., None]
+    return image
 
 
 def wire(n=256, holes=8):

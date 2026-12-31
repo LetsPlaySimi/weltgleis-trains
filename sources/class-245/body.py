@@ -500,6 +500,17 @@ def sides(m):
         m.extend(a, None if s > 0 else MIRROR_X)
 
 
+def inlets_of(s):
+    """The inlets with a mesh on one side: those of the traction motors, and the darker ones of the engines, as y, z, y, z."""
+    motors = [(a + 0.105, 1.640, b - 0.105, 2.290) for a, b in MOTORS]
+    inlets = []
+    for i, (a, b) in enumerate(ENGINES):
+        cut = [(a + 0.045, a + 0.545), (a + 0.665, b - 0.045)] if i == 0 else [(b - 0.545, b - 0.045), (a + 0.045, b - 0.665)]
+        inlets += [(p, 2.735, r, 3.035) for p, r in cut]
+    extra = [(3.340, lo, 3.860, hi) for lo, hi in ((2.545, 2.760), (2.815, 3.030))] if s < 0 else []
+    return motors, inlets, extra
+
+
 def machine_side(m, s):
     f = lambda y, z: V(SIDE, y, z)
     o = lambda d: (lambda y, z: V(SIDE + d, y, z))
@@ -507,12 +518,7 @@ def machine_side(m, s):
     holes, z0, z1 = [], *LOUVRE_Z
     slats = [rect(a, z0, b, z1, 0.085, 5) for a, b in LOUVRES]
     lifts = [rect(y - 0.170, 1.120, y + 0.170, 1.340, 0.045, 3) for y in LIFTS]
-    motors = [rect(a + 0.105, 1.640, b - 0.105, 2.290, 0.012, 2) for a, b in MOTORS]
-    inlets = []
-    for i, (a, b) in enumerate(ENGINES):
-        cut = [(a + 0.045, a + 0.545), (a + 0.665, b - 0.045)] if i == 0 else [(b - 0.545, b - 0.045), (a + 0.045, b - 0.665)]
-        inlets += [rect(p, 2.735, r, 3.035, 0.012, 2) for p, r in cut]
-    extra = [rect(3.340, lo, 3.860, hi, 0.012, 2) for lo, hi in ((2.545, 2.760), (2.815, 3.030))] if s < 0 else []
+    motors, inlets, extra = [[rect(*q_, 0.012, 2) for q_ in group] for group in inlets_of(s)]
     # Below a sheet that is screwed on there is no wall, so that no place in the texture belongs to two things.
     sheets = [rect(a, 1.562, b, 2.407) for a, b in MOTORS] + [rect(a, 1.575, b, 3.110) for a, b in ENGINES]
     sheets += [rounded(frame_of(a, b), 0.10, 5) for a, b in LOUVRES] + ([rect(3.285, 2.485, 3.915, 3.085)] if s < 0 else [])
@@ -550,15 +556,12 @@ def plate(m, y0, z0, y1, z1, openings, nx, nz, corner=0.02, t=0.007):
         m.lathe([(0.0095, 0), (0.0095, 0.004), (0.006, 0.007), (0, 0.007)], U, (SIDE + t - 0.001, y, z), (1, 0, 0), 6, 60, tint=(0.40, 0.40, 0.40, 0.7))
 
 
-VENT = 0.16  # metres of the mesh in one picture
-
-
 def mesh_panel(m, h):
-    """Fine upright bars in an opening."""
+    """The mesh of an opening. Its bars are in the texture, see textures.grilles."""
     a, b = np.min(h, 0), np.max(h, 0)
     m.rim(lambda y, z: V(SIDE, y, z), h, "paint", 0.022, isl="side")
     p = [(a[0], a[1]), (b[0], a[1]), (b[0], b[1]), (a[0], b[1])]
-    m.add([V(SIDE - 0.018, *c) for c in p], "vents", uv=[((c[0] - a[0]) / VENT, (c[1] - a[1]) / VENT) for c in p])
+    m.add([V(SIDE - 0.018, *c) for c in p], "paint", isl="side")
 
 
 def frame_of(a, b):
