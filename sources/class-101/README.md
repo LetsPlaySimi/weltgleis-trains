@@ -5,6 +5,7 @@ The model is not drawn by hand: these scripts for Blender 5.1 make it. They need
 ```bash
 blender --background --factory-startup --python-exit-code 1 --python build.py -- /tmp/class-101
 cp /tmp/class-101/model.glb ../../vehicles/class-101/
+python3 displays.py ../../vehicles/class-101/cab.json
 ```
 
 This takes about five minutes; with `quick` at the end a few seconds, but without textures. The folder then also has `class-101.blend` to look at.
@@ -16,9 +17,13 @@ This takes about five minutes; with `quick` at the end a few seconds, but withou
 | `ends.py` | Buffers, coupling, hoses, wipers, what hangs under the floor |
 | `bogie.py` | Bogie and wheelset |
 | `roof.py` | Slopes with the air inlets, covers, pantographs, high voltage equipment, horns |
+| `cab.py` | The desk of the driver with its instruments, levers and displays. The cab at the rear is a copy |
+| `room.py` | The room around it: lining, doors, side panels, the wall behind the driver, seats |
+| `kit.py` | Tools for the cab: places on slanted panels, buttons, screws, handles, cushions; mostly those of the class 193 |
+| `displays.py` | Writes `cab.json`: what the controls do, what instruments and displays show, with the German texts |
 | `textures.py` | Where everything is in `paint.png`, shadows, repeating textures |
 | `scene.py` | Materials and Blender objects |
-| `shapes.py`, `sheet.py` | Surfaces with holes, tubes, springs, small signs: the same as for the class 193 |
+| `shapes.py`, `sheet.py` | Surfaces with holes, tubes, springs, and the picture with all panels and signs: nearly the same as for the class 193 |
 
 ## Where the shape is from
 
@@ -34,3 +39,25 @@ Estimates, because no photo shows them well:
 - all depths, such as those of the steps and the lamps.
 
 One pantograph, the one at the rear, is up at 5.5 m, the height of the wire in the game.
+
+## The cab
+
+The desk is measured in one picture from the seat of the driver, a still of a video on Wikimedia Commons ([6] in `measures.py`). The edges of
+the windscreens, whose places are known from the body, gave the place and the angle of its camera; the two screens of 10.4 inches gave the
+scale. Seen from the same place the model covers the photo within a few centimetres. Colours are from the other photos there, because that one
+was taken in warm light. What each switch is for comes from the driver's manual of another simulator, of which no picture or model was used.
+
+Estimates: the wall behind the driver with its black panel, the doors from inside, the ceiling, the second seat, the place of the switches
+below the desk, and how far the levers turn. The fuses of the real locomotive are in the machine room, so there are none in the cab.
+
+Where the simulation is simpler than the locomotive:
+
+- It has one value for traction and electric brake. The two levers for them share it: each goes over its half.
+- One force for the whole locomotive. The display shows a quarter of it for each of the four motors.
+- One pressure for the brake cylinders, which both needles show.
+- The key of the driver's brake valve is the key that the cab is started with. In reality the lever for the direction is taken out as well.
+- The lever at the slanted walls sets the traction directly; its place "SB" for emergency braking does nothing.
+
+There is nothing yet for train protection, main switch, pantograph, lights, doors, horn, main air reservoir, battery and line voltage. Their
+switches move, are named "(not simulated yet)", their fields stay empty and their needles at zero. The lamps shine only for the electric
+brake and while they are tested with "Prüftaster Lampen".
