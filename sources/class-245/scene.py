@@ -4,7 +4,7 @@ import numpy as np
 
 # Name: colour (linear), roughness, metallic, alpha
 MATERIALS = {
-    "paint": ((0.62, 0.63, 0.64), 0.35, 0.0, 1),
+    "paint": ((0.36, 0.366, 0.372), 0.35, 0.0, 1),
     "vents": ((0.62, 0.63, 0.64), 0.5, 0.0, 1),
     "underframe": ((0.075, 0.077, 0.080), 0.6, 0.0, 1),
     "metal": ((0.55, 0.56, 0.57), 0.32, 1.0, 1),

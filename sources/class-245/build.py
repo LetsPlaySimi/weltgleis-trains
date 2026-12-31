@@ -128,7 +128,7 @@ def unwrap(parts, what="UNWRAPPED", size=4096):
 
 
 ATLAS = 4096
-PLAIN = np.array([0.60, 0.61, 0.62])  # the grey without a livery
+PLAIN = np.array([0.36, 0.366, 0.372])  # the grey without a livery
 
 
 def overlap(o, n=2048):

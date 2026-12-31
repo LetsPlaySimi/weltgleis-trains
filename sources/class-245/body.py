@@ -404,7 +404,9 @@ def cab_side(m):
     line = rounded(line, [0.05, 0.40, 0.40, 0, 0], 6)
     # Back along the line where the slope begins, down to the deck
     edges = [edge(s) for s in ALONG]
-    line += [(p[1], p[2]) for p in edges[::-1] if p[1] < CAB_END - 0.02] + [(-8.828, NOSE_BOTTOM)]
+    # and below it round the corner to the front
+    line += [(p[1], p[2]) for p in edges[::-1] if p[1] < CAB_END - 0.02] + [(-9.020, 1.362)]
+    line += rounded([(-9.020, 1.362), (-9.020, 1.225), (-8.828, 1.225), (-8.828, 0.813)], [0, 0.008, 0.055, 0], 4)[1:-1]
     door = rect(*DOOR, 0.075, 5)
     hollows = [rect(y - 0.045, 1.235, y + 0.045, CANT - 0.012, 0.012, 2) for y in RAILS]
     m.surface(wall, line, "paint", holes=[door, WINDOW, STEP, LIFT, *hollows], isl="side", step=(0.45, 9))
@@ -578,7 +580,7 @@ def louvre(m, h, a, b):
     for i in range(n):
         z = z0 + d * i
         # Cross-section: down from the inside, a round lip at the edge
-        sec = [(-0.070, z + d * 0.98), (-0.006, z + d * 0.42), (0.004, z + d * 0.32), (0.004, z + d * 0.20), (-0.006, z + d * 0.14), (-0.016, z + d * 0.20)]
+        sec = [(-0.060, z + d * 0.84), (-0.006, z + d * 0.44), (0.004, z + d * 0.33), (0.004, z + d * 0.18), (-0.006, z + d * 0.11), (-0.016, z + d * 0.17)]
         c = 0.085 if i in (0, n - 1) else 0.0
         y0, y1 = a + 0.004 + c * 0.45, b - 0.004 - c * 0.45
         P = [[V(SIDE + p[0], y, p[1]) for y in (y0, y1)] for p in sec]
@@ -606,8 +608,12 @@ def cab_roof(m):
 def under_nose(m):
     """The strip of the frame below the deck that goes round the corner, and the floor of the nose."""
     w = width(-8.828)
-    m.box((w - 0.05, -9.020, 1.225), (w, -8.828, 1.362), "paint", isl="side")
-    m.box((w - 0.05, -8.8281, 0.813), (w - 0.001, -8.822, NOSE_BOTTOM), "rubber")
+    for s in (1, -1):
+        # What is behind the edges of that sheet
+        a = Mesh()
+        a.box((w - 0.05, -8.8275, 0.813), (w - 0.001, -8.822, NOSE_BOTTOM), "rubber")
+        a.box((w - 0.05, -9.0185, 1.227), (width(-9.02) - 0.002, -8.822, 1.360), "rubber")
+        m.extend(a, None if s > 0 else MIRROR_X)
     line = [face(x, 0) for x in np.linspace(-MASK_LOW + ROUND, MASK_LOW - ROUND, 9)]
     line = [V(-p[0], p[1], p[2]) for p in SLOPE[0][::-1]] + line + list(SLOPE[0])
     c = V(0, -8.5, NOSE_BOTTOM)
@@ -623,8 +629,14 @@ def end(m):
     both(m, cab_side)
     cab_roof(m)
     under_nose(m)
-    b = Mesh()
-    w = width(-8.828)
-    b.box((w - 0.05, -9.020, 1.225), (w, -8.828, 1.362), "paint", isl="side")
-    b.box((w - 0.05, -8.8281, 0.813), (w - 0.001, -8.822, NOSE_BOTTOM), "rubber")
-    m.extend(b, MIRROR_X)
+    both(m, joint)
+
+
+def joint(m):
+    """The dark ground of the gap between cab and machine room, x > 0."""
+    a, b = CAB_END - 0.03, CAB_END + 0.03
+    line = [V(SIDE - 0.012, 0, BOTTOM + 0.002), V(SIDE - 0.012, 0, CANT)] + [V(p[0] - 0.008, 0, p[2] - 0.009) for p in SLOPE[-1][::-1]]
+    line += [V(0, 0, face(0, S_END)[2] - 0.010)]
+    for p, r in zip(line, line[1:]):
+        if np.linalg.norm(p - r) > 1e-6:
+            m.add([p + V(0, a, 0), p + V(0, b, 0), r + V(0, b, 0), r + V(0, a, 0)], "rubber")
