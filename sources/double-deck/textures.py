@@ -275,7 +275,15 @@ def squares(n=512):
     return tone, 0.93 + 0.03 * fuzz, None, _normals(a * 0.55, b * 0.55)
 
 
-FINE = {"moulded": moulded, "speckled": speckled, "squares": squares}
+def holes(n=256):
+    """Sheet with small holes, for the air."""
+    y, x = ((np.mgrid[0:n, 0:n] + 0.5) / n * 12) % 1 - 0.5
+    r = np.hypot(x, y) * 0.008
+    open_ = np.clip((0.0022 - r) / 0.0003, 0, 1)
+    return 1 - 0.96 * open_, 0.5 + 0.4 * open_, None, _normals(*_slopes(-0.0002 * open_, 0.096 / n))
+
+
+FINE = {"moulded": moulded, "speckled": speckled, "squares": squares, "holes": holes}
 
 
 def slats():

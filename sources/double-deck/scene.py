@@ -30,12 +30,27 @@ MATERIALS = {
     "wood": ((0.52, 0.40, 0.24), 0.5, 0.0, 1),
     "rail": ((0.52, 0.52, 0.51), 0.35, 0.8, 1),
     "lamp": ((0.85, 0.85, 0.80), 0.4, 0.0, 1),
+    # The cab: lining, blue desk and its hood, slate grey below it, edges at the floor, floor, cloth of the seat, blind, sheet with holes, panels, displays
+    "cab_lining": ((0.66, 0.665, 0.65), 0.5, 0.0, 1),
+    "cab_desk": ((0.032, 0.092, 0.460), 0.5, 0.0, 1),
+    "cab_hood": ((0.044, 0.058, 0.255), 0.5, 0.0, 1),
+    "cab_slate": ((0.108, 0.132, 0.146), 0.5, 0.0, 1),
+    "cab_kick": ((0.030, 0.031, 0.034), 0.6, 0.0, 1),
+    "cab_floor": ((0.085, 0.088, 0.092), 0.6, 0.0, 1),
+    "cab_cloth": ((0.020, 0.034, 0.115), 0.95, 0.0, 1),
+    "cab_blind": ((0.66, 0.67, 0.66), 0.95, 0.0, 1),
+    "cab_holes": ((0.60, 0.61, 0.60), 0.5, 0.0, 1),
+    "cab_panel": ((0.05, 0.05, 0.05), 0.5, 0.0, 1),
+    "cab_screen": ((0.01, 0.01, 0.012), 0.25, 0.0, 1),
 }
 
 # Fine textures that repeat: which one, and how many metres of the surface it shows
 TILED = {"lining": ("moulded", 0.5), "hood": ("moulded", 0.5), "feet": ("moulded", 0.5), "floor": ("speckled", 0.5), "cloth": ("squares", 0.16),
          "leather": ("moulded", 0.5), "seat": ("moulded", 0.5), "wood": ("moulded", 0.5)}
 INSIDE = {*TILED, "rail", "lamp"}
+CAB = {"cab_lining": ("moulded", 0.5), "cab_desk": ("moulded", 0.5), "cab_hood": ("moulded", 0.5), "cab_slate": ("moulded", 0.5), "cab_kick": ("moulded", 0.5),
+       "cab_floor": ("speckled", 0.5), "cab_cloth": ("squares", 0.085), "cab_blind": ("moulded", 0.5), "cab_holes": ("holes", 0.096)}
+TILED.update(CAB)
 
 
 def spread(mat, pts):

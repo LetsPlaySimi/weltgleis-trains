@@ -44,3 +44,10 @@ COOLER = 9.25, 11.01  # [2] the air conditioning on the roof
 FLOOR_LOW, FLOOR_MIDDLE, FLOOR_UP = 0.62, 1.34, 2.55
 CEILING_LOW, CEILING_MIDDLE, CEILING_UP = 2.46, 3.50, 4.46
 DECK = 7.67  # the upper deck ends here
+
+# ---- The driver's cab. The desk was measured in photos, see cab.py; floor and wall behind are estimates.
+FLOOR, BACK, CEILING = 1.45, -10.95, 3.49
+DESK, HIGH, LEAN = 2.21, 0.186, 0.121  # as high as the hood has to be to hide the lower edge of the windscreen in [a] of cab.py; the panels with the displays are 0.222 m long and lean by 33 degrees
+DRIVER, AHEAD = -0.10, 12.56  # the middle of the main display: to the right of the middle of the coach, and forwards
+SHELF = 2.17  # below the lower edge of the side windows
+EYE = 0.10, -11.84, 2.71  # of the driver, 1.26 m above the floor

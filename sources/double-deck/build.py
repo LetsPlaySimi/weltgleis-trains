@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import numpy as np
 import bogie
+import cab
 import ends
 import interior
 import nose
@@ -20,28 +21,10 @@ import shell
 import textures
 from measures import *
 from shapes import *
+from sheet import SWATCH
 
 UNDER, GLASS = "underframe", ("glass", "lamp_glass")
 BRIGHTEST = 1.3
-
-
-def cab_room(m):
-    """The room of the driver, only as much of it as is seen from outside. The real one is made with the cab."""
-    f = shell.offset(nose.hood, -0.07)
-    back = nose.SEAM + 0.02
-    for s in (-1, 1):
-        zs = np.linspace(1.36, 4.05, 9)
-        line = [(s * nose.CUT, 1.36)] + [(s * nose.a_side(back, z), shell.s_of(z)) for z in zs] + [(s * nose.CUT, shell.s_of(4.05))]
-        hole = [(s * a, b) for a, b in nose.smaller(0.04)]
-        m.surface(f, line, "lining", holes=[hole], step=(0.25, 0.3), flip=True)
-    m.surface(f, [(-nose.CUT, 1.36), (nose.CUT, 1.36), (nose.CUT, 2.20), (-nose.CUT, 2.20)], "hood", step=(0.3, 0.3), flip=True)
-    m.surface(f, [(-nose.CUT, 3.26), (nose.CUT, 3.26), (nose.CUT, shell.s_of(4.05)), (-nose.CUT, shell.s_of(4.05))], "lining", step=(0.3, 0.3), flip=True)
-    interior.plate(m, (-1.30, -12.4), (1.30, back, 1.36), "floor")
-    interior.plate(m, (-1.05, -12.3), (1.05, back, 3.50), "lining", -1)
-    interior.flat(m, [(-1.36, back, 1.36), (1.36, back, 1.36), (1.36, back, 3.55), (-1.36, back, 3.55)], "lining", (0, -1, 0))
-    # A desk below the windscreen, and the seat
-    m.box((-0.85, -12.95, 1.36), (0.85, -12.35, 2.20), "hood", 0.05)
-    interior.pair(m, 0.26, -11.50, 1.52, -1, n=1)
 
 
 def shapes(trailer):
@@ -67,7 +50,6 @@ def shapes(trailer):
     if trailer:
         nose.build(whole)
         ends.trailer_front(whole)
-        cab_room(inside)
     else:
         whole.extend(rear)
         whole.extend(end, TURN)
@@ -92,8 +74,11 @@ def objects(trailer):
     # What is seen through the windows belongs to the inside, also where the shell made it.
     inside.extend(only(whole, lambda m: m in scene.INSIDE))
     whole = only(whole, lambda m: m not in scene.INSIDE)
-    n = [whole.triangles(), inside.triangles(), frame.triangles(), axle.triangles()]
-    print("TRIANGLES body", n[0], "inside", n[1], "bogie", n[2], "wheelset", n[3], "file", sum(n), "drawn", n[0] + n[1] + 2 * n[2] + 4 * n[3])
+    n = [whole.triangles(), inside.triangles(), 0, frame.triangles(), axle.triangles()]
+    if trailer:
+        base, parts_, sheet, flat = cab.build(SHIFT)
+        n[2] = base.triangles() + sum(p[1].triangles() for p in parts_)
+    print("TRIANGLES body", n[0], "inside", n[1], "cab", n[2], "bogie", n[3], "wheelset", n[4], "file", sum(n), "drawn", sum(n[:3]) + 2 * n[3] + 4 * n[4])
     count = {}
     for f in whole.faces + inside.faces:
         count[f[2]] = count.get(f[2], 0) + len(f[0]) - 2
@@ -107,6 +92,9 @@ def objects(trailer):
         "glass": scene.make("glass", only(whole, lambda m: m in GLASS)),
         "inside": scene.make("inside", inside),
     }
+    if trailer:
+        o.update(sheet=sheet, flat=flat)
+        driver(o, base, parts_)
     parts = {"frame": (only(frame, lambda m: m == UNDER), 0, 0), "cables": (only(frame, lambda m: m != UNDER), 0, 0),
              "axle_1": (axle, -WHEELBASE / 2, WHEEL), "axle_2": (axle, WHEELBASE / 2, WHEEL)}
     for name, y, turned in (("front", -PIVOTS / 2, 0.0), ("rear", PIVOTS / 2, math.pi)):
@@ -123,6 +111,18 @@ def objects(trailer):
                 o[kind] = scene.make(called, shape, parent=b, location=(0, py, pz))
     bpy.context.view_layer.update()
     return o
+
+
+def driver(o, base, parts):
+    """The cab. The game knows its parts by their names."""
+    front = scene.empty("cab_front", (0, 0, 0))
+    o["cab"] = scene.make("cab_room", only(base, lambda m: m in scene.CAB), parent=front)
+    o["cab_parts"] = [scene.make("cab_fixed", only(base, lambda m: m not in scene.CAB), parent=front)]
+    for name, shape, place in parts:
+        p = scene.make(name, shape, parent=front)
+        p.matrix_local = place
+        o["cab_parts"].append(p)
+    o["cab_parts"].append(scene.empty("driver_eye", (EYE[0], EYE[1] + SHIFT, EYE[2]), parent=front))
 
 
 def unwrap(parts, what, size):
@@ -211,43 +211,87 @@ def underframe(o, folder):
     textures.connect(m, textures.picture("underframe", textures.srgb(colour), folder, True, "JPEG"), textures.picture("underframe_orm", orm, folder, kind="JPEG"))
 
 
-def fine(folder, shade=None):
+MADE = {}
+
+
+def fine(folder, names, shade=None):
     """The surfaces inside: pictures that repeat, and the shadows of the whole room."""
-    made = {}
-    for name, (which, _) in scene.TILED.items():
-        if which not in made:
-            tone, rough, metal, normal = textures.FINE[which](512)
+    for name in names:
+        which = scene.TILED[name][0]
+        if which not in MADE:
+            tone, rough, metal, normal = textures.FINE[which](512 if which != "holes" else 256)
             # Lighter than 1 does not fit into a picture, so all of it is darker and the colour lighter.
             grey = textures.srgb(np.clip(tone / BRIGHTEST, 0, 1))
             orm = np.stack([np.ones_like(rough), rough, np.zeros_like(rough) if metal is None else metal], 2)
-            made[which] = (textures.picture(f"in_{which}", grey, folder, True, "JPEG"), textures.picture(f"in_{which}_orm", orm, folder, kind="JPEG"), textures.picture(f"in_{which}_normal", normal, folder, kind="JPEG"))
+            MADE[which] = (textures.picture(f"in_{which}", grey, folder, True, "JPEG"), textures.picture(f"in_{which}_orm", orm, folder, kind="JPEG"), textures.picture(f"in_{which}_normal", normal, folder, kind="JPEG"))
         factor = [min(c * BRIGHTEST, 1.0) for c in scene.MATERIALS[name][0]]
-        textures.connect(bpy.data.materials[name], *made[which], factor, shade)
+        textures.connect(scene.material(name), *MADE[which], factor, shade)
 
 
-def room(o, folder):
-    """Shadows of the inside in the second UV map."""
-    me = o["inside"].data
+def passengers():
+    return [n for n in scene.TILED if n not in scene.CAB]
+
+
+def room(o, folder, what, names, near, dark, picture):
+    """Shadows of a room in the second UV map. `near`: how far corners reach; `dark`: how light it is where no sky comes in."""
+    me = o[what].data
     me.uv_layers.new(name="shade")
     me.uv_layers.active = me.uv_layers["shade"]
     n = 2048
-    unwrap([o["inside"]], "INSIDE", n)
+    unwrap([o[what]], what.upper(), n)
     light = bpy.context.scene.world.light_settings
     layers = {}
-    for what, far, samples in (("ao", 0.5, 32), ("open", 30, 64)):
-        img = textures.blank(what, n)
+    for kind, far, samples in (("ao", near, 48), ("open", 30, 64)):
+        img = textures.blank(kind, n)
         light.distance = far
-        textures.bake([o["inside"]], img, "AO", samples)
-        layers[what] = textures.numbers(img)
+        textures.bake([o[what]], img, "AO", samples)
+        layers[kind] = textures.numbers(img)
     used = layers["ao"][..., 3] > 0
     ao, sky = np.where(used, layers["ao"][..., 0], 1.0), np.where(used, layers["open"][..., 0], 0.5)
-    print("SKY", round(float(sky[used].mean()), 2))
+    print("SKY", what, round(float(sky[used].mean()), 2))
     # Light walls throw most of the light on, so it does not get as dark as the sky alone would leave it.
-    shade = np.clip(0.55 + 1.2 * sky, 0, 1) * (0.45 + 0.55 * ao)
+    shade = np.clip(dark + 1.2 * sky, 0, 1) * (0.45 + 0.55 * ao)
     for l in me.uv_layers:
         l.active_render = l.name == "UVMap"
     me.uv_layers.active = me.uv_layers["UVMap"]
-    fine(folder, textures.picture("inside_shade", shade, folder, kind="JPEG"))
+    fine(folder, names, textures.picture(picture, shade, folder, kind="JPEG"))
+
+
+PANEL_SHADE = 0.62
+
+
+def panel(o, folder, shade=None):
+    """The panels of the cab. Without baked shadows everything has the same."""
+    s = o["sheet"]
+    rough, metal, normal = s.finish()
+    h, w = rough.shape
+    half = lambda a: a.reshape(h // 2, 2, w // 2, 2).mean((1, 3))
+    dim = np.full((h // 2, w // 2), PANEL_SHADE, np.float32) if shade is None else shade[::-1]
+    orm = np.stack([dim, half(rough), half(metal)], 2)
+    textures.connect(bpy.data.materials["cab_panel"], textures.picture("cab_panel", s.image[::-1], folder, True), textures.picture("cab_panel_orm", orm[::-1], folder, kind="JPEG"), textures.picture("cab_panel_normal", normal[::-1], folder, kind="JPEG"))
+
+
+def panel_shadows(o):
+    """What the levers and buttons keep from the panels. The picture has the places of the sheet."""
+    img = bpy.data.images.new("contact", 2048, 1024, alpha=True, float_buffer=True, is_data=True)
+    img.generated_color = (0, 0, 0, 0)
+    bpy.context.scene.world.light_settings.distance = 0.09
+    # The faces of the buttons have the same places as the panel below them, which would be black.
+    for p in o["cab_parts"]:
+        p.hide_render = p.name.startswith("button") or "_key_" in p.name
+    for i, shape in enumerate(o["flat"]):
+        # First the panels, then what lies on them.
+        t = scene.make(f"flat_{i}", shape)
+        for v in t.data.vertices:
+            v.co += v.normal * 0.0004
+        textures.bake([t], img, "AO", 64)
+        bpy.data.objects.remove(t)
+    a = textures.numbers(img)
+    shade = PANEL_SHADE * np.where(a[..., 3] > 0, 0.25 + 0.75 * a[..., 0], 1.0)
+    # The panels at the side and at the rear are further from the windscreen but not below its edge. Small parts stand out of the panels.
+    shade[:750, 1472:] *= 1.45
+    shade[:SWATCH // 2] = 0.70
+    return shade
 
 
 def main(vehicle, folder, quick):
@@ -263,19 +307,27 @@ def main(vehicle, folder, quick):
     if not quick:
         unwrap([o["equipment"], o["frame"], o["axle"]], "UNDERFRAME", ATLAS // 2)
         # What is transparent casts no shadow.
-        for hidden in (o["fittings"], o["glass"], o["inside"]):
+        inside = [o["inside"], *([o["cab"], *o["cab_parts"]] if trailer else [])]
+        for hidden in (o["fittings"], o["glass"], *inside):
             hidden.hide_render = True
         paint(o["body"], folder, trailer)
         print("SECONDS", round(time.time() - start))
         underframe(o, folder)
         print("SECONDS", round(time.time() - start))
-        o["inside"].hide_render = False
-        room(o, folder)
+        for p in inside:
+            p.hide_render = False
+        room(o, folder, "inside", passengers(), 0.5, 0.55, "inside_shade")
+        if trailer:
+            room(o, folder, "cab", list(scene.CAB), 0.4, 0.62, "cab_shade")
+            panel(o, folder, panel_shadows(o))
         for p in bpy.context.scene.objects:
             p.hide_render = False
         print("SECONDS", round(time.time() - start))
     else:
-        fine(folder)
+        fine(folder, passengers())
+        if trailer:
+            fine(folder, list(scene.CAB))
+            panel(o, folder)
         textures.connect(bpy.data.materials["paint"], textures.picture("paint", plain(trailer), folder, True), None, textures.picture("paint_normal", textures.seams(trailer), folder))
         m = bpy.data.materials[UNDER]
         a = m.node_tree.nodes.new("ShaderNodeAttribute")
