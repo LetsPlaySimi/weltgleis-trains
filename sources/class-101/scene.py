@@ -10,29 +10,17 @@ MATERIALS = {
     "rubber": ((0.012, 0.012, 0.013), 0.55, 0.0, 1),
     "glass": ((0.02, 0.03, 0.03), 0.04, 0.0, 0.35),
     "lamp_glass": ((0.5, 0.5, 0.5), 0.04, 0.0, 0.12),
-    "grille": ((0.02, 0.02, 0.022), 0.6, 0.0, 1),
-    "tread": ((0.055, 0.056, 0.057), 0.7, 0.0, 1),
+    "mesh": ((0.02, 0.02, 0.022), 0.6, 0.0, 1),
+    "tread": ((0.42, 0.42, 0.41), 0.42, 1.0, 1),
     "hole": ((0.003, 0.003, 0.003), 1.0, 0.0, 1),
     "buffer": ((0.3, 0.3, 0.3), 0.6, 0.0, 1),
-    "light_head": ((0.85, 0.87, 0.88), 0.12, 0.0, 1),
-    "light_tail": ((0.05, 0.006, 0.005), 0.15, 0.0, 1),
+    "light_head": ((0.80, 0.80, 0.76), 0.10, 0.0, 1),
+    "light_full": ((0.72, 0.52, 0.16), 0.12, 0.0, 1),
     "interior": ((0.17, 0.175, 0.18), 0.8, 0.0, 1),
-    # The cab: plastic in several colours, painted sheet, floor, plate with raised drops, cloth, sheet with holes
-    "lining": ((0.77, 0.745, 0.68), 0.5, 0.0, 1),
-    "hood": ((0.46, 0.46, 0.45), 0.5, 0.0, 1),
-    "blue": ((0.012, 0.115, 0.36), 0.4, 0.0, 1),
-    "kick": ((0.03, 0.03, 0.032), 0.6, 0.0, 1),
-    "feet": ((0.36, 0.37, 0.38), 0.45, 0.0, 1),
-    "floor": ((0.115, 0.130, 0.145), 0.6, 0.0, 1),
-    "tread": ((0.50, 0.495, 0.48), 0.35, 1.0, 1),
-    "cloth": ((0.050, 0.062, 0.185), 0.95, 0.0, 1),
-    "perforated": ((0.50, 0.50, 0.49), 0.5, 0.0, 1),
-    "cab_panel": ((0.05, 0.05, 0.05), 0.5, 0.0, 1),
-    "screen": ((0.01, 0.01, 0.012), 0.25, 0.0, 1),
 }
 
-# Fine textures that repeat: which one, and how many metres of the surface it shows
-TILED = {"lining": ("moulded", 0.5), "hood": ("moulded", 0.5), "blue": ("moulded", 0.5), "kick": ("moulded", 0.5), "feet": ("flakes", 0.3), "floor": ("speckled", 0.5), "tread": ("drops", 0.24), "cloth": ("ribs", 0.10), "perforated": ("holes", 0.096)}
+# Fine textures that repeat: which one, and how many metres of the surface it shows. Filled by the cab.
+TILED = {}
 
 
 def material(name):

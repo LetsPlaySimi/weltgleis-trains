@@ -9,51 +9,27 @@ from sheet import grain
 
 SIZE = 4096
 # The layout of `paint`, in pixels from the top left corner. Sides and roof have SIDE_SCALE pixels for a metre, the two fronts FRONT_SCALE.
-SIDE_SCALE, FRONT_SCALE = 221.0, 620.0
+SIDE_SCALE, FRONT_SCALE = 221.0, 600.0
 MIDDLE = 2048
-ROW_LEFT, ROW_RIGHT = 8, 716  # Z = 3.93 of the left side (+X, front on the left) and of the right side (-X, front on the right)
-ROW_ROOF = 1696  # the middle line of the roof, seen from above with the front on the left
-ROW_FRONT, COLUMN_FRONT, COLUMN_REAR = 1996, 712, 2140  # upper edge and middle line of the fronts
-HIGHEST = 3.93
-
-
-def _s(p):
-    """How far up the upper front a point is."""
-    lo, hi = 0.0, body.S_END
-    s = np.linspace(lo, hi, 80)
-    for _ in range(3):
-        d = [np.linalg.norm(body.upper(p[0], q) - p) for q in s]
-        k = int(np.argmin(d))
-        s = np.linspace(s[max(k - 1, 0)], s[min(k + 1, len(s) - 1)], 12)
-    return float(s[np.argmin([np.linalg.norm(body.upper(p[0], q) - p) for q in s])])
+ROW_LEFT, ROW_RIGHT = 4, 800  # Z = 4.17 of the left side (+X, front on the left) and of the right side (-X, front on the right)
+ROW_ROOF = 1846  # the middle line of the roof, seen from above with the front on the left
+ROW_FRONT, COLUMN_FRONT, COLUMN_REAR = 2106, 712, 2140  # upper edge and middle line of the fronts
+HIGHEST = 4.17
 
 
 def place(island, pts, normals):
-    """The corners of a painted face in the texture."""
-    if island == "front_edge":
-        # The edge of a sheet has the colour of the line where it begins.
-        near = [pts[0:2], pts[3:1:-1]]
-        near = max(near, key=lambda q: abs(q[:, 1]).mean())
-        pts, island = np.array([near[0], near[1], near[1], near[0]]), "front"
+    """The corners of a painted face in the texture. The cheeks and the slopes of the roof belong to the side, as one sees them from there."""
     c = pts.mean(0)
-    out = []
-    if island == "front":
+    if island.startswith("front"):
         rear = c[1] > 0
-        for p in pts:
-            q = np.array([-p[0], -p[1], p[2]]) if rear else p
-            up = c[2] > CREASE
-            v = ROW_FRONT + ((body.S_END - _s(q)) if up else body.S_END + (CREASE - q[2]) * 1.02) * FRONT_SCALE
-            out.append(((COLUMN_REAR if rear else COLUMN_FRONT) + q[0] * FRONT_SCALE, v))
-    elif island == "roof":
-        out = [(MIDDLE + p[1] * SIDE_SCALE, ROW_ROOF + p[0] * SIDE_SCALE) for p in pts]
-    else:
-        s = 1 if c[0] > 0 else -1
-        for x, y, z in pts:
-            # Around the corner of the nose the surface is longer than it looks from the side.
-            t = min(max((abs(y) - 7.94) / 0.5, 0), 1)
-            y += np.sign(y) * 0.5 * t * t * (3 - 2 * t) * (SIDE - abs(x))
-            out.append((MIDDLE + s * y * SIDE_SCALE, (ROW_LEFT if s > 0 else ROW_RIGHT) + (HIGHEST - z) * SIDE_SCALE))
-    return [(u / SIZE, 1 - v / SIZE) for u, v in out]
+        # The front seen from outside: its left is +X, that of the rear -X.
+        side = -1 if rear else 1
+        return [(((COLUMN_REAR if rear else COLUMN_FRONT) + side * p[0] * FRONT_SCALE) / SIZE, 1 - (ROW_FRONT + (body.S_END - body.s_of(p[2])) * FRONT_SCALE) / SIZE) for p in pts]
+    if island == "roof":
+        return [((MIDDLE + p[1] * SIDE_SCALE) / SIZE, 1 - (ROW_ROOF + p[0] * SIDE_SCALE) / SIZE) for p in pts]
+    s = 1 if c[0] > 0 else -1
+    row = ROW_LEFT if s > 0 else ROW_RIGHT
+    return [((MIDDLE + s * p[1] * SIDE_SCALE) / SIZE, 1 - (row + (HIGHEST - p[2]) * SIDE_SCALE) / SIZE) for p in pts]
 
 
 # ---- Pictures
@@ -116,18 +92,20 @@ def seams():
 
     for row, s in ((ROW_LEFT, 1), (ROW_RIGHT, -1)):
         U, W = lambda y: MIDDLE + s * y * SIDE_SCALE, lambda z: row + (HIGHEST - z) * SIDE_SCALE
-        line(U(-7.92), W(SOLE), U(7.92), W(SOLE))
-        line(U(-5.88), W(3.14), U(5.88), W(3.14), d=0.6)
-        for y in (-5.90, 5.90):
-            line(U(y), W(3.26), U(y), W(1.02))
-        for y in (-3.8, 1.2, 3.8):
-            line(U(y), W(3.13), U(y), W(SOLE + 0.01), d=0.45)
-        # Covers in the frame
-        for y in (-3.95, 3.95):
-            for d in (-0.075, 0.075):
-                line(U(y + d), W(1.30), U(y + d), W(1.19), 2.0)
-    for y in (-3.05, 3.05):
-        line(MIDDLE + y * SIDE_SCALE, ROW_ROOF - 1.2 * SIDE_SCALE, MIDDLE + y * SIDE_SCALE, ROW_ROOF + 1.2 * SIDE_SCALE, d=0.4)
+        line(U(-5.86), W(3.170), U(5.86), W(3.170), d=0.8)
+        for y in (-5.86, 5.86):
+            line(U(y), W(3.33), U(y), W(3.17), d=0.5)
+        for y in (-2.35, 2.35):
+            line(U(y), W(1.45), U(y), W(1.10), d=0.5)
+    # The front: the joint of the lowest sheet, and the flaps with the handles
+    F = lambda z: ROW_FRONT + (body.S_END - body.s_of(z)) * FRONT_SCALE
+    for column in (COLUMN_FRONT, COLUMN_REAR):
+        X = lambda x: column + x * FRONT_SCALE
+        line(X(-1.04), F(1.475), X(1.04), F(1.475), 2.0)
+        x0, z0, x1, z1 = body.FLAP
+        for g in (-1, 1):
+            for a, b, c, e in ((x0, z0, x1, z0), (x0, z1, x1, z1), (x0, z0, x0, z1), (x1, z0, x1, z1)):
+                line(X(g * a), F(b), X(g * c), F(e), 2.2)
     gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * 0.55
     gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 0.55
     # Rows from the top here; green points up in glTF.
@@ -248,13 +226,13 @@ def holes(n=256):
 FINE = {"moulded": moulded, "flakes": flakes, "speckled": speckled, "drops": drops, "ribs": ribs, "holes": holes}
 
 
-def slats():
-    """Upright bars in front of a dark space, for the air inlets. One tile is 0.1 m wide."""
-    x = (np.arange(256) + 0.5) / 256
-    k = (x * 4) % 1
-    b = np.clip(np.minimum(k - 0.16, 0.60 - k) / 0.07, 0, 1)
-    colour = 0.004 + b * (0.055 + 0.035 * np.clip((0.5 - k) * 2, 0, 1))
-    return np.repeat(np.repeat(colour[None, :, None], 32, 0), 3, 2)
+def mesh():
+    """Wire mesh in front of a dark space, for the air inlets. One tile is 0.1 m wide."""
+    x = (np.arange(256) + 0.5) / 256 * 8 % 1
+    w = np.clip((0.20 - np.minimum(x, 1 - x)) / 0.08, 0, 1)
+    k = np.maximum(w[None, :], w[:, None])
+    colour = 0.003 + k * 0.060
+    return np.repeat(colour[..., None], 3, 2)
 
 
 def buffers():
