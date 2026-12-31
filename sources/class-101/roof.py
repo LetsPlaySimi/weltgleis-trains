@@ -13,6 +13,7 @@ U = "underframe"
 GREY, DARK, BLACK = (0.075, 0.077, 0.080), (0.040, 0.041, 0.043), (0.012, 0.012, 0.013)
 SOOT, ALU, CARBON = (0.055, 0.052, 0.049), (0.40, 0.41, 0.42, 0.4), (0.06, 0.06, 0.063, 0.2)
 CERAMIC, WHITE, RED = (0.120, 0.060, 0.045), (0.45, 0.47, 0.42), (0.36, 0.035, 0.020)
+HORN = (0.075, 0.045, 0.040)  # [4] red once, on nearly all photos dark with soot
 JOINT = 1.35  # [5]
 UP = V(SIDE, 0, WALL_TOP), V(1.112, 0, ROOF)  # the slope, in line with that of the cab
 WIRE = 5.5
@@ -267,8 +268,8 @@ def pantograph(m, height=None):
 
 def horn(m, x, y, z, s, l, r):
     """A horn that sounds towards s * y, on a bracket [4]."""
-    m.lathe([(0.018, 0), (0.020, l * 0.40), (0.030, l * 0.70), (r * 0.66, l * 0.92), (r, l), (r * 0.88, l), (0.022, l * 0.66), (0, l * 0.64)], U, (x, y, z), (0, s, 0), 18, 60, tint=RED)
-    m.lathe([(0.030, -0.10), (0.052, -0.095), (0.062, -0.075), (0.062, -0.035), (0.045, -0.02), (0.020, 0.0)], U, (x, y, z), (0, s, 0), 18, 30, tint=RED)
+    m.lathe([(0.018, 0), (0.020, l * 0.40), (0.030, l * 0.70), (r * 0.66, l * 0.92), (r, l), (r * 0.88, l), (0.022, l * 0.66), (0, l * 0.64)], U, (x, y, z), (0, s, 0), 18, 60, tint=HORN)
+    m.lathe([(0.030, -0.10), (0.052, -0.095), (0.062, -0.075), (0.062, -0.035), (0.045, -0.02), (0.020, 0.0)], U, (x, y, z), (0, s, 0), 18, 30, tint=HORN)
     for i in range(10):
         a = i * math.pi / 5
         m.cyl((x + 0.056 * math.cos(a), y - s * -0.004 - s * 0.10, z + 0.056 * math.sin(a)), (x + 0.056 * math.cos(a), y - s * 0.03, z + 0.056 * math.sin(a)), 0.007, U, 5, tint=SOOT)
