@@ -10,7 +10,8 @@ from measures import *
 SIZE = 4096
 # The layout of `paint`, the same for both vehicles, in pixels from the top left corner. Each side is cut at Y = 0 into two rows:
 # left front, left rear (front on the left), right rear, right front (front on the right). Beside them the roof in two columns.
-SIDE_SCALE, ROOF_SCALE, FRONT_SCALE = 255.0, 205.0, 290.0  # pixels for a metre
+SIDE_SCALE, FRONT_SCALE = 255.0, 290.0  # pixels for a metre
+ROOF_SCALE, ROOF_ACROSS = 205.0, 110.0  # along the coach and across it
 LONG, HIGHEST, LOWEST = 13.2, 3.45, 0.50
 MARGIN, ROW = 8, 758
 ROWS = {(1, -1): MARGIN, (1, 1): MARGIN + ROW, (-1, 1): MARGIN + 2 * ROW, (-1, -1): MARGIN + 3 * ROW}  # (side, half): z = HIGHEST
@@ -50,7 +51,7 @@ def place(island, pts, normals):
     elif island == "end":
         out = [((COLUMN_REAR if half > 0 else COLUMN_FRONT) - half * p[0] * FRONT_SCALE, ROW_FRONT + (END_TOP - p[2]) * FRONT_SCALE) for p in pts]
     elif island == "roof":
-        out = [(ROOF[half] + math.copysign(body.arc(p[0], p[2]), p[0]) * ROOF_SCALE, MARGIN + (p[1] + (LONG if half < 0 else 0)) * ROOF_SCALE) for p in pts]
+        out = [(ROOF[half] + math.copysign(body.arc(p[0], p[2]), p[0]) * ROOF_ACROSS, MARGIN + (p[1] + (LONG if half < 0 else 0)) * ROOF_SCALE) for p in pts]
     elif island == "cloth":
         x, y, n = CLOTH
         lo, hi = pts.min(0), pts.max(0)
@@ -162,8 +163,8 @@ def seams(trailer):
     for half, mid in ROOF.items():
         a, b = ((-ribbed if not trailer else SEAM + 0.03) + LONG, LONG) if half < 0 else (0, ribbed)
         v0, v1 = int(MARGIN + a * ROOF_SCALE), int(MARGIN + b * ROOF_SCALE)
-        u = np.arange(int(mid - girth * ROOF_SCALE), int(mid + girth * ROOF_SCALE))
-        q = np.abs((u + 0.5 - mid) / ROOF_SCALE)
+        u = np.arange(int(mid - girth * ROOF_ACROSS), int(mid + girth * ROOF_ACROSS))
+        q = np.abs((u + 0.5 - mid) / ROOF_ACROSS)
         # Beads of 25 mm, every 0.115 m, not in the very middle
         k = np.abs((q / 0.115) % 1 - 0.5) * 0.115
         bead = np.clip(1.4 - k / 0.012, 0, 1) * (q > 0.10)
@@ -171,7 +172,7 @@ def seams(trailer):
         for y in (-8.1, -5.4, -2.7, 2.7, 5.4, 8.1, *((-ribbed, ribbed) if not trailer else (SEAM, ribbed))):
             if y * half > 0:
                 v = MARGIN + (y + (LONG if half < 0 else 0)) * ROOF_SCALE
-                line(mid - girth * ROOF_SCALE, v, mid + girth * ROOF_SCALE, v, d=0.9)
+                line(mid - girth * ROOF_ACROSS, v, mid + girth * ROOF_ACROSS, v, d=0.9)
     return normals(h)
 
 

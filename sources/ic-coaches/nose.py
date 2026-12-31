@@ -19,8 +19,8 @@ ROWS = [
     (-12.38, 2.10, -11.88, 2.09, 3.3, HALF),
     (-12.00, 2.57, -11.58, 2.52, 3.2, HALF),
     (-11.63, 3.03, -11.30, 2.88, 3.0, HALF),
-    (-11.39, 3.33, -11.12, 3.02, 2.8, HALF),
-    (-11.02, 3.58, -10.75, 3.07, 2.6, HALF),
+    (-11.39, 3.36, -11.12, 3.02, 2.8, HALF),
+    (-11.02, 3.635, -10.75, 3.07, 2.6, HALF),
     (-10.39, 3.87, -10.20, 3.10, 2.45, HALF),
     (-9.80, 4.00, -9.70, 3.115, 2.3, HALF),
     (SEAM, TOP, SEAM, WALL_TOP, 2.2, HALF),
@@ -54,6 +54,28 @@ def around(s, phi):
     a = abs(phi)
     S, C = max(math.sin(a), 0) ** (2 / n), max(math.cos(a), 0) ** (2 / n)
     return V(math.copysign(w * S, phi), y + (ye - y) * (1 - C), z + (ze - z) * (1 - C))
+
+
+def around_normal(s, phi):
+    """Where the surface looks to at this point."""
+    e, g = 1e-3, math.copysign(1, phi)
+    a = min(max(abs(phi), 2e-3), math.pi / 2 - 2e-3)
+    s0, s1 = max(s - e, 0), min(s + e, S_END)
+    n = np.cross(around(s, g * (a + e)) - around(s, g * (a - e)), around(s1, g * a) - around(s0, g * a))
+    return unit(n * g)
+
+
+def net(m, points, isl, right):
+    """A grid of (s, phi) with its true normals, so that no joint can be seen between two pieces."""
+    P = np.array([[around(*q) for q in r] for r in points])
+    N = np.array([[around_normal(*q) for q in r] for r in points])
+    # The middle line looks straight ahead
+    for r, q in enumerate(points):
+        for k, (s, phi) in enumerate(q):
+            if abs(phi) < 1e-6:
+                P[r, k, 0] = N[r, k, 0] = 0
+                N[r, k] = unit(N[r, k])
+    m.grid(P, "paint", isl=isl, flip=right, normals=-N if right else N)
 
 
 def front(x, s):
@@ -103,8 +125,10 @@ def fine(line, k):
 
 # ---- What is cut into the front, x and height [3]. Seen from the front everything is the same left and right.
 FLAP = [(-0.537, 1.145), (0.537, 1.145), (0.537, 1.790), (-0.537, 1.790)]
-MOUTH = [(-0.72, 0.56), (0.72, 0.56), (0.80, 0.62), (0.80, 1.16), (0.72, 1.23), (0.55, 1.145), (-0.55, 1.145), (-0.72, 1.23), (-0.80, 1.16), (-0.80, 0.62)]
-LAMP_EDGE = rounded([(0.635, 1.525), (0.80, 1.525), (1.00, 1.60), (1.10, 1.81), (0.635, 1.81)], [0.02, 0.10, 0.16, 0.02, 0.02], 4)
+# The mouth and, in one piece with it, the places of the flap and of the two covers beside it
+MOUTH = [(-0.76, 0.47), (0.76, 0.47), (0.80, 0.52), (0.80, 1.17), (0.732, 1.218), (0.732, 1.418), (0.549, 1.418), (0.549, 1.802),
+         (-0.549, 1.802), (-0.549, 1.418), (-0.732, 1.418), (-0.732, 1.218), (-0.80, 1.17), (-0.80, 0.52)]
+LAMP_EDGE = [(0.635, 1.525)] + [(0.80 + 0.30 * math.sin(a), 1.80 - 0.275 * math.cos(a)) for a in np.linspace(0, math.pi / 2, 8)] + [(1.10, 1.81), (0.635, 1.81)]
 GRILLE = [(-0.74, 1.915), (0.74, 1.915), (0.74, 2.075), (-0.74, 2.075)]
 SCREEN = [(-0.965, 2.33), (0.965, 2.33), (1.155, 3.215), (0.80, 3.29), (0.40, 3.325), (0, 3.335), (-0.40, 3.325), (-0.80, 3.29), (-1.155, 3.215)]
 MASK = [(1.14, 1.88), (1.33, 3.155)]  # the corners of the grey field around the windscreen, for the liveries
@@ -127,8 +151,8 @@ def skin(m):
         for s in STEPS_S[2:]:
             y, z, ye, ze, n, w = row(s)
             p0 = math.asin(min((FACE / w) ** (n / 2), 1.0))
-            P.append([around(s, sg * p) for p in p0 + (math.pi / 2 - p0) * np.linspace(0, 1, 7) ** 1.25])
-        m.grid(np.array(P), "paint", isl="side", flip=sg > 0)
+            P.append([(s, sg * p) for p in p0 + (math.pi / 2 - p0) * np.linspace(0, 1, 7) ** 1.25])
+        net(m, P, "side", sg > 0)
         # The corner below, where the row is narrower than the face
         Q = []
         for s in STEPS_S[:3]:
@@ -137,8 +161,8 @@ def skin(m):
             if s == STEPS_S[1]:
                 x0 = 1.125
             p0 = math.asin(min((x0 / w) ** (n / 2), 1.0))
-            Q.append([around(s, sg * p) for p in p0 + (math.pi / 2 - p0) * np.linspace(0, 1, 7) ** 1.25])
-        m.grid(np.array(Q), "paint", isl="side", flip=sg > 0)
+            Q.append([(s, sg * p) for p in p0 + (math.pi / 2 - p0) * np.linspace(0, 1, 7) ** 1.25])
+        net(m, Q, "side", sg > 0)
     dome(m)
     window(m, screen)
     vent(m, grille)
@@ -157,12 +181,20 @@ def dome(m):
         p0 = math.asin((FACE / w) ** (n / 2))
         xs = np.linspace(0, FACE, 9)
         phis.append([math.asin(min((x / w) ** (n / 2), 1)) for x in xs] + list(p0 + (math.pi / 2 - p0) * np.linspace(0, 1, 7)[1:] ** 1.25))
+    # What is higher than the pictures of the sides belongs to that of the roof.
+    cut = next(k for k in range(8, len(phis[-1])) if around(ss[-1], phis[-1][k])[2] < 3.46)
     for sg in (-1, 1):
-        P = np.array([[around(s, sg * max(p, 1e-9)) for p in f] for s, f in zip(ss, phis)])
-        P[:, 0, 0] = 0
-        # The front below this has its corners at other places, so its last row is followed exactly.
-        m.grid(P[:, :9], "paint", isl="roof", flip=sg > 0)
-        m.grid(P[:, 8:], "paint", isl="side", flip=sg > 0)
+        points = [[(s, sg * max(p, 1e-9)) for p in f] for s, f in zip(ss, phis)]
+        net(m, [r[:cut + 1] for r in points], "roof", sg > 0)
+        net(m, [r[cut:] for r in points], "side", sg > 0)
+    # Dark rubber below the seam
+    import body
+
+    for sg in (-1, 1):
+        band = np.array([body.section(y, 0.004) for y in (SEAM - 0.02, SEAM + 0.02)]) * V(sg, 1, 1)
+        m.grid(band, "rubber", flip=sg < 0)
+        w = [V(sg * (HALF - 0.004), SEAM - 0.02, SOLE), V(sg * (HALF - 0.004), SEAM + 0.02, SOLE), V(sg * (HALF - 0.004), SEAM + 0.02, WALL_TOP), V(sg * (HALF - 0.004), SEAM - 0.02, WALL_TOP)]
+        m.add(w if sg > 0 else w[::-1], "rubber")
 
 
 def side(m):
@@ -271,22 +303,22 @@ def lamp(m, s, line):
 
 def flap(m):
     """The flap in front of the coupling stands out a little, with a gap around it; below its ends two smaller covers."""
-    f = off(0.022)
+    f = off(0.012)
+    back = fine(at([(-0.75, 1.13), (0.75, 1.13), (0.75, 1.43), (0.56, 1.43), (0.56, 1.815), (-0.56, 1.815), (-0.56, 1.43), (-0.75, 1.43)]), 2)
+    m.surface(off(-0.03), back, "rubber", step=(0.4, 0.2))
     line = fine(at(FLAP), 3)
     m.surface(f, line, "paint", step=(0.27, 0.17), isl="front")
     m.rim(f, line, U, 0.05, tint=DARK)
-    wide = fine(at([(-0.550, 1.140), (0.550, 1.140), (0.550, 1.803), (-0.550, 1.803)]), 3)
-    m.surface(off(0.0015), wide, "rubber", holes=[line], step=(0.4, 0.4))
     for s in (-1, 1):
         q = at([(s * 0.560, 1.225), (s * 0.722, 1.225), (s * 0.722, 1.41), (s * 0.560, 1.41)])
-        m.surface(off(0.004), q, "paint", step=(0.2, 0.2), isl="front")
-        m.rim(off(0.004), q, U, 0.03, tint=DARK)
+        m.surface(off(0.002), q, "paint", step=(0.2, 0.2), isl="front")
+        m.rim(off(0.002), q, U, 0.03, tint=DARK)
 
 
 def bulkhead(m):
     """Behind the front, so that nobody looks through the mouth into the body: the wall of the beam that carries buffers and coupling."""
-    m.box((-1.05, -12.50, 0.50), (1.05, -12.10, 1.50), U, tint=(0.05, 0.051, 0.053))
-    m.add([V(-1.30, -12.45, 0.42), V(-1.30, -11.60, 0.42), V(1.30, -11.60, 0.42), V(1.30, -12.45, 0.42)][::1], U, tint=DARK)
+    m.box((-0.92, -12.30, 0.46), (0.92, -12.10, 1.50), U, tint=(0.05, 0.051, 0.053))
+    m.add([V(-0.95, -12.30, 0.44), V(-1.10, -11.60, 0.44), V(1.10, -11.60, 0.44), V(0.95, -12.30, 0.44)][::1], U, tint=DARK)
 
 
 def plough(m):

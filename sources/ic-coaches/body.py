@@ -6,7 +6,7 @@ from shapes import *
 
 U = "underframe"
 GREY, DARK, BLACK = (0.075, 0.077, 0.080), (0.035, 0.036, 0.038), (0.012, 0.012, 0.013)
-FRAME_TINT = (0.30, 0.31, 0.32, 0.6)
+FRAME_TINT, LIGHT = (0.30, 0.31, 0.32, 0.6), (0.52, 0.53, 0.53)
 ROUND = 0.10  # radius of the corners of the body
 
 # ---- The cross-section: from the upper edge of the wall to the middle of the roof
@@ -80,18 +80,20 @@ def roof(m, y0, y1, ends=()):
 def pane(m, f, line, frame=True, hopper=False, milk=False):
     """A window in a hole with this outline: a slim frame of aluminium, a black seal, and the glass."""
     line = ccw(line)
-    seal, glass = inset(line, 0.016), inset(line, 0.040)
+    edge, seal, glass = inset(line, 0.012), inset(line, 0.030), inset(line, 0.046)
     g = offset_x(f, -0.003)
     if frame:
-        m.surface(offset_x(f, 0.004), line, U, holes=[seal], step=(9, 9), tint=FRAME_TINT)
-        m.rim(offset_x(f, 0.004), line, U, 0.012, tint=FRAME_TINT, inward=False)
+        # From outside to inside: black rubber, the light frame, black rubber again
+        m.surface(offset_x(f, 0.003), line, "rubber", holes=[edge], step=(9, 9))
+        m.surface(offset_x(f, 0.005), edge, U, holes=[seal], step=(9, 9), tint=LIGHT)
+        m.rim(offset_x(f, 0.004), line, "rubber", 0.010, inward=False)
     m.surface(g, seal if frame else line, "rubber", holes=[glass], step=(9, 9))
     y0, z0 = np.min(glass, 0)
     y1, z1 = np.max(glass, 0)
     if hopper:
         # The upper part tilts inwards
         cut = z1 - 0.27 * (z1 - z0)
-        m.surface(offset_x(f, 0.002), rect(y0 - 0.01, cut - 0.022, y1 + 0.01, cut + 0.022), U, step=(9, 9), tint=FRAME_TINT)
+        m.surface(offset_x(f, 0.002), rect(y0 - 0.01, cut - 0.022, y1 + 0.01, cut + 0.022), U, step=(9, 9), tint=LIGHT)
     m.surface(offset_x(f, -0.008), glass, "milk" if milk else "glass", step=(9, 9))
     m.rim(offset_x(f, -0.003), glass, "rubber", 0.03)
 
@@ -252,7 +254,7 @@ def entrance(a, f, y, place, glass):
     for q in (q0, q1):
         a.box((1.00, q - 0.012, 0.34), (1.32, q + 0.012, 0.70), U, tint=GREY)
     for z in np.linspace(0.42, 0.60, 6):
-        a.box((1.300 + (z - 0.42) * 0.25, q0 + 0.02, z - 0.006), (1.322 + (z - 0.42) * 0.25, q1 - 0.02, z + 0.006), U, tint=FRAME_TINT)
+        a.box((1.300 + (z - 0.42) * 0.25, q0 + 0.02, z - 0.006), (1.322 + (z - 0.42) * 0.25, q1 - 0.02, z + 0.006), U, tint=(0.17, 0.172, 0.175))
     a.cyl((1.335, q0 - 0.03, 0.395), (1.335, q1 + 0.03, 0.395), 0.016, U, 8, tint=FRAME_TINT)
 
 
@@ -271,15 +273,22 @@ def end(m, e):
     a.surface(f, outline, "paint", holes=[gate], step=(99, 99), isl="end", flip=True)
     # The gangway: a dark frame, the two leaves of the sliding door set back, a bridge plate
     a.rim(f, gate, U, 0.30, tint=DARK, flip=True)
-    a.add([V(0.56, END - 0.30, CUT[1]), V(-0.56, END - 0.30, CUT[1]), V(-0.56, END - 0.30, 3.30), V(0.56, END - 0.30, 3.30)], U, tint=(0.33, 0.34, 0.35))
+    a.add([V(0.56, END - 0.30, CUT[1]), V(-0.56, END - 0.30, CUT[1]), V(-0.56, END - 0.30, 3.30), V(0.56, END - 0.30, 3.30)], U, tint=(0.17, 0.20, 0.24))
     a.box((-0.008, END - 0.30, CUT[1]), (0.008, END - 0.292, 3.30), U, tint=BLACK, skip="-y")
     for s in (-1, 1):
         a.prism(rect(-0.15, 2.05, 0.15, 2.95, 0.06, 2), U, (s * 0.28, END - 0.30, 0), (-1, 0, 0), (0, 0, 1), 0.006, tint=BLACK, back=False)
     # Rubber bulges: thick tubes beside and above the door
     r = 0.105
     y = LENGTH / 2 - r + 0.004
-    path = [(-0.70, y, CUT[1] - 0.02), (-0.70, y, 3.22), (-0.62, y, 3.38), (-0.45, y, 3.45), (0.45, y, 3.45), (0.62, y, 3.38), (0.70, y, 3.22), (0.70, y, CUT[1] - 0.02)]
-    a.tube(path, r, "rubber", 10)
+    for s in (-1, 1):
+        a.cyl((s * 0.665, y, 1.12), (s * 0.665, y, 3.26), r, "rubber", 14)
+        # What holds them
+        a.box((s * 0.56, END - 0.02, CUT[1]), (s * 0.78, y, 3.26), U, tint=DARK, skip="-y")
+    # The roll above hangs over both, a little bent down at its ends
+    a.tube([(-0.90, y, 3.315), (-0.80, y, 3.355), (-0.5, y, 3.37), (0.5, y, 3.37), (0.80, y, 3.355), (0.90, y, 3.315)], r, "rubber", 14)
+    a.box((-0.80, END - 0.02, 3.28), (0.80, y, 3.42), U, tint=DARK, skip="-y")
+    # The plate that is let down as a bridge stands upright in front of the door
+    a.box((-0.50, END - 0.20, CUT[1]), (0.50, END - 0.17, 1.78), U, 0.012, tint=(0.09, 0.092, 0.095))
     a.box((-0.62, END - 0.02, CUT[1] - 0.05), (0.62, LENGTH / 2 - 0.01, CUT[1] + 0.02), U, tint=GREY)
     # Lamps for the tail signal, and the holder above them
     for s in (-1, 1):
@@ -300,4 +309,4 @@ def floor(m, y0, y1, z=SOLE + 0.015):
     x = HALF - 0.004
     m.add([V(-x, y0, z), V(-x, y1, z), V(x, y1, z), V(x, y0, z)], U, tint=DARK)
     for s in (-1, 1):
-        m.box((s * 1.05, y0, z - 0.10), (s * 1.12, y1, z), U, tint=DARK, skip="+z")
+        m.box((s * 1.05, y0, z - 0.03), (s * 1.12, y1, z), U, tint=DARK, skip="+z")
