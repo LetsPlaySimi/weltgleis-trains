@@ -7,5 +7,12 @@
   "authors": [
     "Weltgleis"
   ],
-  "license": "CC-BY-SA-4.0"
+  "license": "CC-BY-SA-4.0",
+  "signs": [
+    { "part": "sign_side", "size": [144, 24], "dots": true, "colour": "#ffb400",
+      "texts": [
+        { "at": [1, 10], "text": "{train.line}", "size": 14, "width": 142 },
+        { "at": [1, 21], "text": "{train.destination}", "size": 13, "width": 142 }
+      ] }
+  ]
 }

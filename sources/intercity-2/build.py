@@ -68,6 +68,15 @@ def shapes(vehicle):
     return whole, inside, frame, axle
 
 
+def signs(trailer):
+    """The displays that the game writes on. Each is an object of its own, and both sides have the same name."""
+    shift = SHIFT if trailer else 0.0
+    for s in (1, -1):
+        scene.make("sign_side", shell.sign(s), location=(0, shift, 0))
+    if trailer:
+        scene.make("sign_front", nose.sign(), location=(0, shift, 0))
+
+
 def only(shape, test):
     m = Mesh()
     m.faces = [f for f in shape.faces if test(f[2])]
@@ -102,6 +111,7 @@ def objects(vehicle):
     if trailer and WITH_CAB:
         o.update(sheet=sheet, flat=flat)
         driver(o, base, parts_)
+    signs(trailer)
     parts = {"frame": (only(frame, lambda m: m == UNDER), 0, 0), "cables": (only(frame, lambda m: m != UNDER), 0, 0),
              "axle_1": (axle, -WHEELBASE / 2, WHEEL), "axle_2": (axle, WHEELBASE / 2, WHEEL)}
     for name, y, turned in (("front", -PIVOTS / 2, 0.0), ("rear", PIVOTS / 2, math.pi)):
