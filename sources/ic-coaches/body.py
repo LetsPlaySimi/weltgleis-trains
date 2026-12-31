@@ -1,0 +1,248 @@
+"""The body of the coaches: walls with windows and doors, roof, ends with the gangway."""
+import math
+import numpy as np
+from measures import *
+from shapes import *
+
+U = "underframe"
+GREY, DARK, BLACK = (0.075, 0.077, 0.080), (0.035, 0.036, 0.038), (0.012, 0.012, 0.013)
+FRAME_TINT = (0.30, 0.31, 0.32, 0.6)
+ROUND = 0.10  # radius of the corners of the body
+
+# ---- The cross-section: from the upper edge of the wall to the middle of the roof
+
+_t = np.linspace(0, math.pi / 2, 200)
+_p = 2 / 2.35
+_x, _z = HALF * np.cos(_t) ** _p, WALL_TOP + (TOP - WALL_TOP) * np.sin(_t) ** _p
+_l = np.concatenate([[0], np.cumsum(np.hypot(np.diff(_x), np.diff(_z)))])
+GIRTH = _l[-1]
+
+
+def across(l):
+    """The point (x, z) of the roof that is l away from the upper edge of the wall, and its normal."""
+    e = 1e-3
+    p = lambda q: V(np.interp(q, _l, _x), np.interp(q, _l, _z))
+    d = p(min(l + e, GIRTH)) - p(max(l - e, 0))
+    return p(l), unit(V(d[1], -d[0]))
+
+
+def arc(x, z):
+    """How far from the middle of the roof a point is, along the roof."""
+    return GIRTH - float(np.interp(z, _z, _l) if z < 3.9 else np.interp(-abs(x), -_x, _l))
+
+
+EDGE_L = float(np.interp(3.45, _z, _l))  # up to here the roof is in the pictures of the sides
+STEPS = [0.0, EDGE_L * 0.55, EDGE_L] + [EDGE_L + (GIRTH - EDGE_L) * k for k in (0.10, 0.20, 0.31, 0.44, 0.60, 0.80, 1.0)]
+
+
+def taper(y):
+    """Half the width of the body at the place y."""
+    return HALF - NARROW * max(0.0, (abs(y) - TAPER) / (END - TAPER))
+
+
+def section(y, inwards=0.0):
+    """Points of one half (x > 0) from the wall to the middle of the roof."""
+    out = []
+    for l in STEPS:
+        p, n = across(l)
+        p = p - n * inwards
+        out.append(V(p[0] - (HALF - taper(y)) * min(1, p[0] / 1.2), y, p[1]))
+    out[-1][0] = 0.0
+    return out
+
+
+def end_stations(s):
+    """Places along the coach towards the end s, with how far the round corner pulls the body inwards."""
+    out = [(s * TAPER, 0.0), (s * (END - ROUND), 0.0)]
+    for a in np.linspace(0, math.pi / 2, 4)[1:]:
+        out.append((s * (END - ROUND + ROUND * math.sin(a)), ROUND * (1 - math.cos(a))))
+    return out
+
+
+def roof(m, y0, y1, ends=()):
+    """From y0 to y1, x to both sides. The part near the walls belongs to the pictures of the sides, which are cut at y = 0."""
+    st = [(y0, 0.0), (y1, 0.0)] if y0 < y1 else []
+    if -1 in ends:
+        st = end_stations(-1)[::-1] + [q for q in st if q[0] > -TAPER + 0.01]
+    if 1 in ends:
+        st = [q for q in st if q[0] < TAPER - 0.01] + end_stations(1)
+    if not any(abs(q[0]) < 1e-6 for q in st) and st[0][0] < 0 < st[-1][0]:
+        st = sorted(st + [(0.0, 0.0)])
+    P = np.array([section(y, d) for y, d in st])
+    for s in (-1, 1):
+        Q = P * V(s, 1, 1)
+        m.grid(Q[:, :3], "paint", isl="side", flip=s < 0)
+        m.grid(Q[:, 2:], "paint", isl="roof", flip=s < 0)
+
+
+# ---- Walls
+
+def pane(m, f, line, frame=True, hopper=False, milk=False):
+    """A window in a hole with this outline: a slim frame of aluminium, a black seal, and the glass."""
+    line = ccw(line)
+    seal, glass = inset(line, 0.016), inset(line, 0.040)
+    g = offset_x(f, -0.003)
+    if frame:
+        m.surface(offset_x(f, 0.004), line, U, holes=[seal], step=(9, 9), tint=FRAME_TINT)
+        m.rim(offset_x(f, 0.004), line, U, 0.012, tint=FRAME_TINT, inward=False)
+    m.surface(g, seal if frame else line, "rubber", holes=[glass], step=(9, 9))
+    y0, z0 = np.min(glass, 0)
+    y1, z1 = np.max(glass, 0)
+    if hopper:
+        # The upper part tilts inwards
+        cut = z1 - 0.27 * (z1 - z0)
+        m.surface(offset_x(f, 0.002), rect(y0 - 0.01, cut - 0.022, y1 + 0.01, cut + 0.022), U, step=(9, 9), tint=FRAME_TINT)
+    m.surface(offset_x(f, -0.008), glass, "milk" if milk else "glass", step=(9, 9))
+    m.rim(offset_x(f, -0.003), glass, "rubber", 0.03)
+
+
+def offset_x(f, d):
+    def g(a, b):
+        p = f(a, b)
+        return V(p[0] + math.copysign(d, p[0]), p[1], p[2])
+    return g
+
+
+def window(y, w=WINDOW[0], z0=WINDOW[1], z1=WINDOW[2], r=0.085):
+    return rect(y - w / 2, z0, y + w / 2, z1, r, 3)
+
+
+def on(m, s, build):
+    """Shapes are made for x > 0 with f(y, z) and put to the side s."""
+    a = Mesh()
+    build(a)
+    m.extend(a, None if s > 0 else MIRROR_X)
+
+
+def wall(m, s, y0, y1, low, windows):
+    """A flat piece of the side s from y0 to y1. low: its lower edge as points (y, z) from y0 to y1. windows: (outline, options)."""
+    f = lambda y, z: V(HALF, y, z)
+
+    def build(a):
+        a.surface(f, [*low, (y1, WALL_TOP), (y0, WALL_TOP)], "paint", holes=[w for w, _ in windows], isl="side", step=(99, 99))
+        for line, options in windows:
+            pane(a, f, line, **options)
+
+    on(m, s, build)
+
+
+def end_wall_side(m, s, e):
+    """The side at the end e with the door for the passengers, up to the round corner."""
+    f = lambda y, z: V(taper(y), y, z)
+    y = lambda q: e * q
+
+    def build(a):
+        line = [(y(TAPER), APRON), (y(CUT[0]), APRON), (y(CUT[0]), 1.10), (y(END - ROUND), CUT[1]), (y(END - ROUND), WALL_TOP), (y(TAPER), WALL_TOP)]
+        line = rounded(line, [0, 0.03, 0.10, 0.06, 0, 0], 3)
+        door = [(y(DOOR[0]), DOOR[1]), (y(DOOR[2]), DOOR[1]), (y(DOOR[2]), DOOR[3]), (y(DOOR[0]), DOOR[3])]
+        a.surface(f, line, "paint", holes=[rounded(door, 0.02, 1)], isl="side", step=(99, 99))
+        # The edge around the cut-out for the buffers, in grey
+        cut = ccw(line)
+        for p, q in zip(cut, cut[1:] + cut[:1]):
+            if min(abs(p[0]), abs(q[0])) > CUT[0] - 0.12 and max(p[1], q[1]) <= CUT[1] + 0.01:
+                w = [f(*p), f(*q), f(*q) - V(0.12, 0, 0), f(*p) - V(0.12, 0, 0)]
+                a.add(w[::-1], U, tint=GREY)
+        entrance(a, f, y)
+        # The round corner with the lamp for the tail signal in it
+        n = 4
+        P = [[V(taper(y(END - ROUND)) - ROUND * (1 - math.cos(t)), y(END - ROUND + ROUND * math.sin(t)), z) for z in (CUT[1], WALL_TOP)] for t in np.linspace(0, math.pi / 2, n)]
+        a.grid(P, "paint", isl="side", flip=e < 0)
+
+    on(m, s, build)
+
+
+def entrance(a, f, y):
+    """The door for the passengers: one leaf that swings out, its window, handle, and the steps that fold out below it."""
+    y0, z0, y1, z1 = DOOR
+    g = offset_x(f, -0.010)
+    out = [(y(y0), z0), (y(y1), z0), (y(y1), z1), (y(y0), z1)]
+    leaf = rounded([(y(y0 + 0.012), z0 + 0.008), (y(y1 - 0.035), z0 + 0.008), (y(y1 - 0.035), z1 - 0.012), (y(y0 + 0.012), z1 - 0.012)], 0.02, 1)
+    a.surface(offset_x(f, -0.016), out, "rubber", holes=[leaf], step=(9, 9))
+    a.rim(f, rounded(out, 0.02, 1), "rubber", 0.018)
+    w0, wz0, w1, wz1 = DOOR_WINDOW
+    win = rounded([(y(w0), wz0), (y(w1), wz0), (y(w1), wz1), (y(w0), wz1)], 0.10, 3)
+    a.surface(g, leaf, "paint", holes=[win], isl="side", step=(99, 99))
+    pane(a, g, win, frame=False)
+    # Handle in its hollow, a push button below the window, hinges
+    h = lambda q, z, d: offset_x(f, d)(y(q), z)
+    x = taper(y((y0 + y1) / 2))
+    q = y(y0 + 0.115)
+    a.box((x - 0.03, q - 0.045, 1.50), (x + 0.004, q + 0.045, 1.74), U, tint=(0.42, 0.42, 0.41))
+    a.box((x + 0.004, q - 0.018, 1.54), (x + 0.022, q + 0.018, 1.70), U, tint=(0.50, 0.03, 0.02))
+    for z in (0.95, 1.85, 2.95):
+        q = y(y1 - 0.02)
+        a.cyl((taper(q) - 0.004, q, z - 0.05), (taper(q) - 0.004, q, z + 0.05), 0.014, U, 8, tint=GREY)
+    # Steps: a frame with bars across, folded up below the door, and the fixed step behind it
+    q0, q1 = sorted((y(y0 + 0.03), y(y1 - 0.03)))
+    a.box((1.02, q0, 0.36), (1.30, q1, 0.385), U, tint=GREY)
+    a.box((1.00, q0, 0.62), (1.24, q1, 0.645), U, tint=GREY)
+    for q in (q0, q1):
+        a.box((1.00, q - 0.012, 0.34), (1.32, q + 0.012, 0.70), U, tint=GREY)
+    for z in np.linspace(0.42, 0.60, 6):
+        a.box((1.300 + (z - 0.42) * 0.25, q0 + 0.02, z - 0.006), (1.322 + (z - 0.42) * 0.25, q1 - 0.02, z + 0.006), U, tint=FRAME_TINT)
+    a.cyl((1.335, q0 - 0.03, 0.395), (1.335, q1 + 0.03, 0.395), 0.016, U, 8, tint=FRAME_TINT)
+
+
+# ---- The end with the gangway
+
+def end(m, e):
+    """The end wall at e * END: seen from outside, x to the right for e > 0 is -x. Built for e = 1 and turned."""
+    a = Mesh()
+    top = section(END, ROUND)
+    half = [(p[0], p[2]) for p in top]
+    w = half[0][0]
+    outline = [(-w, CUT[1])] + [(-x, z) for x, z in half[:-1]] + [half[-1]] + [(x, z) for x, z in half[::-1][1:]] + [(w, CUT[1])]
+    gate = rect(-0.56, CUT[1] - 0.02, 0.56, 3.30)
+    gate[0], gate[1] = (-0.56, CUT[1] + 0.001), (0.56, CUT[1] + 0.001)
+    f = lambda x, z: V(x, END, z)
+    a.surface(f, outline, "paint", holes=[gate], step=(99, 99), isl="end", flip=True)
+    # The gangway: a dark frame, the two leaves of the sliding door set back, a bridge plate
+    a.rim(f, gate, U, 0.30, tint=DARK, flip=True)
+    a.add([V(0.56, END - 0.30, CUT[1]), V(-0.56, END - 0.30, CUT[1]), V(-0.56, END - 0.30, 3.30), V(0.56, END - 0.30, 3.30)], U, tint=(0.33, 0.34, 0.35))
+    a.box((-0.008, END - 0.30, CUT[1]), (0.008, END - 0.292, 3.30), U, tint=BLACK, skip="-y")
+    for s in (-1, 1):
+        a.prism(rect(-0.15, 2.05, 0.15, 2.95, 0.06, 2), U, (s * 0.28, END - 0.30, 0), (-1, 0, 0), (0, 0, 1), 0.006, tint=BLACK, back=False)
+    # Rubber bulges: thick tubes beside and above the door
+    r = 0.105
+    y = LENGTH / 2 - r + 0.004
+    path = [(-0.70, y, CUT[1] - 0.02), (-0.70, y, 3.22), (-0.62, y, 3.38), (-0.45, y, 3.45), (0.45, y, 3.45), (0.62, y, 3.38), (0.70, y, 3.22), (0.70, y, CUT[1] - 0.02)]
+    a.tube(path, r, "rubber", 10)
+    a.box((-0.62, END - 0.02, CUT[1] - 0.05), (0.62, LENGTH / 2 - 0.01, CUT[1] + 0.02), U, tint=GREY)
+    # Lamps for the tail signal, and the holder above them
+    for s in (-1, 1):
+        a.lathe([(0.085, 0), (0.085, 0.03), (0.072, 0.036)], U, (s * 1.02, END, 1.72), (0, 1, 0), 16, 30, tint=GREY)
+        a.lathe([(0.072, 0.030), (0.05, 0.042), (0, 0.047)], "light_tail", (s * 1.02, END, 1.72), (0, 1, 0), 16, 60)
+        a.box((s * 1.02 - 0.05, END, 1.92), (s * 1.02 + 0.05, END + 0.02, 2.0), U, tint=GREY)
+        # Handrails for the shunter
+        a.tube([(s * 1.24, END, 1.40), (s * 1.24, END + 0.06, 1.44), (s * 1.24, END + 0.06, 1.86), (s * 1.24, END, 1.90)], 0.012, U, 6, caps=False, tint=GREY)
+        # Cables for the heating and the control of the train
+        a.box((s * 0.93 - 0.06, END - 0.05, 1.26), (s * 0.93 + 0.06, END + 0.05, 1.38), U, tint=GREY)
+    m.extend(a, None if e > 0 else TURN)
+
+
+# ---- What closes the body
+
+def floor(m, y0, y1, z=SOLE):
+    """The underside of the body."""
+    x = HALF - 0.03
+    m.add([V(-x, y0, z), V(-x, y1, z), V(x, y1, z), V(x, y0, z)], U, tint=DARK)
+
+
+def low_edge(y0, y1):
+    """The lower edge of the wall between y0 and y1: low at the doors, high above the bogies, low between them."""
+    way = [(-99, APRON), (-APRON_END, APRON), (-APRON_END, SOLE), (-BAY, SOLE), (-BAY + 0.30, SKIRT), (BAY - 0.30, SKIRT), (BAY, SOLE), (APRON_END, SOLE), (APRON_END, APRON), (99, APRON)]
+    at = lambda y: float(np.interp(y, [p[0] for p in way], [p[1] for p in way]))
+    inner = [p for p in way if y0 + 1e-6 < p[0] < y1 - 1e-6]
+    return [(y0, at(y0))] + inner + [(y1, at(y1))]
+
+
+def closing(m):
+    """Behind the lower edge: the inner side of the skirts, so that nobody looks into the body, seen from below."""
+    for s in (-1, 1):
+        line = low_edge(-TAPER, TAPER)
+        for p, q in zip(line, line[1:]):
+            w = [V(s * HALF, *p), V(s * HALF, *q), V(s * (HALF - 0.10), *q), V(s * (HALF - 0.10), *p)]
+            n = newell(np.array(w))
+            # They look down, or towards the bogie
+            good = n[2] < -1e-9 if abs(n[2]) > 1e-9 else n[1] * (9.5 - abs(p[0])) * math.copysign(1, p[0]) > 0
+            m.add(w if good else w[::-1], U, tint=GREY)
