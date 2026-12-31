@@ -202,17 +202,25 @@ def drops(n=1024):
     return tone, rough, metal, _normals(*_add(_slopes(h * 0.0013, metre / n), _bumps(s, 3.5, 34, 0.03)))
 
 
-def ribs(n=512):
-    """Cloth of the seats: ribs lengthwise, woven across, rubbed and faded in places."""
-    s = (n, n)
+def squares(n=1024):
+    """The cloth of the seats: dark blue, woven, with small squares and dashes in red, green and light blue scattered over it."""
+    s, r = (n, n), np.random.default_rng(45)
     y, x = (np.mgrid[0:n, 0:n] + 0.5) / n
-    wave = 0.5 + 0.5 * np.cos(2 * math.pi * 32 * x + 0.35 * grain(s, 40, 41))
-    yarn = 0.5 + 0.5 * np.cos(2 * math.pi * 86 * y + math.pi * np.floor(64 * x))
-    fuzz, worn = grain(s, 2.8, 42), grain(s, 110, 43)
-    h = 0.0006 * np.sqrt(wave) + 0.00016 * yarn * wave + 0.00004 * fuzz
-    tone = (0.50 + 0.55 * wave) * (0.86 + 0.20 * yarn) * (1 + 0.10 * fuzz + 0.08 * worn)
-    a, b = _slopes(h, 0.10 / n)
-    return tone, 0.93 + 0.03 * fuzz, None, _normals(a * 0.55, b * 0.55)
+    yarn = 0.5 + 0.25 * np.cos(2 * math.pi * 128 * x) + 0.25 * np.cos(2 * math.pi * 128 * y + math.pi * np.floor(256 * x))
+    fuzz, worn = grain(s, 2.6, 46), grain(s, 170, 47)
+    colour = np.ones((n, n, 3)) * np.array([0.022, 0.024, 0.115])
+    cells = 16
+    for i in range(cells):
+        for j in range(cells):
+            kind = r.integers(0, 6)
+            c = np.array([(0.34, 0.05, 0.10), (0.06, 0.30, 0.24), (0.12, 0.26, 0.62), (0.30, 0.12, 0.42), (0.06, 0.30, 0.24), (0.10, 0.11, 0.38)][kind])
+            w, h = ((0.011, 0.011), (0.015, 0.007), (0.007, 0.013))[r.integers(0, 3)]
+            cx, cy = (i + 0.5 + r.uniform(-0.25, 0.25)) / cells, (j + 0.5 + r.uniform(-0.25, 0.25)) / cells
+            inside = np.clip((w - abs((x - cx + 0.5) % 1 - 0.5)) * n / 2 + 0.5, 0, 1) * np.clip((h - abs((y - cy + 0.5) % 1 - 0.5)) * n / 2 + 0.5, 0, 1)
+            colour += (c - colour) * (inside * 0.9)[..., None]
+    tone = colour * ((0.72 + 0.42 * yarn) * (1 + 0.10 * fuzz + 0.06 * worn))[..., None]
+    a, b = _slopes(0.00016 * yarn + 0.00003 * fuzz, 0.24 / n)
+    return tone, 0.93 + 0.03 * fuzz, None, _normals(a * 0.6, b * 0.6)
 
 
 def holes(n=256):
@@ -223,7 +231,7 @@ def holes(n=256):
     return 1 - 0.96 * open_, 0.5 + 0.4 * open_, None, _normals(*_slopes(-0.0002 * open_, 0.096 / n))
 
 
-FINE = {"moulded": moulded, "flakes": flakes, "speckled": speckled, "drops": drops, "ribs": ribs, "holes": holes}
+FINE = {"moulded": moulded, "flakes": flakes, "speckled": speckled, "drops": drops, "squares": squares, "holes": holes}
 
 
 def mesh():

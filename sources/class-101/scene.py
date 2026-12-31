@@ -17,10 +17,20 @@ MATERIALS = {
     "light_head": ((0.80, 0.80, 0.76), 0.10, 0.0, 1),
     "light_full": ((0.72, 0.52, 0.16), 0.12, 0.0, 1),
     "interior": ((0.17, 0.175, 0.18), 0.8, 0.0, 1),
+    # The cab: painted walls, the blue-grey tube, dark sheet, floor, plate with raised drops, cloth, sheet with holes
+    "cab_wall": ((0.400, 0.520, 0.540), 0.5, 0.0, 1),
+    "cab_tube": ((0.150, 0.195, 0.255), 0.4, 0.0, 1),
+    "cab_dark": ((0.030, 0.030, 0.032), 0.6, 0.0, 1),
+    "cab_floor": ((0.075, 0.068, 0.060), 0.6, 0.0, 1),
+    "cab_drops": ((0.50, 0.495, 0.48), 0.35, 1.0, 1),
+    "cab_cloth": ((0.770, 0.770, 0.770), 0.95, 0.0, 1),
+    "cab_holes": ((0.400, 0.480, 0.500), 0.5, 0.0, 1),
+    "cab_panel": ((0.05, 0.05, 0.05), 0.5, 0.0, 1),
+    "screen": ((0.01, 0.01, 0.012), 0.25, 0.0, 1),
 }
 
-# Fine textures that repeat: which one, and how many metres of the surface it shows. Filled by the cab.
-TILED = {}
+# Fine textures that repeat: which one, and how many metres of the surface it shows
+TILED = {"cab_wall": ("moulded", 0.5), "cab_tube": ("moulded", 0.5), "cab_dark": ("moulded", 0.5), "cab_floor": ("speckled", 0.5), "cab_drops": ("drops", 0.24), "cab_cloth": ("squares", 0.24), "cab_holes": ("holes", 0.096)}
 
 
 def material(name):

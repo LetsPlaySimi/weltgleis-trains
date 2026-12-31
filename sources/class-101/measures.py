@@ -36,3 +36,19 @@ APRON_EDGE = [(-8.490, 1.335), (-8.520, 1.22), (-8.490, 1.08), (-8.440, 0.95), (
 
 DOOR = (-7.010, 1.60, -6.345, 3.275)  # [5] y, z, y, z
 RAILS = (-7.070, -6.285)  # [5]
+
+# ---- The cab. [6] A still picture of "Cab Ride Hamburg Hbf to Hamburg Altona BR 101 NJ 470.webm" on Wikimedia Commons, taken from the seat of
+# the driver. Its camera was calculated back from the edges of the windscreens, and the two screens of 10.4 inches in it gave the scale; the
+# round instruments then came out as 145 mm, and the usual size is 144. In the plan u is to the right of the driver (-x), v forwards (-y).
+FLOOR = 1.62  # the sill of the door [5]
+BACK = -6.06  # the wall to the machine room
+CEILING = 3.64
+IN = 0.045  # thickness of the wall
+DESK = 2.49  # [6] height of the desk
+EYE = (-0.62, -7.36, 2.93)
+# The foot of the panels behind the desk from left to right, [6]
+L0, L1, R1, R0 = (-0.200, 7.800), (0.400, 8.250), (0.835, 8.260), (1.335, 7.999)
+RISE, LEAN = 0.254, 0.159  # [6] how high the panels are, and how far they lean away
+SILL = 2.590  # [6] the ledge below the windscreens
+# The front edge of the desk from left to right, [6]
+FRONT_EDGE = [(-1.300, 7.625), (-0.900, 7.610), (-0.400, 7.590), (-0.100, 7.585), (0.060, 7.600), (0.200, 7.665), (0.330, 7.765), (0.420, 7.800), (0.600, 7.815), (0.790, 7.812), (0.880, 7.785), (0.975, 7.700), (1.070, 7.640), (1.200, 7.610), (1.340, 7.600)]
