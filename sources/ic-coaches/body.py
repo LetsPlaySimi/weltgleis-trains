@@ -7,6 +7,7 @@ from shapes import *
 U = "underframe"
 GREY, DARK, BLACK = (0.075, 0.077, 0.080), (0.035, 0.036, 0.038), (0.012, 0.012, 0.013)
 FRAME_TINT, LIGHT = (0.30, 0.31, 0.32, 0.6), (0.52, 0.53, 0.53)
+WHITE = (0.72, 0.72, 0.70)
 ROUND = 0.10  # radius of the corners of the body
 
 # ---- The cross-section: from the upper edge of the wall to the middle of the roof
@@ -142,6 +143,36 @@ def wall(m, s, y0, y1, holes, door=None):
         for w, options in holes:
             if y0 < np.mean([p[0] for p in w]) <= y1:
                 pane(a, f, w, **options)
+
+    on(m, s, build)
+
+
+def display(m, s, y):
+    """The screen that shows where the train goes: black behind glass in a white frame screwed onto the wall [3]."""
+    f = lambda a, b: V(HALF, a, b)
+
+    def build(a):
+        line = rect(y - 0.31, 1.25, y + 0.31, 1.68, 0.02, 2)
+        glass = inset(line, 0.055)
+        a.surface(offset_x(f, 0.014), line, U, holes=[glass], step=(9, 9), tint=WHITE)
+        a.rim(offset_x(f, 0.014), line, U, 0.016, tint=WHITE, inward=False)
+        a.surface(offset_x(f, 0.006), glass, "rubber", step=(9, 9))
+        a.rim(offset_x(f, 0.014), glass, "rubber", 0.008)
+
+    on(m, s, build)
+
+
+def board(m, s, y):
+    """The frame for a board with the names of the stations, empty [3]."""
+    f = lambda a, b: V(HALF, a, b)
+
+    def build(a):
+        line = rect(y - 0.64, 1.12, y + 0.64, 1.51, 0.05, 2)
+        edge, inner = inset(line, 0.012), inset(line, 0.034)
+        a.surface(offset_x(f, 0.006), line, "rubber", holes=[edge], step=(9, 9))
+        a.rim(offset_x(f, 0.006), line, "rubber", 0.008, inward=False)
+        a.surface(offset_x(f, 0.008), edge, U, holes=[inner], step=(9, 9), tint=LIGHT)
+        a.surface(offset_x(f, 0.004), inner, U, step=(9, 9), tint=(0.30, 0.30, 0.29))
 
     on(m, s, build)
 

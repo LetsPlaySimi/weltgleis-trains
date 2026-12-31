@@ -41,6 +41,7 @@ def open_coach():
         body.skirt(m, s, -BAY, BAY, 0.28, 0.28, ((-0.35, 0.45), (0.75, 1.55), (3.0, 3.5)) if s > 0 else ((-1.9, -1.1), (1.0, 1.8)))
         for e in (-1, 1):
             body.end_wall_side(m, s, e)
+        body.display(m, s, 10.2 * s)  # [3] on the right side, an estimate on the left side
     body.bulkheads(m, -BAY, BAY)
     for e in (-1, 1):
         body.end(m, e)
@@ -132,6 +133,8 @@ def driving_trailer():
         body.wall(m, s, 0.0, TAPER, holes)
         body.skirt(m, s, SIDE_DOOR[2], BAY, 0.0, 0.28, ((-0.6, 0.0), (0.4, 1.0), (1.3, 1.9), (3.9, 4.6), (4.8, 5.5)) if s > 0 else ((1.4, 2.0), (2.3, 2.9)), low=SKIRT + 0.02)
         body.end_wall_side(m, s, 1)
+        body.display(m, s, 10.42 if s > 0 else 10.2)  # [3] on the left side, an estimate on the right side
+        body.board(m, s, TRAILER_FIRST + 2 * WINDOW_PITCH)
         body.on(m, s, lambda a: body.entrance(a, lambda y, z: V(HALF, y, z), lambda y: y, SIDE_DOOR, SIDE_DOOR_WINDOW))
         # The post between bogie and door
         body.on(m, s, lambda a: a.box((HALF - 0.12, -7.13, 0.42), (HALF - 0.01, SIDE_DOOR[0], SOLE), body.U, 0.012, tint=body.GREY))
