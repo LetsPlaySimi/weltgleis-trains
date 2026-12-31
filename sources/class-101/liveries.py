@@ -3,16 +3,18 @@
 blender --background --factory-startup --python-exit-code 1 --python liveries.py -- ../../vehicles/class-101/liveries [id]
 
 The railway is invented, and so are its sign and the numbers. The division of the colours follows real locomotives (see README.md), but no logo
-and no lettering is copied, and the small trains on the anniversary locomotive are drawings of our own. The writing is in Inter, the font that comes
+and no lettering is copied, and the small trains on the anniversary locomotive are drawn from models of our own, see small-trains/. The writing is in Inter, the font that comes
 with Blender (SIL Open Font License).
 """
+import math
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), "small-trains")]
 import bpy
 import numpy as np
 import body
+import frame as small
 import sheet
 from measures import *
 from sheet import SCALE, View
@@ -209,13 +211,15 @@ def anniversary():
     p.body(BEIGE, old)
     wine = lambda y, z: np.maximum(np.abs(y) + APRON_END - 0.004, z - SOLE)
     p.side(lambda y, z: np.minimum(np.minimum(1.840 - z, wine(y, z)), y), WINE)
-    p.side(lambda y, z: np.minimum(np.minimum(z - 1.905, 1.935 - z), y), WINE)
+    p.side(lambda y, z: np.minimum(np.minimum(z - 1.905, 1.935 - z), y - 7.12), WINE)  # only as far as the door
     edge = lambda z: -np.interp(z, *zip(*[(q[1], q[0]) for q in body.side_line()])).astype(np.float32)
-    p.side(lambda y, z: np.minimum(np.minimum(np.minimum(z - 1.700, 1.940 - z), edge(z) - np.abs(y)), -y), RED)
-    # The round field in the middle, cut off by the roof, with a light rim
+    p.side(lambda y, z: np.minimum(np.minimum(np.minimum(z - 1.772, 2.020 - z), edge(z) - np.abs(y)), -y), RED)
+    small_trains(p)
+    # The round field in the middle, cut off by the roof, with a light rim. It covers the tails of the inner trains.
     disc = lambda r: lambda y, z: np.minimum(np.minimum(r - np.hypot(y, z - 3.03), WALL - z), z - SOLE)
-    p.side(disc(1.590), BEIGE)
-    p.side(disc(1.555), WINE)
+    p.side(lambda y, z: np.minimum(disc(1.895)(y, z), y), BEIGE)
+    p.side(lambda y, z: np.minimum(disc(1.895)(y, z), -y), PALE)
+    p.side(disc(1.865), WINE)
     p.front(lambda x, z: np.ones(1), PALE, (0,))
     p.front(lambda x, z: np.ones(1), BEIGE, (1,))
     p.front(lambda x, z: 1.840 - z, WINE, (1,))
@@ -223,13 +227,9 @@ def anniversary():
     cream = tone("#ecd9ae")
 
     def writing(v, s):
-        broad(v, "55", -0.52, 2.42, 0.98, cream, lean=0.12)
-        broad(v, "Jahre", 0.66, 2.42, 0.46, cream, lean=0.12, bold=0.014)
-        broad(v, "IC", 0.36, 1.78, 0.68, cream, lean=0.12)
-        # Three trains of then and three of today, each looking to its own end
-        for kinds, end in ((THEN, 1), (TODAY, -1)):
-            for i in (2, 1, 0):
-                little_train(v, end * s * (4.90 - 1.02 * i), 2.16, 1.0, end * s, kinds[i])
+        broad(v, "55", -0.75, 2.24, 1.27, cream, lean=0.12)
+        broad(v, "Jahre", 0.88, 2.42, 0.48, cream, lean=0.12, bold=0.014)
+        broad(v, "IC", 0.40, 1.68, 0.66, cream, lean=0.12)
         sign(v, -s * 7.62, 2.10, 0.17, tone(RED))
 
     p.both_sides(writing)
@@ -241,80 +241,32 @@ def anniversary():
     return p
 
 
-# ---- The small trains on the anniversary locomotive. They are drawings of our own of kinds of trains, not of certain photos or signs.
-
-BLACK, GLASS = "#17191c", "#2a3138"
-THEN = [
-    dict(body=BEIGE, low=WINE, step=0.34, roof="#8d8f90", top=0.80, nose="round", screen=[(0.07, 0.50), (0.93, 0.50), (0.86, 0.72), (0.14, 0.72)], post=True, lamps=[(0.18, 0.24), (0.82, 0.24), (0.5, 0.82)], grille=True),
-    dict(body="#a3202c", low="#a3202c", step=0.0, roof="#6d7276", top=0.80, nose="box", screen=[(0.08, 0.52), (0.92, 0.52), (0.88, 0.78), (0.12, 0.78)], post=True, lamps=[(0.18, 0.20), (0.82, 0.20), (0.5, 0.88)], bar=(0.30, 0.40)),
-    dict(body=RED, low=RED, step=0.0, roof="#8b9094", top=0.80, nose="slant", screen=[(0.05, 0.50), (0.95, 0.50), (0.88, 0.80), (0.12, 0.80)], post=True, lamps=[(0.16, 0.18), (0.84, 0.18), (0.5, 0.45)], bar=(0.28, 0.37)),
-]
-TODAY = [
-    dict(body="#e6e8e7", low="#e6e8e7", step=0.0, roof="#a4a9ac", top=0.80, nose="round", screen=[(0.12, 0.46), (0.88, 0.46), (0.76, 0.80), (0.24, 0.80)], lamps=[(0.16, 0.22), (0.84, 0.22)], stripe=(0.27, 0.36), windows=[(0.48, 0.66)]),
-    dict(body="#e6e8e7", low="#e6e8e7", step=0.0, roof="#a4a9ac", top=0.94, nose="slant", screen=[(0.10, 0.44), (0.90, 0.44), (0.80, 0.80), (0.20, 0.80)], lamps=[(0.14, 0.20), (0.86, 0.20), (0.5, 0.88)], stripe=(0.40, 0.47), windows=[(0.20, 0.34), (0.58, 0.74)]),
-    dict(body="#e6e8e7", low="#e6e8e7", step=0.0, roof="#a4a9ac", top=0.94, nose="box", screen=[(0.04, 0.38), (0.96, 0.38), (0.92, 0.90), (0.08, 0.90)], lamps=[(0.12, 0.24), (0.88, 0.24)], stripe=(0.13, 0.20), windows=[(0.24, 0.38), (0.58, 0.74)]),
-]
-
-
-def little_train(v, u, z, size, to, k):
-    """A train seen from ahead and beside it, with its front towards `to` (-1 left, 1 right). (u, z) is below its front edge."""
-    top, wide = k["top"], 0.46
-    lean = {"round": 0.06, "slant": 0.08, "box": 0.015}[k["nose"]]
-    at = lambda a, b: (u + to * a * size, z + b * size)
-    # The front goes from a = 0 (its outer edge) back to -wide; the side from there further back, getting smaller.
-    face = lambda s, h: at(0.0 - wide * s - lean * h * (1 - 0.5 * s) - 0.0, 0.10 * (1 - h) * 0 + h * top * (1.0 - 0.02 * abs(2 * s - 1)) + 0.03 * (1 - s) * (1 - 2 * h))
-    far, small = 1.02, 0.66
-    side = lambda t, h: at(-wide - lean * h * 0.5 - (far - wide - lean * h * 0.5) * t, (h * top - 0.03 * 0) * (1 - (1 - small) * t) + 0.20 * t * top)
-    quad = lambda f, a, b, c, d, colour: v.fill([f(a, b), f(c, b), f(c, d), f(a, d)], tone(colour) if isinstance(colour, str) else colour)
-    shade = lambda c, f: tuple(float(q) for q in np.clip(rgb(c) * f, 0, 1))
-    # Shadow on the ground, bogies, and the dark below the side
-    v.fill([at(0.02, -0.035), at(-wide, -0.055), at(-far, 0.125), at(-far, 0.17), at(0.0, 0.03)], (0.30, 0.27, 0.24))
-    quad(side, 0, -0.045, 1, 0.10, BLACK)
-    # Side
-    quad(side, 0, 0.05, 1, 0.94, shade(k["body"], 0.86))
-    if k["step"]:
-        quad(side, 0, 0.05, 1, k["step"], shade(k["low"], 0.86))
-    quad(side, 0, 0.90, 1, 1.0, shade(k["roof"], 0.95))
-    if "stripe" in k:
-        quad(side, 0, k["stripe"][0], 1, k["stripe"][1], shade(RED, 0.92))
-    for low, high in k.get("windows", []):
-        for i in range(6):
-            a = 0.14 + 0.86 * (i / 6) ** 0.86
-            quad(side, a, low, a + 0.105 * (1 - 0.35 * i / 6), high, GLASS)
-    if "windows" not in k:
-        quad(side, 0.05, 0.55, 0.16, 0.78, GLASS)
-        for i in range(4):
-            quad(side, 0.34 + 0.15 * i, 0.60, 0.44 + 0.15 * i, 0.76, shade(k["body"], 0.55))
-        # Its current collector
-        v.stroke([side(0.34, 1.0), side(0.50, 1.18), side(0.38, 1.30)], 0.014 * size, (0.13, 0.13, 0.14))
-        v.stroke([side(0.30, 1.30), side(0.47, 1.30)], 0.018 * size, (0.13, 0.13, 0.14))
-    # Front, with rounded corners for the round ones
-    c = {"round": 0.16, "slant": 0.05, "box": 0.04}[k["nose"]]
-    line = [(0.0, 0.05), (1.0, 0.05), (1.0, 1 - c), (1 - 0.35 * c, 1 - 0.3 * c), (1 - 1.1 * c, 1.0), (1.1 * c, 1.0), (0.35 * c, 1 - 0.3 * c), (0.0, 1 - c)]
-    v.fill([face(*q) for q in line], tone(k["body"]))
-    if k["step"]:
-        quad(face, 0.0, 0.05, 1.0, k["step"], k["low"])
-    if "stripe" in k:
-        quad(face, 0.0, k["stripe"][0], 1.0, k["stripe"][1], RED)
-    if "bar" in k:
-        for a in (0.08, 0.62):
-            quad(face, a, k["bar"][0], a + 0.30, k["bar"][1], "#e9eae8")
-    if k.get("grille"):
-        for i in range(3):
-            quad(face, 0.30, 0.125 + 0.05 * i, 0.70, 0.150 + 0.05 * i, shade(WINE, 0.45))
-    v.fill([face(*q) for q in k["screen"]], tone(GLASS))
-    (a0, b0), (a1, _), (a2, b2), (a3, _) = k["screen"]
-    v.fill([face(a0 + 0.05, b0 + 0.05), face(a0 + 0.22, b0 + 0.05), face(a3 + 0.16, b2 - 0.04), face(a3 + 0.05, b2 - 0.04)], (0.33, 0.39, 0.44))
-    if k.get("post"):
-        v.stroke([face(0.5, b0), face(0.5, b2)], 0.016 * size, tone(k["body"]))
-    for a, b in k["lamps"]:
-        v.disc(*face(a, b), 0.030 * size, (0.12, 0.12, 0.13))
-        v.disc(*face(a, b), 0.021 * size, (1.0, 0.97, 0.84))
-    # Buffers and the plough
-    quad(face, 0.06, -0.045, 0.94, 0.055, BLACK)
-    for a in (0.17, 0.83):
-        v.disc(*face(a, 0.045), 0.030 * size, (0.33, 0.34, 0.35))
-    v.stroke([face(1.0, 0.05), face(1.0, 1 - c)], 0.007 * size, shade(k["body"], 0.70))
+def small_trains(p):
+    """The six trains, drawn from 3D models by the scripts in small-trains/, whose pictures are in small-trains/pictures. The train of the middle covers the
+    tail of the outer one, and the inner one that of the middle."""
+    folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), "small-trains", "pictures")
+    for image, _, s, row in p.sides:
+        for name in ("class_103", "class_120", "class_101", "ic2_kiss", "ic2_trailer", "ic_trailer"):
+            u0, z0, u1, z1 = small.WINDOWS[name]
+            i = bpy.data.images.load(os.path.join(folder, f"{name}-{'left' if s > 0 else 'right'}.png"))
+            w, h = i.size
+            a = np.empty(w * h * 4, np.float32)
+            i.pixels.foreach_get(a)
+            a = a.reshape(h, w, 4)[::-1]
+            bpy.data.images.remove(i)
+            if s > 0:
+                u0, u1 = -u1, -u0
+            # Every pixel of the texture is the mean of 4 x 4 places in the picture.
+            n = 4
+            x0, x1 = math.ceil(MIDDLE + u0 * SIDE_SCALE), math.floor(MIDDLE + u1 * SIDE_SCALE)
+            y0, y1 = math.ceil((HIGHEST - z1) * SIDE_SCALE), math.floor((HIGHEST - z0) * SIDE_SCALE)
+            x = ((np.arange(x0 * n, x1 * n) + 0.5) / n - MIDDLE) / SIDE_SCALE - u0
+            y = z1 - HIGHEST + (np.arange(y0 * n, y1 * n) + 0.5) / n / SIDE_SCALE
+            b = a[np.clip(y * small.SCALE, 0, h - 1).astype(int)][:, np.clip(x * small.SCALE, 0, w - 1).astype(int)]
+            b[..., :3] *= b[..., 3:]
+            b = b.reshape(y1 - y0, n, x1 - x0, n, 4).mean((1, 3))
+            here = image[y0:y1, x0:x1]
+            here += b[..., :3] - here * b[..., 3:]
 
 
 LIVERIES = {"wb-traffic-red": traffic_red, "wb-intercity": intercity, "wb-55-years-ic": anniversary}

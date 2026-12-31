@@ -20,6 +20,7 @@ This takes about five minutes; with `quick` at the end a few seconds, but withou
 | `cab.py` | The desk of the driver with its instruments, levers and displays. The cab at the rear is a copy |
 | `room.py` | The room around it: lining, doors, side panels, the wall behind the driver, seats |
 | `liveries.py` | Paints `textures/paint.png` of the three liveries |
+| `small-trains/` | The six trains on the livery `wb-55-years-ic`, see below |
 | `kit.py` | Tools for the cab: places on slanted panels, buttons, screws, handles, cushions; mostly those of the class 193 |
 | `displays.py` | Writes `cab.json`: what the controls do, what instruments and displays show, with the German texts |
 | `textures.py` | Where everything is in `paint.png`, shadows, repeating textures |
@@ -72,6 +73,33 @@ follows real locomotives. The railway WB, its sign and the numbers are invented;
 | --- | --- | --- |
 | `wb-traffic-red` | The usual red, "101 009 Intercity.jpg" and "101 001-6 E-Lok.jpg" on Wikimedia Commons | Sign and number |
 | `wb-intercity` | 101 013, painted in 2021 like the coaches of the Intercity trains: [photo](http://www.ulmereisenbahnen.de/fotos/101-110_101-013_2026-10-10_OerlingerTal_IC1971.htm) of its rear end. The frame is light, only the skirt and the lower part of the aprons are dark | Signs on side and front, their places are estimates |
-| `wb-55-years-ic` | 101 110, painted in 2026 for 55 years of Intercity trains: the same page, and pictures of models of it | "IC" for the whole word, no signs of sponsors, and the six small trains are simple drawings of our own |
+| `wb-55-years-ic` | 101 110, painted in 2026 for 55 years of Intercity trains: the same page, and pictures of models of it | "IC" for the whole word, no signs of sponsors, and the six small trains are drawn from models of our own |
+
+### The small trains
+
+The real locomotive shows three trains of then and three of today on each side, one side being the mirror image of the other. They are the same as
+on its livery for 50 years (2021 to 2026), of which there are more photos.
+
+| Script | Train | Model |
+| --- | --- | --- |
+| `class_103.py` | Class 103 in beige and wine red, the locomotive of the first Intercity trains | made here, only what is seen |
+| `class_120.py` | Class 120 in orient red with the white bib, from 1987 on | made here, only what is seen |
+| `class_101.py` | Class 101 in traffic red | `vehicles/class-101` |
+| `ic_trailer.py` | Driving trailer of the Intercity 1 coaches | `vehicles/ic-driving-trailer` |
+| `ic2_trailer.py` | Driving trailer of the double-deck Intercity 2 | `vehicles/intercity-2-driving-trailer` |
+| `ic2_kiss.py` | Intercity 2 by Stadler, the multiple unit "KISS" | made here, only what is seen |
+
+Each script makes the model and calls `frame.py`, which has the light, the lines and the camera for all of them. The camera is calculated from places on
+the model and from where they are on the wall, measured in a straightened picture of the livery. No picture of the real livery is used otherwise.
+
+```bash
+cd small-trains
+for t in class_103 class_120 class_101 ic_trailer ic2_trailer ic2_kiss; do
+    blender --background --factory-startup --python-exit-code 1 --python $t.py -- pictures
+done
+```
+
+This draws the twelve pictures again that `liveries.py` puts on the locomotive: with twice as many pixels as its texture has, and one for each side, so
+that numbers and signs can be read on both.
 
 The shades are estimates by eye. The roof is painted darker than it looks on photos, because the sun of the game makes it lighter.
