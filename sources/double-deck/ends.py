@@ -6,6 +6,7 @@ from shapes import *
 from shell import ALU, BLACK, DARK, GREY, STEEL, U
 
 CAST = (0.055, 0.056, 0.058)
+GREEN, WHITE = (0.05, 0.30, 0.08), (0.5, 0.5, 0.47)
 RED, YELLOW, ORANGE = (0.55, 0.02, 0.015), (0.70, 0.40, 0.01), (0.75, 0.22, 0.01)
 HIGH, WIDTH = 1.06, 0.875  # places of the buffers: standard for the gauge of 1.435 m
 
@@ -143,6 +144,15 @@ def boxes(m, s):
             m.lathe([(0, 0), (r * 0.7, 0.01), (r, 0.08), (r, 2.12), (r * 0.7, 2.19), (0, 2.20)], U, (-1.10, y, 0.62), (1, 0, 0), 16, 40, tint=GREY)
             for x in (-0.7, 0.7):
                 m.box((x - 0.02, y - r - 0.01, 0.62), (x + 0.02, y + r + 0.01, SOLE), U, tint=DARK)
+        # Beside them the levers of the brake with its signs, red or green, and a handle [4]
+        for x in (-1, 1):
+            a, b = sorted((x * 1.18, x * 1.315))
+            m.box((a, -12.36, 0.765), (b, -11.77, 0.965), U, 0.008, tint=GREY)
+            a, b = sorted((x * 1.315, x * 1.322))
+            m.box((a, -12.34, 0.78), (b, -12.13, 0.955), U, tint=DARK)
+            for y, z, c in ((-12.19, 0.905, GREEN), (-12.28, 0.905, WHITE), (-12.235, 0.825, RED)):
+                m.lathe([(0.022, 0), (0.022, 0.005), (0, 0.005)], U, (x * 1.322, y, z), (x, 0, 0), 10, tint=c)
+            m.lathe([(0.026, 0), (0.026, 0.02), (0.012, 0.024), (0, 0.024)], U, (x * 1.315, -11.98, 0.865), (x, 0, 0), 10, tint=ALU)
     # Pipes along the coach above the bogie
     for x, z, r in ((0.95, 0.93, 0.02), (0.88, 0.94, 0.014), (-0.95, 0.93, 0.02)):
         y0, y1 = sorted((s * 8.3, s * 12.9))

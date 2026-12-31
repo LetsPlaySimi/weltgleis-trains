@@ -87,7 +87,8 @@ LAMP = [(-0.155, 4.045), (-0.115, 3.825), (0.115, 3.825), (0.155, 4.045)]
 CUT = 0.56  # between the front and the cheeks in the texture
 
 # The window beside the driver: y, z
-SIDE_WINDOW = [(-11.02, 2.375), (-11.02, 3.055), (-11.50, 3.055), (-11.66, 3.02), (-11.84, 2.90), (-11.98, 2.74), (-12.09, 2.55), (-12.19, 2.30), (-12.225, 2.195)]
+_arch = spline([(-11.46, 3.055), (-11.66, 3.020), (-11.84, 2.900), (-11.98, 2.740), (-12.09, 2.550), (-12.19, 2.300), (-12.225, 2.195)])
+SIDE_WINDOW = [(-11.02, 2.375), (-11.02, 3.055)] + [tuple(_arch(t)) for t in np.linspace(0, 1, 15)]
 BAR = -11.60  # between its two panes
 
 
@@ -102,7 +103,7 @@ def on_side(points, step=0.08):
 
 def smaller(d):
     """The window beside the driver, d inside its edge."""
-    return on_side(rounded(inset(SIDE_WINDOW, d), [max(0.03 - d, 0.008), max(0.03 - d, 0.008)] + [0.04] * 6 + [0.02], 2)[::1])
+    return on_side(rounded(inset(SIDE_WINDOW, d), [max(0.03 - d, 0.008)] * 2 + [0] * 14 + [0.02], 2))
 
 
 def cheek_line(z0, z1, n=26):
