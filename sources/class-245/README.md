@@ -6,6 +6,7 @@ The model is not drawn by hand: these scripts for Blender 5.1 make it. They need
 blender --background --factory-startup --python-exit-code 1 --python build.py -- /tmp/class-245
 cp /tmp/class-245/model.glb ../../vehicles/class-245/
 python3 displays.py ../../vehicles/class-245/cab.json
+blender --background --factory-startup --python-exit-code 1 --python liveries.py -- ../../vehicles/class-245/liveries
 ```
 
 This takes about five minutes; with `quick` at the end some 20 seconds, but without textures. The folder then also has `class-245.blend` to look at.
@@ -18,6 +19,7 @@ This takes about five minutes; with `quick` at the end some 20 seconds, but with
 | `ends.py` | Buffers, coupling, hoses, steps, what hangs under the floor with the fuel tank |
 | `bogie.py` | Bogie and wheelset |
 | `textures.py` | Where everything is in `paint.png`, shadows, the mesh of the inlets |
+| `liveries.py` | Paints `textures/paint.png` of each livery |
 | `scene.py` | Materials and Blender objects |
 | `shapes.py` | Surfaces with holes, tubes, springs and so on |
 | `cab.py` | The desk of the cab with its levers and buttons. The cab at the rear is a copy |
@@ -60,3 +62,14 @@ fields on the displays, but the switches only move and the fields stay empty.
 
 In the real locomotive the levers for traction and brake spring back to a middle position and raise or lower a value. Here their place is the
 value, as everywhere in the game, so the signs beside them show wedges instead of `+`, `const` and `-`.
+
+`cab.py` moves everything that would stick out through the skin back behind it, and stops when a part is far outside.
+
+## The liveries
+
+`wb-traffic-red` belongs to the invented railway WB, as for the class 193. `kuestentakt` is an invented network of trains at the coast; the
+division of its colours follows locomotives in Schleswig-Holstein, but name, sign and slogan are made up. The numbers 245 061 and 245 261
+are invented, too. A web search found no railway called Küstentakt; trademarks were not checked.
+
+The meshes in front of the inlets are part of `paint.png`, so that they have the colour of the wall: `grilles` in `textures.py` draws them
+over every livery.
