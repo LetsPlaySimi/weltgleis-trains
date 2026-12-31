@@ -34,6 +34,7 @@ def shapes():
     for m in (None, TURN):
         whole.extend(end, m)
     roof.build(whole)
+    ends.under(whole)
     frame, axle = Mesh(), Mesh()
     bogie.frame(frame)
     bogie.wheelset(axle)
@@ -167,7 +168,7 @@ def underframe(o, folder):
     big, fine = textures.clouds(p, 3.0, 1), textures.clouds(p, 22.0, 2)
     low = np.clip((1.25 - p[..., 2]) / 1.1, 0, 1)
     # Brake dust from below, settled dust on what faces up, less on bright paint
-    dust = np.clip((big * 1.5 - 0.35) * (0.15 + 0.60 * low) + np.clip(up, 0, 1) * 0.35 * (0.4 + fine), 0, 0.75)
+    dust = np.clip((big * 1.5 - 0.35) * (0.08 + 0.30 * low) + np.clip(up, 0, 1) * 0.18 * (0.4 + fine), 0, 0.5)
     bright = tint.max(-1)
     dust *= np.clip(1.15 - bright * 1.2, 0.25, 1)
     brown = np.array([0.105, 0.080, 0.060])

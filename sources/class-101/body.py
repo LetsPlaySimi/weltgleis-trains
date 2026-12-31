@@ -199,7 +199,7 @@ def tread(m, a, b, out, wide):
 # ---- The front
 
 WINDOW = (1.03, 2.565, 1.00, 3.475)  # [3], [4] half the width and height of the lower and the upper edge
-POST = 0.028
+POST = 0.030
 TOP_LAMP = (0.150, 2.325, 2.520)  # [4]
 LAMP = (0.555, 1.515, 1.045, 1.755)  # [4]
 FLAP = (0.590, 2.335, 0.960, 2.520)  # [4]
@@ -207,7 +207,7 @@ FLAP = (0.590, 2.335, 0.960, 2.520)  # [4]
 
 def panes():
     w, z0, w1, z1 = WINDOW
-    e = 0.040
+    e = 0.044
     r = [(POST, z0 + e), (w - e, z0 + e), (w1 - e, z1 - e), (POST, z1 - e)]
     return [rounded(r, 0.018, 3), rounded([(-x, z) for x, z in r[::-1]], 0.018, 3)]
 
@@ -237,6 +237,10 @@ def face(m):
     m.rim(rail, frame, "rubber", 0.007, inward=False)
     m.rim(rail, ring, "rubber", 0.007)
     for q in p:
+        # A light strip lies in the seal around each pane [4].
+        o, i = inset(q, -0.019), inset(q, -0.008)
+        m.surface(offset(front, 0.0045), o, "metal", holes=[i], step=(0.5, 0.2))
+        m.rim(offset(front, 0.0045), o, "metal", 0.0045, inward=False)
         m.surface(offset(front, -0.006), q, "glass", step=(0.35, 0.14))
         m.rim(front, q, "rubber", 0.05)
     lamp(m, top, [(0.0, 0.072, "fresnel")])
@@ -290,7 +294,7 @@ def lens(m, c, r, kind):
     """A round lens. "fresnel": in fine rings, for the white light; "spokes": the lens of the red tail light and the full beam, with ribs."""
     ax = V(0, -1, 0)
     m.lathe([(r, -0.004), (r, 0.004), (r - 0.005, 0.005), (r - 0.006, 0.0)], "metal", c, ax, 28, 30)
-    n = 9
+    n = 6
     if kind == "fresnel":
         prof = []
         for i in range(n):
@@ -315,8 +319,8 @@ def side_line():
     return [(p[1], p[2]) for p in NET[:, -1]]
 
 
-STEP = [(-6.880, 1.175, -6.365, 1.375), (-6.880, 0.810, -6.365, 0.990)]  # [3], [4] the steps in the frame and in the skirt
-WINDOW_SIDE = [(-7.900, 2.665), (-7.075, 2.665), (-7.075, 3.275), (-7.455, 3.275)]  # [3] both panes together
+STEP = [(-6.935, 1.175, -6.425, 1.375), (-6.935, 0.815, -6.425, 0.990)]  # [5] the steps in the frame and in the skirt
+WINDOW_SIDE = [(-7.900, 2.665), (-7.120, 2.665), (-7.120, 3.270), (-7.470, 3.270)]  # [5] both panes together
 
 
 def wall(m):
@@ -370,7 +374,7 @@ def window(m, win):
     m.rim(r, win, "rubber", 0.006, inward=False)
     m.rim(r, inset(win, 0.012), "rubber", 0.006)
     m.rim(side, f, "rubber", 0.03)
-    bar = -7.560
+    bar = -7.690  # [5]
     lo = [p for p in f]
     cut = lambda keep: _clip(f, bar, keep)
     behind = offset(side, -0.008)
@@ -412,6 +416,10 @@ def leaf(m, door):
     m.cyl((x + 0.004, h, 2.50), (x + 0.045, h, 2.50), 0.011, "metal", 10)
     m.tube([(x + 0.042, h, 2.512), (x + 0.046, h, 2.47), (x + 0.050, h, 2.36), (x + 0.044, h, 2.33)], 0.0095, "metal", 8)
     m.lathe([(0.016, 0), (0.016, 0.006), (0.006, 0.006), (0.006, 0.002), (0, 0.002)], "metal", (x + 0.003, h, 2.335), (1, 0, 0), 12)
+    # The lock below it [5]
+    m.box((x - 0.01, h - 0.017, 1.76), (x + 0.005, h + 0.017, 1.89), "metal", 0.0)
+    m.cyl((x + 0.004, h, 1.83), (x + 0.030, h, 1.83), 0.010, "metal", 10)
+    m.box((x + 0.022, h - 0.010, 1.818), (x + 0.036, h + 0.085, 1.842), "metal", 0.0)
     for r in RAILS:
         x = side_x(r)
         path = [(x - 0.005, r, 2.835), (x + 0.045, r, 2.835), (x + 0.062, r, 2.815), (x + 0.062, r, 1.215), (x + 0.045, r, 1.195), (x - 0.005, r, 1.195)]
@@ -425,16 +433,17 @@ def leaf(m, door):
 
 # ---- The skirt below the frame, with the places where a crane or a jack holds the vehicle
 
-JACKS = (-7.955, -2.840)  # [3]
-JOINTS = (-5.55,)  # [4] between two sheets of the skirt
+JACKS = (-8.040, -2.860)  # [5]
+JACK, JACK_BOTTOM = 0.222, 0.635  # [5] half its width, its lower edge
+JOINTS = (-5.725, -1.330)  # [5] between two sheets of the skirt
 
 
 def skirt(m):
     """x > 0, y < 0"""
     d = 0.010
     f = lambda y, z: side(y, z) - V(d, 0, 0)
-    lift = [(c - 0.185, c + 0.185) for c in JACKS]
-    pieces = [(APRON_END + 0.004, lift[0][0] - 0.004), (lift[0][1] + 0.004, JOINTS[0] - 0.003), (JOINTS[0] + 0.003, lift[1][0] - 0.004), (lift[1][1] + 0.004, 0)]
+    lift = [(c - JACK, c + JACK) for c in JACKS]
+    pieces = [(lift[0][1] + 0.004, JOINTS[0] - 0.003), (JOINTS[0] + 0.003, lift[1][0] - 0.004), (lift[1][1] + 0.004, JOINTS[1] - 0.003), (JOINTS[1] + 0.003, 0)]
     for a, b in pieces:
         step = [rect(*STEP[1], 0.055, 4)] if a < STEP[1][0] and b > STEP[1][2] else []
         m.surface(f, [(a, SKIRT), (b, SKIRT), (b, SKIRT_TOP), (a, SKIRT_TOP)], "paint", holes=step, step=(9, 9), isl="side")
@@ -453,9 +462,18 @@ def skirt(m):
             if b - a > 0.4 and (b < -0.01 or i < n):
                 m.lathe([(0.015, 0), (0.013, 0.005), (0.007, 0.006), (0.007, 0.002), (0, 0.002)], "rubber", f(y, SKIRT_TOP - 0.045), (1, 0, 0), 10, 40)
     for c, (a, b) in zip(JACKS, lift):
-        hole = rect(c - 0.095, 0.835, c + 0.095, 1.045, 0.03, 4)
-        m.surface(f, [(a, SKIRT), (b, SKIRT), (b, SKIRT_TOP), (a, SKIRT_TOP)], "paint", holes=[hole], step=(9, 9), isl="side")
-        m.add([f(a, SKIRT), f(b, SKIRT), f(b, SKIRT) - V(0.2, 0, 0), f(a, SKIRT) - V(0.2, 0, 0)][::-1], U, tint=GREY)
+        hole = rect(c - 0.095, 0.830, c + 0.095, 1.040, 0.03, 4)
+        m.surface(f, [(a, JACK_BOTTOM), (b, JACK_BOTTOM), (b, SKIRT_TOP), (a, SKIRT_TOP)], "paint", holes=[hole], step=(9, 9), isl="side")
+        w = V(0.2, 0, 0)
+        p, q = f(a, JACK_BOTTOM), f(b, JACK_BOTTOM)
+        m.add([p, q, q - w, p - w][::-1], U, tint=GREY)
+        up = V(0, 0, SKIRT_TOP - JACK_BOTTOM)
+        m.add([p, p - w, p - w + up, p + up][::-1], U, tint=GREY)
+        m.add([q, q - w, q - w + up, q + up], U, tint=GREY)
+        # Bolts at its corners
+        for y in (a + 0.030, b - 0.030):
+            for z in (JACK_BOTTOM + 0.04, SKIRT_TOP - 0.045):
+                m.lathe([(0.010, 0), (0.008, 0.004), (0, 0.005)], "metal", f(y, z), (1, 0, 0), 8, 50)
         m.rim(f, hole, U, 0.09, tint=GREY)
         m.surface(offset(f, -0.09), hole, U, step=(9, 9), tint=DARK)
         x = side_x(c) - d

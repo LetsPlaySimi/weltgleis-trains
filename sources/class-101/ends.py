@@ -246,7 +246,7 @@ def below(m):
     # Cables along the skirt
     m.cable([(1.36, -3.4, 0.70), (1.34, -3.2, 0.52), (1.33, -2.9, 0.55), (1.34, -2.6, 0.72)], 0.014, "rubber", 5, 8)
     # Step below the skirt [4]
-    y0, y1 = -6.885, -6.36
+    y0, y1 = -6.945, -6.415
     xs = side_x(y0) - 0.02
     for y in (y0, y1):
         m.box((xs - 0.030, y - 0.014, 0.40), (xs, y + 0.014, 0.70), U, 0.0, tint=GREY)

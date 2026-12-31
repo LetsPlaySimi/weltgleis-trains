@@ -13,10 +13,13 @@ U = "underframe"
 GREY, DARK, BLACK = (0.075, 0.077, 0.080), (0.040, 0.041, 0.043), (0.012, 0.012, 0.013)
 SOOT, ALU, CARBON = (0.055, 0.052, 0.049), (0.40, 0.41, 0.42, 0.4), (0.06, 0.06, 0.063, 0.2)
 CERAMIC, WHITE, RED = (0.120, 0.060, 0.045), (0.45, 0.47, 0.42), (0.36, 0.035, 0.020)
-JOINT = 1.36  # [3]
+JOINT = 1.35  # [5]
 UP = V(SIDE, 0, WALL_TOP), V(1.112, 0, ROOF)  # the slope, in line with that of the cab
 WIRE = 5.5
-PANTOGRAPH = 5.52  # [3] the middle of the head from the middle of the vehicle
+PANTOGRAPH = 5.39  # [5] the middle of the head from the middle of the vehicle
+
+
+T0, T1 = 0.215, 0.930  # [5] lower and upper edge of the frames of the inlets
 
 
 def slope(y, t):
@@ -26,8 +29,8 @@ def slope(y, t):
 NORMAL = unit(np.cross(slope(1, 0) - slope(0, 0), slope(0, 1) - slope(0, 0)))
 if NORMAL[0] < 0:
     NORMAL = -NORMAL
-# [3] Air inlets of the side x > 0: one behind the front cab, two before the rear one. The other side is this one turned round.
-INLETS = [(-5.055, -3.835), (3.035, 3.790), (3.850, 5.075)]
+# [5] Air inlets of the side x > 0: one behind the front cab, two before the rear one. The other side is this one turned round.
+INLETS = [(-5.825, -4.570), (2.535, 3.770), (4.570, 5.830)]
 
 
 def out(y, t, h):
@@ -36,15 +39,14 @@ def out(y, t, h):
 
 def shell(m):
     """x > 0, all three parts"""
-    g = 0.008
+    g = 0.018
     a0 = -CAB_END - 0.004
     for a, b in ((-a0, -JOINT - g), (-JOINT + g, JOINT - g), (JOINT + g, a0)):
-        frames = [rect(y0, 0.265, y1, 0.955) for y0, y1 in INLETS if y0 > a and y1 < b]
-        gut = rect(a + (0.04 if a < -2 else 0.10), 0.055, b - (0.04 if b > 2 else 0.10), 0.215)
-        m.surface(slope, [(a, 0.0), (b, 0.0), (b, 1.0), (a, 1.0)], "paint", holes=[*frames, gut], isl="side", step=(9, 9))
+        frames = [rect(y0, T0, y1, T1) for y0, y1 in INLETS if y0 > a and y1 < b]
+        gut = rect(a + (0.04 if a < -2 else 0.10), 0.085, b - (0.04 if b > 2 else 0.10), 0.180)
+        low = RB / np.linalg.norm(UP[1] - UP[0])  # where the rounded edge ends
+        m.surface(slope, [(a, low), (b, low), (b, 1.0), (a, 1.0)], "paint", holes=[*frames, gut], isl="side", step=(9, 9))
         # The rounded edge to the side, which goes on from the cab
-        edge = [p for p in SECTION[6:]]
-        s = SECTION[7:]
         m.grid([[V(p[0], y, p[2]) for p in SECTION[-6:]] for y in (a, b)], "paint", isl="side", flip=True)
         inlet_strip(m, gut)
         for y0, y1 in INLETS:
@@ -82,18 +84,18 @@ def inlet_strip(m, gut):
     n = round((b - a) / 0.30)
     for i in range(n + 1):
         y = a + 0.03 + (b - a - 0.06) * i / n
-        bolt(m, out(y, t0 - 0.022, 0), NORMAL, 0.011, 0.008)
+        bolt(m, out(y, t0 - 0.018, 0), NORMAL, 0.010, 0.007)
 
 
 def inlet(m, y0, y1):
     """An air inlet in the slope: a frame of sheet with the mesh behind it, and a row of holes below."""
-    t0, t1 = 0.265, 0.955
+    t0, t1 = T0, T1
     h = 0.014
     o = rect(y0, t0, y1, t1)
-    i = rect(y0 + 0.085, t0 + 0.215, y1 - 0.085, t1 - 0.10)
+    i = rect(y0 + 0.085, 0.395, y1 - 0.075, 0.785)
     f = lambda y, t: out(y, t, h)
     n = round((y1 - y0 - 0.2) / 0.135)
-    drops = [circle(y0 + 0.10 + (y1 - y0 - 0.20) * k / n, t0 + 0.105, 0.021, 10, 0.021 / 0.707) for k in range(n + 1)]
+    drops = [circle(y0 + 0.10 + (y1 - y0 - 0.20) * k / n, t0 + 0.075, 0.017, 10, 0.017 / 0.707) for k in range(n + 1)]
     m.surface(f, o, "paint", holes=[i, *drops], step=(9, 9), isl="side")
     m.rim(f, o, "paint", h, isl="side_edge", inward=False)
     m.rim(f, i, U, 0.045, tint=DARK)
@@ -105,7 +107,7 @@ def inlet(m, y0, y1):
     uv = [(0, 0), (k, 0), (k, l), (0, l)]
     up = newell(np.array(q))[0] > 0
     m.add(q if up else q[::-1], "mesh", uv=uv if up else uv[::-1])
-    p = [out(*c, -0.006) for c in rect(y0 + 0.06, t0 + 0.05, y1 - 0.06, t0 + 0.16)]
+    p = [out(*c, -0.006) for c in rect(y0 + 0.06, t0 + 0.03, y1 - 0.06, t0 + 0.12)]
     m.add(p if newell(np.array(p))[0] > 0 else p[::-1], U, tint=BLACK)
     for y in np.linspace(y0 + 0.035, y1 - 0.035, max(3, round((y1 - y0) / 0.28))):
         for t in (t0 + 0.025, t1 - 0.030):
@@ -116,12 +118,13 @@ def cover(m, a, b):
     """The plates that stand slanted beside the equipment, with a gap below them [3], [4]."""
     a2, b2 = max(a, -5.03) + (0.03 if a < -2 else 0), min(b, 5.03) - (0.03 if b > 2 else 0)
     lo, hi = (1.085, ROOF + 0.030), (0.800, HUMP)
-    ends = lambda y, up: y + (-0.27 if y < -3 else 0.27 if y > 3 else 0.0) * up
+    ends = lambda y, up: y + (-0.05 if y < -3 else 0.05 if y > 3 else 0.0) * up
     P = [V(lo[0], a2, lo[1]), V(lo[0], b2, lo[1]), V(hi[0], ends(b2, 1), hi[1]), V(hi[0], ends(a2, 1), hi[1])]
     n = unit(newell(np.array(P)))
     if n[2] < 0:
         P, n = P[::-1], -n
-    m.add(P, "paint", isl="roof")
+    # In the texture they are above the slopes, as one sees them from the side.
+    m.add(P, "paint", isl="side")
     Q = [p - n * 0.006 for p in P]
     m.add(Q[::-1], U, tint=SOOT)
     for i in range(4):
@@ -286,32 +289,38 @@ def cab_top(m):
 
 def equipment(m):
     """Bus bar, main switch, transformers for measuring and surge arrester between the covers. A plausible arrangement after photos [4]."""
-    z, zb = ROOF + 0.012, 4.225
-    line = [(0.42, 4.10), (0.42, 2.60), (0.42, 1.10), (0.30, -0.25), (0.42, -1.35), (0.42, -2.75), (0.42, -4.10)]
+    z, zb = ROOF + 0.012, 4.125  # Seen from the side it is hidden behind the covers [5].
+    line = [(0.42, 3.55), (0.42, 2.35), (0.42, 1.10), (0.30, -0.25), (0.42, -1.35), (0.42, -2.45), (0.42, -3.55)]
     for x, y in line:
-        insulator(m, x, y, z, zb - 0.02, WHITE if abs(y) > 4 else CERAMIC, 0.034, 5, 12)
+        insulator(m, x, y, z, zb - 0.02, CERAMIC, 0.030, 4, 12)
         m.box((x - 0.03, y - 0.045, zb - 0.02), (x + 0.03, y + 0.045, zb - 0.004), U, 0.0, tint=ALU)
     for (x0, y0), (x1, y1) in zip(line, line[1:]):
         a, b = V(x0, y0, zb + 0.012), V(x1, y1, zb + 0.012)
         m.cyl(a, b, 0.016, U, 8, tint=ALU)
     for s in (-1, 1):
-        c = spline([V(0.42, s * 4.10, zb + 0.01), V(0.34, s * 4.24, zb + 0.05), V(0.18, s * 4.38, zb + 0.0), V(0.05, s * 4.50, 4.19)])
-        m.tube([c(t) for t in np.linspace(0, 1, 9)], 0.016, "rubber", 7)
+        # The tall light insulator beside the pantograph, with a rope of copper to its frame [4], [5]
+        x, y = s * 0.70, s * 3.94
+        insulator(m, x, y, z, 4.315, WHITE, 0.040, 5, 14)
+        m.lathe([(0.012, 0), (0.012, 0.05), (0, 0.05)], U, (x, y, 4.315), (0, 0, 1), 8, tint=SOOT)
+        c = spline([V(x, y, 4.345), V(x * 0.75, y + s * 0.10, 4.37), V(x * 0.42, y + s * 0.22, 4.26), V(x * 0.25, y + s * 0.40, 4.20)])
+        m.tube([c(t) for t in np.linspace(0, 1, 10)], 0.017, "rubber", 7)
+        c = spline([V(x, y, 4.34), V((x + 0.42) / 2, y - s * 0.15, 4.27), V(0.42, s * 3.55, zb + 0.01)])
+        m.tube([c(t) for t in np.linspace(0, 1, 8)], 0.012, U, 6, tint=ALU)
     # Main switch
     m.box((-0.62, -0.60, z - 0.01), (0.02, 0.55, z + 0.05), U, 0.01, tint=GREY)
     for y in (-0.38, 0.0, 0.36):
-        insulator(m, -0.30, y, z + 0.05, 4.24, (0.10, 0.09, 0.085), 0.048, 4, 14)
-    m.cyl((-0.30, -0.44, 4.285), (-0.30, 0.42, 4.285), 0.045, U, 14, tint=ALU, bevel=0.008)
-    bar(m, [(-0.30, -0.38, 4.30), (-0.05, -0.33, 4.29), (0.30, -0.25, 4.245)], 0.045, 0.008, ALU)
-    insulator(m, -0.42, 1.95, z, 4.24, RED, 0.05, 5, 14)
-    insulator(m, -0.42, -1.95, z, 4.22, CERAMIC, 0.055, 4, 14)
-    bar(m, [(-0.42, 1.95, 4.24), (0.0, 1.60, 4.26), (0.42, 1.10, 4.245)], 0.035, 0.007, ALU)
-    bar(m, [(-0.42, -1.95, 4.22), (0.0, -1.70, 4.25), (0.42, -1.35, 4.245)], 0.035, 0.007, ALU)
-    c = spline([V(-0.30, 0.36, 4.27), V(-0.45, 0.72, 4.24), V(-0.55, 0.92, 4.10), V(-0.55, 1.05, z)])
+        insulator(m, -0.30, y, z + 0.05, 4.10, (0.10, 0.09, 0.085), 0.040, 3, 14)
+    m.cyl((-0.30, -0.44, 4.125), (-0.30, 0.42, 4.125), 0.045, U, 14, tint=ALU, bevel=0.008)
+    bar(m, [(-0.30, -0.38, 4.14), (-0.05, -0.33, 4.14), (0.30, -0.25, 4.135)], 0.045, 0.008, ALU)
+    insulator(m, -0.42, 1.95, z, 4.12, RED, 0.05, 5, 14)
+    insulator(m, -0.42, -1.95, z, 4.11, CERAMIC, 0.055, 4, 14)
+    bar(m, [(-0.42, 1.95, 4.12), (0.0, 1.60, 4.135), (0.42, 1.10, 4.135)], 0.035, 0.007, ALU)
+    bar(m, [(-0.42, -1.95, 4.11), (0.0, -1.70, 4.13), (0.42, -1.35, 4.135)], 0.035, 0.007, ALU)
+    c = spline([V(-0.30, 0.36, 4.12), V(-0.45, 0.72, 4.12), V(-0.55, 0.92, 4.06), V(-0.55, 1.05, z)])
     m.tube([c(t) for t in np.linspace(0, 1, 11)], 0.024, "rubber", 8)
     m.lathe([(0.09, 0), (0.09, 0.02), (0.045, 0.03), (0.035, 0.08)], U, (-0.55, 1.05, z), (0, 0, 1), 14, 40, tint=SOOT)
-    for y in (-3.55, 3.55):
-        grate(m, -0.35, y, 0.62, 1.30)
+    for y in (-3.0, 3.0):
+        grate(m, -0.35, y, 0.62, 1.10)
 
 
 def grate(m, x, y, w, l):

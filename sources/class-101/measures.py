@@ -5,6 +5,8 @@
 [3] Side and top view in the rescue sheet "DB 101" (11/2008) on deutschebahn.com, measured. With 18.950 for its length the wheelbase and the
     pivots come out right, so it shows the shorter buffers of [2]; heights are to the same scale (buffers at 1.05).
 [4] Measured in photos on Wikimedia Commons, with the others for the scale. Good to a few centimetres.
+[5] Measured in "101 009 Intercity.jpg" on Wikimedia Commons, taken square to the side from far away. Where it differs from the drawing [3], such as
+    the air inlets, the photo counts.
 Everything without a number is an estimate.
 """
 LENGTH = 19.10  # [1]
@@ -17,12 +19,12 @@ FACET = 1.12  # [3] half the width of the flat front
 CAB_END = -5.92  # [3] where the roof of the machine room begins
 NOSE_BOTTOM = 1.335  # [3] joint between the front and the apron
 APRON = 0.64  # [3] lower edge of the apron
-APRON_END = -8.22  # [3] joint between the apron and the frame
+APRON_END = -8.27  # [5] joint between the apron and the frame
 WALL_TOP = 3.345  # [3] edge between the side and the slope of the roof
 ROOF = 3.95  # [3]
 HUMP = 4.15  # [3] the highest place of the roof of the cab, and the upper edge of the covers beside the equipment
 SOLE = 1.46  # [3] upper edge of the grey frame
-SKIRT_TOP, SKIRT = 1.085, 0.62  # [3], [4]
+SKIRT_TOP, SKIRT = 1.085, 0.69  # [3], [5]
 
 # The middle of the front from below to the roof, [3]: y, z
 FRONT = [(-9.050, 1.335), (-9.000, 1.60), (-8.930, 1.87), (-8.830, 2.20), (-8.665, 2.60), (-8.400, 3.03), (-8.130, 3.46), (-7.945, 3.71), (-7.750, 3.86), (-7.560, 3.93), (-7.350, 3.955)]
@@ -32,5 +34,5 @@ EDGE = [(-8.490, 1.335), (-8.440, 1.55), (-8.370, 1.80), (-8.240, 2.15), (-8.140
 APRON_FRONT = [(-9.050, 1.335), (-9.085, 1.24), (-9.065, 1.10), (-9.020, 0.95), (-8.860, 0.64)]
 APRON_EDGE = [(-8.490, 1.335), (-8.520, 1.22), (-8.490, 1.08), (-8.440, 0.95), (-8.300, 0.64)]
 
-DOOR = (-6.955, 1.60, -6.285, 3.275)  # [3] y, z, y, z
-RAILS = (-7.02, -6.22)  # [3]
+DOOR = (-7.010, 1.60, -6.345, 3.275)  # [5] y, z, y, z
+RAILS = (-7.070, -6.285)  # [5]
