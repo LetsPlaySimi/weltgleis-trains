@@ -135,6 +135,9 @@ THIRD = (0.165, 2.265, 2.525)
 BAND = (2.625, 3.665)  # the black glass
 PANE = (0.040, 1.012, 2.672, 3.375)
 SHOW = (0.555, 3.425, 3.590)  # where the train says where it goes
+# The lights in it, from "BR 245 2219.jpg", which was taken straight from the front: half the width, lower and upper edge.
+# Measured against the windscreen; along the glass that is 1.10 m x 0.14 m.
+LIGHTS = (0.552, 3.461, 3.575)
 
 
 def q(x, z):
@@ -282,7 +285,11 @@ def upper_front(m):
     for p in panes_:
         m.surface(offset(face, -0.006), p, "glass", step=(0.25, 0.10))
         m.rim(g, p, "rubber", 0.035)
-    m.surface(offset(face, -0.007), show, "display", step=(0.3, 0.09))
+    # A little larger than its frame, or light would come through between them. The sign covers the edge of the hole.
+    d = 0.004
+    behind = [q(-SHOW[0] - d, SHOW[1] - d), q(SHOW[0] + d, SHOW[1] - d), q(SHOW[0] + d, SHOW[2] + d), q(-SHOW[0] - d, SHOW[2] + d)]
+    x, z0, z1 = LIGHTS[0] - 0.004, LIGHTS[1] + 0.004, LIGHTS[2] - 0.004
+    m.surface(offset(face, -0.007), behind, "display", holes=[[q(-x, z0), q(x, z0), q(x, z1), q(-x, z1)]], step=(0.6, 0.3))
     # Light seals along the upright edges of the glass
     for s in (-1, 1):
         for x in (PANE[0] - 0.012, PANE[1] + 0.010):
@@ -306,6 +313,19 @@ def upper_front(m):
     handle(m, face, q(-0.30, 2.590), q(0.30, 2.590), 0.055, 0.0105)
     third_lamp(m, lamp)
     both(m, front_details)
+
+
+def sign(m):
+    """The lights that say where the train goes. The picture comes from the game and covers all of it."""
+    w, s0, s1 = LIGHTS[0], s_of(LIGHTS[1]), s_of(LIGHTS[2])
+    f, e = offset(face, -0.0055), 1e-4
+    normal = lambda x, s: unit(np.cross(face(x + e, s) - face(x - e, s), face(x, s + e) - face(x, s - e)))
+    across_, up = 4, 3
+    for i in range(across_):
+        for j in range(up):
+            uv = [(i / across_, j / up), ((i + 1) / across_, j / up), ((i + 1) / across_, (j + 1) / up), (i / across_, (j + 1) / up)]
+            at = [((2 * u - 1) * w, s0 + (s1 - s0) * v) for u, v in uv]
+            m.add([f(*a) for a in at], "sign", [normal(*a) for a in at], uv=uv)
 
 
 def on_front_edge(s, z):

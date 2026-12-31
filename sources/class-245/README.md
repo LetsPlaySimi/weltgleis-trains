@@ -65,6 +65,18 @@ value, as everywhere in the game, so the signs beside them show wedges instead o
 
 `cab.py` moves everything that would stick out through the skin back behind it, and stops when a part is far outside.
 
+## The signs
+
+Above the windscreens is a sign of orange lights with line and destination in one row. `LIGHTS` in `body.py` has its place and size, 1.10 m x
+0.14 m, from a photo straight from the front. As on the locomotives in Schleswig-Holstein, line and destination stand together in the middle;
+on those in Bavaria and Baden-Württemberg the line is at the left and the destination begins after about a third.
+
+Estimates: 160 x 20 lights, because the photos do not show single ones (letters of about 5 lights including the gap, and square steps in both
+directions, fit to what is seen), and the shade of orange, which is different in every photo. The game writes with its own letters, which are
+wider than the real ones.
+
+The game draws the text; `signs` in `vehicle.json` says what is on it.
+
 ## The liveries
 
 `wb-traffic-red` belongs to the invented railway WB, as for the class 193. `kuestentakt` is an invented network of trains at the coast; the
