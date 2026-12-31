@@ -24,6 +24,7 @@ With `quick` at the end a build takes a few seconds, but has no textures and wri
 | `cabkit.py` | What a cab is built from: switches, levers, gauges, displays, cushions | trailer |
 | `sheet.py`, `fine.py` | The picture of the black panels with their signs; carpet, cloth and other fine textures | trailer |
 | `displays.py` | Writes `cab.json`: what the levers do, what the instruments and displays show, with the German texts | trailer |
+| `liveries.py` | Paints the liveries | both |
 | `coach.py` | Puts the two vehicles together | both |
 | `textures.py` | Where everything is in `paint.png`, shadows, joints | both |
 | `scene.py` | Materials and Blender objects | both |
@@ -54,6 +55,8 @@ A train has ten of these, so they are kept light. All seats of a coach are one o
 
 ## Painting them
 
+`paint-layout.png` shows what of the texture is used by which vehicle.
+
 `paint` is the only texture that a livery replaces, 4096 x 4096 pixels with the same layout for both vehicles. Each side is cut in the middle of the coach into two rows, 255 pixels for a metre.
 
 | Row | Starts at pixel | In it |
@@ -67,3 +70,17 @@ A train has ten of these, so they are kept light. All seats of a coach are one o
 The roof is in two columns at the right, the front half (middle line 3566) and the rear half (3916), with the front at the top. The square at column 2000 in row 5 is the cloth on the headrests of all seats.
 
 Paint everything clean: the game adds the dirt, as much as `wear` in the `livery.json` says.
+
+`liveries.py` paints the three liveries for both vehicles, each with one function. A new one is a new function there, and a folder with a `livery.json` in both vehicles:
+
+```bash
+blender --background --factory-startup --python-exit-code 1 --python liveries.py -- ../../vehicles [id]
+```
+
+| Livery | After |
+| --- | --- |
+| `wb-intercity` | The light grey Intercity coaches with the red stripe |
+| `flexi-train` | The completely green coaches that a German open-access railway had at first, with the slanting stripes of the class 193 in this repository |
+| `flexi-train-stripe` | Invented: the first one with a green stripe |
+
+No photo shows a driving trailer in one of the green liveries, so those two are invented. The railways are invented too, with their names, signs and numbers. No logo and no lettering is copied. The number ends with the check digit of the UIC, and the weights beside it are those in `physics.json`. The writing is in Inter, which comes with Blender (SIL Open Font License), and FLEXI-TRAIN in the font built into Blender.
