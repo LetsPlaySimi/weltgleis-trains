@@ -1,16 +1,20 @@
-// No data found for this vehicle itself. [1] is the coach of the same length that it runs with:
-// https://de.wikipedia.org/wiki/Bpmz-Wagen_der_Deutschen_Bundesbahn (read 2026-12-30). Everything else is an estimate.
+// [1] https://www.deutsche-reisezugwagen.de/wagendaten/296-bpmz-bpmbdzf/ (type Bpmbdzf 296.1, read 2026-12-31)
+// [2] https://de.wikipedia.org/wiki/Bvmz-Wagen_der_Deutschen_Bundesbahn, a coach that it runs with. Everything without a number is an estimate.
 {
   "format": 1,
   "name": "Intercity driving trailer",
-  "runningGear": { "bogieSpacing": 19, "axleSpacing": 2.5, "wheelDiameter": 0.92 }, // [1]
+  "runningGear": {
+    "bogieSpacing": 19, // [1]
+    "axleSpacing": 2.5, // [1]
+    "wheelDiameter": 0.92 // [2]
+  },
   "cabs": "front",
   "maxSpeed": 55.6, // [1] 200 km/h
-  "mass": 44000,
+  "mass": 48000, // [1] empty
   "length": 26.4, // [1]
   "rotatingMassFactor": 1.05,
-  "resistance": { "a": 660, "b": 10, "c": 1.5 },
-  "brakeWeight": { "g": 35000, "p": 52000, "r": 69000 },
+  "resistance": { "a": 720, "b": 10, "c": 1.5 },
+  "brakeWeight": { "g": 43000, "p": 53000, "r": 72000 }, // [1] without the magnetic brake; the real one has no position G, that value is an estimate
   "parkingBrakeForce": 25000,
   "hasWheelSlideProtection": true
 }

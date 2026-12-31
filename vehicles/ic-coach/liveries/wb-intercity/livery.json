@@ -4,11 +4,5 @@
   "name": "WB Intercity",
   "authors": ["Weltgleis"],
   "license": "CC-BY-SA-4.0",
-  "paint": {
-    "body": "#dfe1e0",
-    "roof": "#7d8387",
-    "bands": [ { "from": 1.65, "to": 2.05, "colour": "#c4161c" } ],
-    "text": "WB",
-    "textColour": "#c4161c"
-  }
+  "wear": { "from": 0.2, "to": 0.8 }
 }
