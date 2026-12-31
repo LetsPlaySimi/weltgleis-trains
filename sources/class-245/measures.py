@@ -43,4 +43,11 @@ SUNK = 0.10  # [4] so far is the roof of the cab at its rear below the edges bes
 SUNK_FROM = -7.60
 
 BUFFER_Z = 1.05
-EYE = -0.55, -7.35, 2.75  # of the driver, until the cab is made
+EYE = -0.57, -7.47, 2.83  # of the driver, 1.25 m above the floor
+
+# ---- The cab. No drawing of it was found: its desk was measured in photos of the class 186, see cab.py; the rest are estimates.
+FLOOR, BACK, CEILING = 1.575, -6.140, 3.560  # the floor is at the height of the door's sill
+BEHIND = BACK + 0.045  # the lining goes on behind the rear wall, or the sun would shine through the joint
+IN = 0.060  # the lining inside the skin
+DESK, TOP = 2.395, 2.638  # height of the desk and of the panels behind it, whose upper edge is level with the windscreen's lower one
+DRIVER, DISPLAY = 0.570, 8.280  # the middle of the main display: to the right of the middle of the vehicle, and forwards
