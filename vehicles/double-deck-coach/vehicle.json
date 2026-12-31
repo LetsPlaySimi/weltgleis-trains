@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "double-deck-coach",
+  "name": "Double-deck coach",
+  "description": "Low-entry double-deck coach of the second class for 160 km/h, built from 2004 on (DBpza 780)",
+  "kind": "coach",
+  "authors": ["Weltgleis"],
+  "license": "CC-BY-SA-4.0"
+}

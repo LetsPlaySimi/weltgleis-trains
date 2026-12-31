@@ -1,0 +1,23 @@
+// [1] https://www.deutsche-reisezugwagen.de/wagendaten/766-bd3ygeb-dbpbzfa/ (read 2026-12-31), type 766.0
+// [2] DB, rescue data sheet of the driving trailers of 2010: the wheel measured in the drawing.
+// Everything without a number is an estimate.
+{
+  "format": 1,
+  "name": "Double-deck driving trailer",
+  "runningGear": {
+    "bogieSpacing": 20, // [1]
+    "axleSpacing": 2.5, // [1] bogie Görlitz VIII
+    "wheelDiameter": 0.92 // [2]
+  },
+  "cabs": "front",
+  "maxSpeed": 44.4, // [1] 160 km/h
+  "mass": 52000, // [1] empty
+  "length": 27.27, // [1]
+  "rotatingMassFactor": 1.05,
+  // More than the coach: its front leads the train in the wind
+  "resistance": { "a": 780, "b": 10, "c": 1.8 },
+  // [1] P 67 t, R 87 t. The 93 t of the high-speed brake and the 125 t with the magnetic track brake are not simulated. G is an estimate.
+  "brakeWeight": { "g": 50000, "p": 67000, "r": 87000 },
+  "parkingBrakeForce": 25000,
+  "hasWheelSlideProtection": true
+}

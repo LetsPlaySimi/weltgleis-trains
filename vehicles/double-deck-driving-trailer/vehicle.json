@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "double-deck-driving-trailer",
+  "name": "Double-deck driving trailer",
+  "description": "Low-entry double-deck coach with a driver's cab for 160 km/h, built from 2004 on (DBpbzfa 766)",
+  "kind": "coach",
+  "authors": ["Weltgleis"],
+  "license": "CC-BY-SA-4.0"
+}

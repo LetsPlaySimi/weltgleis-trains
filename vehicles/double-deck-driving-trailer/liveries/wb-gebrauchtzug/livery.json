@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "wb-gebrauchtzug",
+  "name": "WB Gebrauchtzug",
+  "authors": ["Weltgleis"],
+  "license": "CC-BY-SA-4.0",
+  "language": "de",
+  "wear": { "from": 0.75, "to": 1 }
+}
