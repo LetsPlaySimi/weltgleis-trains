@@ -368,8 +368,8 @@ def apron_side(m, net):
 
 
 def window(m, win):
-    """The sliding window and the dark triangle in front of it, in one black frame, [4]."""
-    f = inset(win, 0.030)
+    """The sliding window and the fixed triangular pane in front of it, in one black frame, [4]."""
+    f = rounded(inset(WINDOW_SIDE, 0.030), [0.008, 0.035, 0.050, 0.070], 4)
     m.surface(side, win, "rubber", holes=[f], step=(9, 9))
     r = offset(side, 0.006)
     m.surface(r, win, "rubber", holes=[inset(win, 0.012)], step=(9, 9))
@@ -380,7 +380,7 @@ def window(m, win):
     lo = [p for p in f]
     cut = lambda keep: _clip(f, bar, keep)
     behind = offset(side, -0.008)
-    m.surface(behind, cut(-1), "rubber", step=(9, 9))
+    m.surface(behind, cut(-1), "glass", step=(9, 9))
     m.surface(behind, _clip(f, bar + 0.035, 1), "glass", step=(9, 9))
     a, b = [np.interp(bar, *zip(*sorted(l))) for l in ([WINDOW_SIDE[0], WINDOW_SIDE[3]], [(-9, 2.695), (-6, 2.695)])]
     p = side(bar + 0.017, 0)

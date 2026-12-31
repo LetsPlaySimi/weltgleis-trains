@@ -132,7 +132,7 @@ def cover(m, a, b):
         m.add([P[i], Q[i], Q[j], P[j]], U, tint=GREY)
     # It stands on small brackets [4]
     for y in np.linspace(a2 + 0.10, b2 - 0.10, max(2, round((b2 - a2) / 1.2))):
-        m.box((lo[0] - 0.10, y - 0.015, ROOF), (lo[0] - 0.075, y + 0.015, lo[1] + 0.055), U, 0.0, tint=SOOT)
+        m.box((lo[0] - 0.10, y - 0.015, ROOF), (lo[0] - 0.075, y + 0.015, lo[1] + 0.030), U, 0.0, tint=SOOT)
 
 
 def insulator(m, x, y, z0, z1, tint=CERAMIC, r=0.036, sheds=5, n=14, wide=2.2, foot=True):
