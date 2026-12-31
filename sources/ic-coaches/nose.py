@@ -211,7 +211,7 @@ def side(m):
         a.surface(offset_x(f, 0.006), cab, U, holes=[frame], step=(9, 9), tint=FRAME_TINT)
         a.rim(offset_x(f, 0.006), cab, U, 0.014, tint=FRAME_TINT, inward=False)
         a.surface(offset_x(f, 0.002), frame, "rubber", holes=[glass], step=(9, 9))
-        a.surface(offset_x(f, -0.004), glass, "glass", step=(9, 9))
+        a.surface(offset_x(f, -0.004), glass, "clear", step=(9, 9))
         a.rim(f, glass, "rubber", 0.05)
         # The strip above the window that leads the rain away
         a.box((HALF, -11.03, 3.058), (HALF + 0.018, -10.12, 3.074), U, tint=GREY)
@@ -249,7 +249,7 @@ def window(m, line):
     glass = [seal[low[0]]] + at(house[::-1]) + [seal[low[1]]] + seal[low[1] + 1:]
     glass = fine(glass, 2)
     m.surface(off(-0.004), line, "rubber", holes=[glass], step=(0.16, 0.17))
-    m.surface(off(-0.006), glass, "glass", step=(0.2, 0.2))
+    m.surface(off(-0.006), glass, "clear", step=(0.2, 0.2))
     m.rim(off(-0.004), glass, "rubber", 0.04)
     c = off(0.0)(0, s_of(2.48))
     d = unit(off(1.0)(0, s_of(2.48)) - c)

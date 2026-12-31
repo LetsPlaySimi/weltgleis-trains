@@ -81,7 +81,7 @@ def picture(name, rgb, folder, colour=False, kind="PNG"):
     i.pixels.foreach_set(np.clip(a, 0, 1).ravel())
     path = os.path.join(folder, f"{name}.{'jpg' if kind == 'JPEG' else 'png'}")
     i.filepath_raw, i.file_format = path, kind
-    i.save(quality=93) if kind == "JPEG" else i.save()
+    i.save(quality=93 if colour else 86) if kind == "JPEG" else i.save()
     bpy.data.images.remove(i)
     i = bpy.data.images.load(path)
     i.name = name

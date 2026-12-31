@@ -119,6 +119,7 @@ def vents(m, places):
 
 def driving_trailer():
     """Bpmbdzf 296.1."""
+    room.CARPET = 0.030, 0.036, 0.050  # [4] here it is blue
     m, inside, seats = Mesh(), Mesh(), []
     wide = [(window(TRAILER_FIRST + k * WINDOW_PITCH), HOPPER if k == 4 else {}) for k in range(7)]
     small = [(window(TRAILER_SMALL[0], SMALL), HOPPER), (window(TRAILER_SMALL[1], SMALL), {})]
@@ -158,8 +159,13 @@ def driving_trailer():
     inside.add([V(-x, a, FLOOR), V(x, a, FLOOR), V(x, b, FLOOR), V(-x, b, FLOOR)], room.I, tint=room.CARPET)
     inside.add([V(-x, a, 3.25), V(-x, b, 3.25), V(x, b, 3.25), V(x, a, 3.25)], room.I, tint=room.CEILING)
     inside.box((-0.30, -6.8, 3.235), (0.30, -6.1, 3.249), "lamp", skip="+z")
-    room.partition(inside, CAB_WALL + 0.03, glass=False)
-    inside.add([V(-0.41, CAB_WALL + 0.06, FLOOR), V(0.41, CAB_WALL + 0.06, FLOOR), V(0.41, CAB_WALL + 0.06, FLOOR + 2.02), V(-0.41, CAB_WALL + 0.06, FLOOR + 2.02)][::-1], room.I, tint=room.CABINET)
+    # The way to the cab: a wall around its glass door, and a step in front of it [4]
+    w, top = CAB_DOOR
+    for s in (-1, 1):
+        inside.box((s * w, CAB_WALL + 0.045, FLOOR), (s * INSIDE, CAB_WALL + 0.075, CEILING_Z), room.I, tint=room.CABINET, skip="-z+z")
+    inside.box((-w - 0.03, CAB_WALL + 0.045, top), (w + 0.03, CAB_WALL + 0.075, CEILING_Z + 0.12), room.I, tint=room.CABINET, skip="+z")
+    inside.box((-0.90, CAB_WALL + 0.05, FLOOR), (0.90, CAB_WALL + 0.36, CAB_FLOOR), room.I, tint=room.CARPET, skip="-z-y")
+    inside.box((-0.90, CAB_WALL + 0.36, CAB_FLOOR - 0.022), (0.90, CAB_WALL + 0.368, CAB_FLOOR + 0.002), room.I, tint=room.METAL)
     room.partition(inside, bike)
     room.partition(inside, wall_b)
     room.racks(inside, bike + 0.05, wall_b - 0.70)
@@ -179,27 +185,9 @@ def driving_trailer():
         seats += [(y, s, d) for y, d in rows]
     seats += [(c + step * i, 1, -1) for i in range(3)] + [(c + step * i, -1, -1) for i in range(2)] + [(8.62, -1, -1)]
     vestibule(inside, 1, wall_b, (-1,))
-    cab(inside)
     return m, inside, seats
 
 
 def trim(holes, a, b):
     """Only the windows that lie completely in this room."""
     return [h for h in holes if min(p[0] for p in h) > a + 0.02 and max(p[0] for p in h) < b - 0.02]
-
-
-def cab(m):
-    """A simple cab until the real one comes in the second phase: floor, walls, desk and the driver's seat."""
-    I = room.I
-    x, y0, y1 = 1.20, -12.05, CAB_WALL
-    grey, dark = (0.30, 0.31, 0.31), (0.045, 0.047, 0.05)
-    m.add([V(-x, y0, FLOOR), V(x, y0, FLOOR), V(x, y1, FLOOR), V(-x, y1, FLOOR)], I, tint=dark)
-    m.add([V(-1.30, y1, FLOOR), V(1.30, y1, FLOOR), V(1.30, y1, 3.45), V(-1.30, y1, 3.45)], I, tint=grey)
-    m.add([V(-1.25, -10.9, 3.42), V(-1.25, y1, 3.45), V(1.25, y1, 3.45), V(1.25, -10.9, 3.42)], I, tint=room.CEILING)
-    m.box((-1.18, -11.95, FLOOR), (1.18, -11.45, 2.05), I, tint=grey)
-    m.box((-1.20, -11.90, 2.05), (1.20, -11.05, 2.10), I, 0.012, tint=(0.10, 0.12, 0.15))
-    m.prism([(-11.75, 2.10), (-11.45, 2.10), (-11.62, 2.36), (-11.80, 2.36)], I, (-0.95, 0, 0), (0, 1, 0), (0, 0, 1), 1.55, tint=dark)
-    for px in (-0.45, 0.62):
-        m.box((px - 0.24, -10.85, FLOOR + 0.38), (px + 0.24, -10.40, FLOOR + 0.50), I, 0.03, tint=(0.06, 0.07, 0.10))
-        m.box((px - 0.23, -10.42, FLOOR + 0.48), (px + 0.23, -10.30, FLOOR + 1.20), I, 0.03, tint=(0.06, 0.07, 0.10))
-        m.cyl((px, -10.62, FLOOR), (px, -10.62, FLOOR + 0.38), 0.06, I, 8, caps=False, tint=dark)

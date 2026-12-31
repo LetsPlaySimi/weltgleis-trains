@@ -7,6 +7,7 @@ blender --background --factory-startup --python-exit-code 1 --python build.py --
 cp /tmp/coach/model.glb ../../vehicles/ic-coach/
 blender --background --factory-startup --python-exit-code 1 --python build.py -- trailer /tmp/trailer
 cp /tmp/trailer/model.glb ../../vehicles/ic-driving-trailer/
+python3 displays.py ../../vehicles/ic-driving-trailer/cab.json
 ```
 
 With `quick` at the end a build takes a few seconds, but has no textures and writes only the `.blend` file.
@@ -19,6 +20,10 @@ With `quick` at the end a build takes a few seconds, but has no textures and wri
 | `bogie.py` | Wheelset, the bogie with coil springs (MD 523) and the one with air springs (SIG 725) | both |
 | `under.py` | Buffers, coupling, hoses, what hangs under the floor | both |
 | `interior.py` | Seats, tables, racks, walls, toilet | both |
+| `cab.py` | The cab: desk with instruments and levers, lining, glass door, seats | trailer |
+| `cabkit.py` | What a cab is built from: switches, levers, gauges, displays, cushions | trailer |
+| `sheet.py`, `fine.py` | The picture of the black panels with their signs; carpet, cloth and other fine textures | trailer |
+| `displays.py` | Writes `cab.json`: what the levers do, what the instruments and displays show, with the German texts | trailer |
 | `coach.py` | Puts the two vehicles together | both |
 | `textures.py` | Where everything is in `paint.png`, shadows, joints | both |
 | `scene.py` | Materials and Blender objects | both |
@@ -36,6 +41,12 @@ Both are 26.4 m long, 2.825 m wide and 4.05 m high, with 19 m between the bogies
 Length, width, height, bogies and mass are data of the real vehicles. The places of doors, windows and seats come from photos and seating plans, so they are right to a few centimetres. Estimates are: everything under the floor, the covers on the roof, the depth of the seats and racks, the inside of the bogies.
 
 The doors do not open.
+
+## The cab
+
+It follows two photos through its glass door (see `measures.py`). The place of the camera was calculated from the windscreen, so the instruments and levers stand right to about 5 cm. The photos do not show everything clearly, so these are estimates: what most of the small switches are for, the scales of the small gauges, the seats, and the wall behind the driver.
+
+Two levers share `cab.combined_lever`: the one next to the direction pulls, the one at the right is the electric brake of the locomotive. The needles for the battery and the main reservoir rest at zero, because the simulation has neither. Lamps and switches of systems that do not exist yet (PZB, LZB, Sifa, doors, horn, lights) move, but do nothing; their names say so in the game.
 
 ## Weight
 

@@ -17,7 +17,22 @@ MATERIALS = {
     "light_head": ((0.85, 0.87, 0.88), 0.12, 0.0, 1),
     "light_tail": ((0.05, 0.006, 0.005), 0.15, 0.0, 1),
     "lamp": ((0.80, 0.78, 0.70), 0.6, 0.0, 1),
+    # The cab: lining, cover of the instruments, desk, its dark parts, floor, metal below the feet, cloth
+    "lining": ((0.53, 0.515, 0.495), 0.5, 0.0, 1),
+    "hood": ((0.085, 0.105, 0.150), 0.5, 0.0, 1),
+    "desk": ((0.205, 0.275, 0.420), 0.4, 0.0, 1),
+    "navy": ((0.030, 0.050, 0.095), 0.5, 0.0, 1),
+    "kick": ((0.020, 0.021, 0.024), 0.6, 0.0, 1),
+    "floor": ((0.026, 0.032, 0.050), 0.9, 0.0, 1),
+    "tread": ((0.40, 0.37, 0.33), 0.35, 1.0, 1),
+    "cloth": ((0.012, 0.020, 0.070), 0.95, 0.0, 1),
+    "cab_panel": ((0.05, 0.05, 0.05), 0.5, 0.0, 1),
+    "screen": ((0.01, 0.01, 0.012), 0.25, 0.0, 1),
+    # Glass that the driver looks through
+    "clear": ((0.02, 0.03, 0.03), 0.04, 0.0, 0.16),
 }
+# Fine textures that repeat: which one, and how many metres of the surface it shows
+TILED = {"lining": ("moulded", 0.5), "hood": ("moulded", 0.5), "desk": ("moulded", 0.5), "navy": ("moulded", 0.5), "kick": ("moulded", 0.5), "floor": ("carpet", 0.4), "tread": ("grooves", 0.12), "cloth": ("dots", 0.48)}
 # What glows by itself, and how strongly
 GLOW = {"lamp": 1.6}
 

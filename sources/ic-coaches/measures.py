@@ -49,3 +49,13 @@ INSIDE = 1.3225  # [2] half of 2.645
 FLOOR = 1.25
 CEILING_Z, BEND_Z, RACK, LAMP = 3.42, 3.04, 2.96, 0.50
 SEAT_WIDTH, SEAT_PITCH, TABLE_PITCH = 1.075, 0.940, 1.996  # [2]
+
+# The cab. [4] Two photos through the glass door, https://www.bahnbilder.de/bild/Deutschland~Wagen~IC-Zuge+und+IC-Wagen/1453652/ and .../1453650/;
+# the place of the camera was calculated from the windscreen, so what stands on the desk is right to about 5 cm.
+CAB_STEP = 0.20  # [4] the floor of the cab is higher
+CAB_FLOOR = FLOOR + CAB_STEP
+DESK, PANEL_TOP = 2.20, 2.45  # [4]
+CAB_IN = HALF - 0.06  # x of the lining
+CAB_DOOR = 0.68, 3.46  # [4] half the width, and the upper edge
+CAB_CEILING, HEADER = 3.56, -10.90  # [4]
+EYE = -0.62, -10.84, 2.71
