@@ -1,6 +1,7 @@
 # Contributing
 
 Open a pull request; one folder in `vehicles/` is one vehicle. [This page](https://github.com/LetsPlaySimi/weltgleis/blob/main/docs/train-format.md) says how to make a model in Blender, how to try it out in the game, and how to add a livery with nothing but a repainted texture.
+The [modelling guide](docs/modelling-guide.md) tells how the first model was made, what makes one look good, and which mistakes to avoid.
 
 ## Rules
 
