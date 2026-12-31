@@ -37,6 +37,9 @@ DOOR_Z = 0.55, 2.89
 DOOR_WINDOWS = (6.16, 6.52), (6.83, 7.18)
 DOOR_WINDOW_Z = 1.13, 2.52
 DISPLAY = -0.63, 0.63, 2.52, 2.83  # [2]
+# The lit part of the displays, from photos; the number of their points is an estimate: 144 x 24 on the side, 144 x 32 at the front
+SIGN_SIDE = 1.140, 0.190
+SIGN_FRONT = 0.840, 3.342, 3.673  # half the width, and the height from and to
 LOUVRE = 11.33, 12.20, 1.165, 2.02  # [2] the grille below the last window
 COOLER = 9.25, 11.01  # [2] the air conditioning on the roof
 
