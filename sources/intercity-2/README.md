@@ -8,6 +8,7 @@ those in [../double-deck](../double-deck/README.md) and need Blender 5.1 and not
 blender --background --factory-startup --python-exit-code 1 --python build.py -- first /tmp/first
 cp /tmp/first/model.glb ../../vehicles/intercity-2-coach-first/
 python3 displays.py ../../vehicles/intercity-2-driving-trailer/cab.json
+blender --background --factory-startup --python-exit-code 1 --python liveries.py -- ../../vehicles
 ```
 
 The same with `second` and `trailer`. The coaches take about two minutes each, the driving trailer five; with `quick` at the end a few seconds, but without baked shadows.
@@ -27,6 +28,7 @@ A real train has a locomotive, a coach of the first class beside it, three of th
 | `cab.py` | The driver's desk with its displays, levers and switches |
 | `room.py` | The cab around it: lining, windows from inside, the wall behind, ceiling and seat |
 | `sheet.py` | Draws the picture for the panels of the cab |
+| `liveries.py` | Paints the livery for all three |
 | `displays.py` | Writes `cab.json`: what the controls do and what the displays show, with the German texts |
 
 ## What differs from the older double-deck coaches
@@ -38,6 +40,13 @@ A real train has a locomotive, a coach of the first class beside it, three of th
 - Trapezoid buffers at all ends, three brake discs on each axle.
 
 The cross-section, the frame of the bogies and most window sizes are the same.
+
+## The livery
+
+`wb-intercity` belongs to the class 101 and the older coaches with the same livery: white with a red stripe. The course of the stripe on
+the driving trailer, down below the driver's window and around to the opening for the coupling, was measured in two photos. The railway,
+its sign, the numbers, the seats on the boards beside the doors and the name of the driving trailer, Wolkenbrück, are invented. The
+numbers have a right check digit, and the masses, lengths and brake weights on the lower edge are those in `physics.json`.
 
 ## What is measured and what is not
 

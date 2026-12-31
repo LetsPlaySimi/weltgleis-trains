@@ -5,7 +5,7 @@ import bpy
 import numpy as np
 import nose
 from measures import *
-from shell import CUPBOARD, DEEP, MID, TRAILER_CUPBOARD, s_of, s_of_x, section
+from shell import COACH, CUPBOARD, DEEP, MID, TRAILER, TRAILER_CUPBOARD, s_of, s_of_x, section
 
 SIZE = 4096
 # The layout of `paint`, in pixels from the top left corner; the same for both vehicles. Each side is divided into two halves in rows below
@@ -69,7 +69,7 @@ def regions(trailer):
             top, columns = 4 + (2 * right + rear) * ROW, 3450
             u = (np.arange(columns) + 0.5 - 6) / WALL_SCALE
             y = ((LONG[1] if rear else OVER) - u) if right else (u - (OVER if rear else LONG[0]))
-            s = EDGE - (np.arange(ROW) + 0.5 - 4) / WALL_SCALE
+            s = EDGE - (np.arange(ROW) + 0.5) / WALL_SCALE
             z, w, c = (np.interp(s, along, a)[:, None] for a in (heights, wide, corner))
             y = np.broadcast_to(y[None], (ROW, columns)).copy()
             x = np.broadcast_to(w, y.shape).copy()
@@ -91,6 +91,23 @@ def regions(trailer):
         z = np.broadcast_to(TOP - (np.arange(h) + 0.5)[:, None] / END_SCALE, x.shape)
         out.append((slice(row, row + h), slice(COLUMN - half, COLUMN + half), x.astype(np.float32), np.full(x.shape, k * END, np.float32), z.astype(np.float32), "end"))
     return out
+
+
+SLAT = 8 / WALL_SCALE  # metres from one slat of the grilles to the next: whole pixels, so that all are the same
+
+
+def grilles(trailer, image):
+    """Draws the slats of all grilles in the walls into the picture of `paint` (rows from the top, sRGB): grey metal with dark gaps. [3]"""
+    bright, gap = np.array((0.60, 0.61, 0.60), np.float32), np.array((0.13, 0.135, 0.14), np.float32)
+    for rows, columns, x, y, z, which in regions(trailer):
+        if which not in ("left", "right"):
+            continue
+        for a, b, low, high in (TRAILER if trailer else COACH)[which]["louvres"] + (nose.slotted()[which] if trailer else []):
+            inside = (y > a) & (y < b) & (z > low) & (z < high)
+            k = ((y - a) / SLAT) % 1
+            c = np.clip(np.minimum(k - 0.02, 0.62 - k) * 8 + 0.5, 0, 1)[..., None]
+            c = (gap + (bright - gap) * c) * np.where(high - z < 0.035, 0.6, 1.0)[..., None]  # in the shadow of the frame
+            image[rows, columns] = np.where(inside[..., None], c, image[rows, columns])
 
 
 def mask(x, z):

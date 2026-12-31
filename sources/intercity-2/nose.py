@@ -176,10 +176,10 @@ def build(m):
     units = [on_front(dense([(s * x, z) for x, z in rounded(UNIT, [0.012, 0, 0.02, 0.02, 0, 0, 0.02, 0, 0.02, 0.02, 0, 0], 2)])) for s in (-1, 1)]
     lamp_line = on_front(rounded(LAMP, 0.012, 2))
     # The pieces meet at CUT in the same corners, so that no gaps open.
-    low_, mid_, up_ = np.linspace(LOWEST, low, 5), np.linspace(low, EDGE, 28), np.linspace(EDGE, top, 7)
+    low_, mid_, up_ = np.linspace(LOWEST, low, 5), np.linspace(low, EDGE, 55), np.linspace(EDGE, top, 7)
     all_ = [*low_, *mid_[1:], *up_[1:]]
     line = [(-CUT, LOWEST)] + on_front(mouth(LOWEST)) + [(CUT, b) for b in all_] + [(-CUT, b) for b in all_[:0:-1]]
-    m.surface(hood, line, "paint", holes=[PANEL, *units, *grille_lines()], step=st, isl="front")
+    m.surface(hood, line, "paint", holes=[PANEL, *units, *grille_lines()], step=(st[0], st[1] / 2), isl="front")
     m.rim(hood, on_front(mouth(LOWEST)), "paint", 0.06, isl="front")
     # The cheeks
     bs = list(np.linspace(low, 3.1, 14)) + list(np.linspace(3.2, top, 14))
@@ -312,33 +312,39 @@ SLOTS = -11.09, -10.53, 2.84, 3.12
 GRILLE = -11.07, -10.45, 1.55, 1.79  # [3] only on the left side
 
 
-def slats(a, y0, y1, z0, z1, n):
-    """A small inlet with upright slats, in a frame with screws."""
-    a.prism(rect(y0, z0, y1, z1, 0.01, 1), "paint", (SIDE - 0.002, 0, 0), (0, 1, 0), (0, 0, 1), 0.008, holes=[rect(y0 + 0.06, z0 + 0.05, y1 - 0.05, z1 - 0.04)], isl="wall", back=False)
-    y0, y1, z0, z1 = y0 + 0.06, y1 - 0.05, z0 + 0.05, z1 - 0.04
-    a.add([V(SIDE + 0.001, y0, z0), V(SIDE + 0.001, y1, z0), V(SIDE + 0.001, y1, z1), V(SIDE + 0.001, y0, z1)], "hole")
-    for i in range(n):
-        c, w = y0 + (y1 - y0) * (i + 0.5) / n, (y1 - y0) / n * 0.28
-        a.box((SIDE, c - w, z0), (SIDE + 0.007, c + w, z1), "paint", isl="wall", skip="-x-z+z")
+def slotted():
+    """Where the slats of the inlets are: (y0, y1, z0, z1) for the left and for the right side. They are in the texture, see `textures.grilles`."""
+    y0, y1, z0, z1 = VENT
+    both = [(y0 + 0.05, y1 - 0.05, section(s_of(z0) + 0.05)[1], section(s_of(z1) - 0.05)[1]), inner(SLOTS)]
+    return {"left": both + [inner(GRILLE)], "right": both}
+
+
+def inner(place):
+    """A small inlet without its frame."""
+    y0, y1, z0, z1 = place
+    return y0 + 0.06, y1 - 0.05, z0 + 0.05, z1 - 0.04
+
+
+def slats(a, place):
+    """A small inlet in a frame."""
+    (y0, y1, z0, z1), (u0, u1, w0, w1) = place, inner(place)
+    a.prism(rect(y0, z0, y1, z1, 0.01, 1), "paint", (SIDE - 0.002, 0, 0), (0, 1, 0), (0, 0, 1), 0.008, holes=[rect(u0, w0, u1, w1)], isl="wall", back=False)
+    a.add([V(SIDE + 0.001, u0, w0), V(SIDE + 0.001, u1, w0), V(SIDE + 0.001, u1, w1), V(SIDE + 0.001, u0, w1)], "paint", isl="wall")
 
 
 def vents(m):
-    """Two inlets in the wall of steel behind the hood, on both sides."""
+    """Two inlets in the wall of steel behind the hood, on both sides, and a third one on the left."""
     a = Mesh()
     y0, y1, z0, z1 = VENT
     s0, s1 = s_of(z0), s_of(z1)
     f = offset(wall, 0.010)
     a.surface(f, rect(y0, s0, y1, s1), "paint", holes=[rect(y0 + 0.05, s0 + 0.05, y1 - 0.05, s1 - 0.05)], step=(9, 0.12), isl="wall")
     a.rim(f, rect(y0, s0, y1, s1), "paint", 0.012, isl="wall", inward=False)
-    strip(a, y0 + 0.04, y1 - 0.04, s0 + 0.04, s1 - 0.04, "hole", None, 0.2, offset(wall, 0.002))
-    n = 24
-    for i in range(n):
-        c, w = y0 + 0.05 + (y1 - y0 - 0.10) * (i + 0.5) / n, (y1 - y0 - 0.10) / n * 0.32
-        strip(a, c - w, c + w, s0 + 0.05, s1 - 0.05, "paint", "wall", 0.12, offset(wall, 0.007))
-    slats(a, *SLOTS, 18)
+    strip(a, y0 + 0.05, y1 - 0.05, s0 + 0.05, s1 - 0.05, "paint", "wall", 0.12, offset(wall, 0.004))
+    slats(a, SLOTS)
     m.extend(a)
     m.extend(a, MIRROR_X)
-    slats(m, *GRILLE, 20)
+    slats(m, GRILLE)
 
 
 # ---- Below the hood
@@ -349,7 +355,8 @@ def apron(m):
         # From the lower edge of the hood down, and forwards again to its own edge
         p = hood(a, LOWEST)
         k = min(max((LOWEST - z) / (LOWEST - 0.17), 0), 1)
-        w, push = 1 - 0.20 * k**1.3, 0.16 * math.sin(min(k * 1.6, 1) * math.pi / 2) - 0.06 * math.sin(math.pi * min(k * 2.2, 1))
+        # [2] back below the hood, and forwards again to its edge
+        w, push = 1 - 0.20 * k**1.3, float(np.interp(k, (0, 0.14, 0.40, 1), (0, -0.13, -0.10, -0.03)))
         front = np.clip((-12.45 - p[1]) / 0.5, 0, 1)
         return V(p[0] * w, p[1] - push * front, z)
 

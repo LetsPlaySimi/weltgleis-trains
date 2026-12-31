@@ -409,6 +409,17 @@ share one mesh. For a family (coach and driving trailer) make bogies, windows, d
 - `left.png` and `right.png` are made by the game and belong into the commit. Take them again after **every** change of the model or a
   texture. The left one is the preview in the list of downloads.
 
+- **A line that bends over the vehicle can be measured.** For the red stripe of the Intercity 2 trailer a script walked over the surface of the
+  model, calculated for each point the pixel in the photo (see the calculated camera in section 2), and noted where it was red. That gave
+  the lower and upper edge every 20 cm, around the corner to the front as well. Drawing it by eye would have taken several rounds.
+- **A line that crosses from one piece of the texture to the next shows every error of the layout.** The stripe had a step of 1.7 cm at the
+  edge of the front: the walls had been calculated 4 pixels too low, which nobody saw as long as the vehicle was grey. Test it early: take
+  points on the shared edge, and compare the place that each of the two pieces has for them.
+- **A white vehicle needs its dark lines.** Frames of windows, joints of doors and slats that looked right on grey were too thin and too pale on
+  white. Compare these again with the photos once the livery is on.
+- **Fine slats belong into the texture.** Thirty modelled slats looked right from near, and white or patterned from 50 m, because each is then
+  thinner than a pixel. In the texture they turn into an even grey, as on the photos, and cost no triangles. `liveries.py` has to draw them, too.
+
 ## 7. Checking
 
 Work in **your own worktrees** of both repositories. The camera tour below changes files in `game/scripts` for a moment; two sessions in

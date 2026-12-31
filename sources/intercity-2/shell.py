@@ -73,9 +73,9 @@ JOIN = 3.09  # below the upper windows: here the flat wall ends
 def pane(m, f, line, step, opening=None, glass="glass"):
     """What fills the hole `line`: a rubber seal with a bright strip in it, the glass, and behind it the edge of the wall."""
     inner = inset(line, RUBBER)
-    m.surface(f, line, "rubber", holes=[inset(line, 0.013)], step=step)
-    m.surface(offset(f, 0.0015), inset(line, 0.013), "trim", holes=[inset(line, 0.023)], step=step)
-    m.surface(f, inset(line, 0.023), "rubber", holes=[inner], step=step)
+    m.surface(f, line, "rubber", holes=[inset(line, 0.023)], step=step)
+    m.surface(offset(f, 0.0015), inset(line, 0.023), "trim", holes=[inset(line, 0.030)], step=step)
+    m.surface(f, inset(line, 0.030), "rubber", holes=[inner], step=step)
     m.surface(offset(f, -0.007), inset(line, RUBBER - 0.006), glass, step=step)
     m.rim(offset(f, -0.008), inner, "hood", DEEP - 0.008)
     if opening:
@@ -107,7 +107,7 @@ def leaves(kind, s):
     """The two leaves of the door at the end s: (y0, y1), and the window of each."""
     (a, b, z0, z1), (u, v, w0, w1) = kind
     mid = (a + b) / 2
-    gap = 0.006 if kind is LOW_DOOR else 0.026
+    gap = 0.026
     for y0, y1, g0, g1 in ((a + 0.012, mid - gap, mid - v, mid - u), (mid + gap, b - 0.046, mid + u, mid + v)):
         yield tuple(sorted((s * y0, s * y1))), (*sorted((s * g0, s * g1)), w0, w1)
 
@@ -145,18 +145,11 @@ def door(m, s, kind):
         m.lathe([(0.018, 0), (0.018, 0.004), (0, 0.004)], "rubber", (SIDE - 0.006, s * q, zb + (0.05 if kind is HIGH_DOOR else -0.40)), (1, 0, 0), 8)
 
 
-def louvre(m, y0, y1, z0, z1, upright=True, n=28, depth=0.03):
-    """Slats in a hole of the wall, in the colour of the wall."""
-    x = SIDE
-    m.add([V(x - depth, y0, z0), V(x - depth, y1, z0), V(x - depth, y1, z1), V(x - depth, y0, z1)], "hole")
-    m.rim(wall, rect(y0, z0, y1, z1), "paint", depth, isl="wall")
-    for i in range(n):
-        if upright:
-            c, w = y0 + (y1 - y0) * (i + 0.5) / n, (y1 - y0) / n * 0.37
-            m.box((x - 0.022, c - w, z0), (x - 0.003, c + w, z1), "paint", isl="wall", skip="-x-z+z")
-        else:
-            c, w = z0 + (z1 - z0) * (i + 0.5) / n, (z1 - z0) / n * 0.37
-            m.box((x - 0.022, y0, c - w), (x - 0.003, y1, c + w), "paint", isl="wall", skip="-x-y+y")
+def louvre(m, y0, y1, z0, z1):
+    """A large grille, set back a little. Its slats are in the texture: modelled ones flicker as soon as they are farther away."""
+    line = rect(y0, z0, y1, z1)
+    m.surface(offset(wall, -0.008), line, "paint", step=(9, 9), isl="wall")
+    m.rim(wall, line, "paint", 0.008, isl="wall")
 
 
 def display(m):
@@ -254,7 +247,7 @@ def side(m, what, front):
     for s in (-1, 1):
         door(m, s, kind)
     for u, v, z0, z1 in what["louvres"]:
-        louvre(m, u, v, z0, z1, n=21)
+        louvre(m, u, v, z0, z1)
         # Its frame with screws
         m.prism(rect(u - 0.04, z0 - 0.09, v + 0.04, z1 + 0.05), "paint", (SIDE - 0.002, 0, 0), (0, 1, 0), (0, 0, 1), 0.006, holes=[rect(u, z0, v, z1)], isl="wall", back=False)
     for place in what["lids"]:

@@ -180,6 +180,7 @@ def plain(trailer):
     if trailer:
         j = np.clip(textures.seams(trailer, True) * 2, 0, 1)[..., None]
         colour = colour * (1 - j) + 0.02 * j
+    textures.grilles(trailer, colour)
     return colour[::-1]
 
 
@@ -201,6 +202,8 @@ def paint(o, folder, trailer):
     # For the liveries: where in space every point of the picture is
     np.savez_compressed(os.path.join(folder, "place.npz"), place=p.astype(np.float32), used=a[..., 3] > 0)
     rough = 0.30 + 0.10 * textures.clouds(p, 2.5, 5) + 0.05 * np.clip((1.6 - p[..., 2]) / 0.8, 0, 1)
+    # The grey of roof, front and end walls is duller, so that it does not shine like metal under the sky.
+    rough += 0.22 * (plain(trailer)[::2, ::2].mean(2) < 0.45)
     orm = np.stack([0.25 + 0.75 * ao, rough, np.zeros_like(ao)], 2)
     textures.connect(m, textures.picture("paint", plain(trailer), folder, True), textures.picture("paint_orm", orm, folder, kind="JPEG"), textures.picture("paint_normal", textures.seams(trailer), folder))
 
