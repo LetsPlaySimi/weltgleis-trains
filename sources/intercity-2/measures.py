@@ -40,6 +40,10 @@ MIDDLE = 2.10, 3.00
 LOW_DOOR = (5.91, 7.44, 0.55, 2.89), (0.125, 0.485, 1.13, 2.52)  # [2], [3] the driving trailer: between the bogies
 HIGH_DOOR = (8.945, 11.055, 0.83, 3.06), (0.205, 0.590, 1.42, 2.80)  # [2], [3] the other coaches: above the bogies
 DISPLAY = -0.63, 0.63, 2.52, 2.83  # [2]
+# The lit part of the displays, checked in photos: on the side 144 x 24 lights, counted in one ("Intercity2-10" on Wikimedia Commons), 8 mm apart.
+SIGN_SIDE = 1.150, 0.1917
+# At the front 144 x 28 lights, estimated: half the width, and the height from and to
+SIGN_FRONT = 0.680, 3.437, 3.658
 LOUVRE = 11.83, 12.68, 1.16, 2.00  # [2] the grille below the last window of the coaches
 TRAILER_LOUVRE = 11.13, 11.96, 1.20, 2.02  # [2]
 FRONT_LOUVRE = -9.62, -8.84, 1.57, 2.08  # [3]

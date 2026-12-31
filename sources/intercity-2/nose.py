@@ -221,13 +221,24 @@ def side_window(m, s, line):
             m.surface(offset(hood, 0.006), inset(g, -0.012), "trim", holes=[inset(g, -0.007)], step=st)
 
 
+def sign():
+    """The lit part of the display above the windscreen, as a picture that can be read from outside. The game draws on it."""
+    m = Mesh()
+    w, z0, z1 = SIGN_FRONT
+    f = offset(hood, -0.005)
+    u, v = np.linspace(0, 1, 13), np.linspace(0, 1, 5)
+    # Seen from in front, +X is on the right.
+    m.grid(np.array([[f(a_of(w * (2 * a - 1), z), s_of(z)) for z in z0 + (z1 - z0) * v] for a in u]), "sign", uv=np.array([[(a, b) for b in v] for a in u]))
+    return m
+
+
 def screens(m, units, lamp_line):
     st = (0.085, 0.13)
     f = offset(hood, -0.003)
     m.surface(f, PANEL, "black", holes=[SCREEN, SIGN, lamp_line], step=st)
     m.rim(hood, PANEL, "rubber", 0.006)
     m.surface(offset(hood, -0.004), inset(SCREEN, -0.006), "glass", step=st)
-    m.surface(offset(hood, -0.005), inset(SIGN, -0.006), "screen", step=st)
+    m.surface(offset(hood, -0.010), inset(SIGN, -0.006), "screen", step=st)
     # The upper lamp: a field of diodes
     m.surface(offset(hood, -0.010), lamp_line, "black", step=st)
     diodes(m, [(-0.142, 3.772), (-0.078, 3.772), (-0.058, 3.808), (0.058, 3.808), (0.078, 3.772), (0.142, 3.772), (0.088, 3.918), (0.052, 3.943), (-0.052, 3.943), (-0.088, 3.918)], -0.006)
