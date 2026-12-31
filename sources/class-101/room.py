@@ -197,7 +197,7 @@ def side_panel(k, name, right):
     c = [at(a, 0, height(a, 0.028)) for a in (-0.06, 0.06)]
     top = Frame((c[0] + c[1]) / 2, c[1] - c[0], f.up)
     flat(m, lambda a, b, h=0.0: top(a, b, h), rows[-1], 0.0, WALL)
-    g = Frame(top.o, top.right, top.up, k.region(0.076, 0.276, -0.038, -0.138, 1.6))
+    g = Frame(top.o, top.right, top.up, k.region(0.076, 0.276, -0.038, -0.138, 1.6, 1.5))
     k.slab(m, g, rect(-0.0375, -0.1375, 0.0375, 0.1375), 0.0, 0.003, "plate", layer=0)
     for a in (-1, 1):
         for b in (-1, 0, 1):
@@ -315,7 +315,7 @@ def machine_door(k, at):
     for z in (1.95, 2.55, 3.20):
         m.cyl(at(0.338, z - 0.06, 0.016), at(0.338, z + 0.06, 0.016), 0.012, "sw_silver", 12)
     # High voltage behind it, and that it is a way out
-    r = k.region(0.20, 0.30, 0, 0, 0.7)
+    r = k.region(0.20, 0.30, 0, 0, 0.7, 1.7)
     f = Frame(top(-0.10, 2.66), (1, 0, 0), (0, 0, 1), r)
     ink = COLOURS["dark"]
     for size, colour in ((0.076, ink), (0.062, (0.98, 0.76, 0.02))):
@@ -352,7 +352,7 @@ def service_panel(k):
     """The black panel in a hollow of the wall behind the driver: battery, train protection, kind of brake, parking brake."""
     m = k.base
     w, h = 0.60, 0.72
-    f = Frame((-1.01, BACK, 2.50), (1, 0, 0), (0, 0, 1), k.region(w, h, -w / 2, -h / 2, 0.72))
+    f = Frame((-1.01, BACK, 2.50), (1, 0, 0), (0, 0, 1), k.region(w, h, -w / 2, -h / 2, 0.72, 1.7))
     q = f.view
     at = lambda a, b, d=0.0: f(a, b, d)
     outline = rounded(rect(-w / 2, -h / 2, w / 2, h / 2), 0.012, 3)

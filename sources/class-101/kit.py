@@ -55,12 +55,13 @@ class Kit:
         self.flat = Mesh(), Mesh()
         self._x, self._y, self._row = 4, 4, 0
 
-    def region(self, w, h, u=0.0, v=0.0, scale=1.6):
-        """Room in the picture for a panel of w x h metres whose lower left corner is (u, v)."""
+    def region(self, w, h, u=0.0, v=0.0, scale=1.6, bright=1.0):
+        """Room in the picture for a panel of w x h metres whose lower left corner is (u, v). `bright`: how much lighter it is than the desk."""
         a, b = math.ceil(w * SCALE * scale) + 6, math.ceil(h * SCALE * scale) + 6
         if self._x + a > SIZE[0]:
             self._x, self._y, self._row = 4, self._y + self._row, 0
         view = self.sheet.region(self._x, self._y, u, v, w, h, scale)
+        self.sheet.bright.append((self._x - 3, self._y - 3, a, b, bright))
         self._x, self._row = self._x + a, max(self._row, b)
         return view
 

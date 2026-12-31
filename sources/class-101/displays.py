@@ -164,7 +164,7 @@ def turn(axis, *points):
 
 
 FIELDS = {"braking": "#ffb070", "train_power": "#fff2d0", "doors": "#ffd040", "sifa": "#fff2d0", "ebrake": "#ffe8b0", "main": "#ffe8b0", "alarm": "#ff4040", "55": "#70b8ff", "70": "#70b8ff", "85": "#70b8ff", "h": "#ff4040", "e40": "#fff2d0", "ende": "#ffd040",
-          "b": "#70b8ff", "ue": "#70b8ff", "befehl": "#fff2d0", "500": "#ff4040", "1000": "#ffd040", "g": "#ff4040", "el": "#d0e8ff", "v40": "#fff2d0", "s": "#ff4040", "fault": "#fff2d0"}
+          "b": "#70b8ff", "ue": "#70b8ff", "befehl": "#fff2d0", "500hz": "#ff4040", "1000hz": "#ffd040", "g": "#ff4040", "el": "#d0e8ff", "v40": "#fff2d0", "s": "#ff4040", "fault": "#fff2d0"}
 
 
 def controls():
@@ -233,16 +233,17 @@ def controls():
 
 
 def gauges():
+    # Y of the needles goes into the panel, so that a positive angle is clockwise for the driver.
     clock_ = lambda *points: turn("y", *points)
     return [
         # Clockwise degrees: braking up to 150 kN of the locomotive, driving up to 80 kN of each of the four motors
-        {"part": "needle_force", "value": "loco.dynamic_brake_force > 0 ? -loco.dynamic_brake_force / 1000 * 118 / 150 : loco.traction_force / 4000 * 116 / 80", "turn": clock_((-118, 118), (116, -116))},
-        {"part": "needle_speed", "value": "loco.speed_kmh", "turn": clock_((0, 121), (250, -121))}, {"part": "needle_set", "value": "cab.afb.speed_kmh", "turn": clock_((0, 121), (250, -121))},
+        {"part": "needle_force", "value": "loco.dynamic_brake_force > 0 ? -loco.dynamic_brake_force / 1000 * 118 / 150 : loco.traction_force / 4000 * 116 / 80", "turn": clock_((-118, -118), (116, 116))},
+        {"part": "needle_speed", "value": "loco.speed_kmh", "turn": clock_((0, -121), (250, 121))}, {"part": "needle_set", "value": "cab.afb.speed_kmh", "turn": clock_((0, -121), (250, 121))},
         # One pressure for both bogies
-        *[{"part": f"needle_cylinder_{i}", "value": "loco.brake.cylinder_pressure", "turn": clock_((0, 135), (10, -135))} for i in (1, 2)],
-        {"part": "needle_pipe", "value": "loco.brake.pipe_pressure", "turn": clock_((0, 135), (12, -135))},
+        *[{"part": f"needle_cylinder_{i}", "value": "loco.brake.cylinder_pressure", "turn": clock_((0, -135), (10, 135))} for i in (1, 2)],
+        {"part": "needle_pipe", "value": "loco.brake.pipe_pressure", "turn": clock_((0, -135), (12, 135))},
         # Neither the main air reservoir nor the battery is simulated: their needles stay at zero.
-        {"part": "needle_reservoir", "value": "0", "turn": clock_((0, 135), (12, -135))}, {"part": "needle_battery", "value": "0", "turn": clock_((0, 45), (150, -45))},
+        {"part": "needle_reservoir", "value": "0", "turn": clock_((0, -135), (12, 135))}, {"part": "needle_battery", "value": "0", "turn": clock_((0, -45), (150, 45))},
     ]
 
 

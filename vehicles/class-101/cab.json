@@ -548,15 +548,15 @@
     {
       "part": "needle_force",
       "value": "loco.dynamic_brake_force > 0 ? -loco.dynamic_brake_force / 1000 * 118 / 150 : loco.traction_force / 4000 * 116 / 80",
-      "turn": {"axis": "y", "points": [[-118, 118], [116, -116]]}
+      "turn": {"axis": "y", "points": [[-118, -118], [116, 116]]}
     },
-    {"part": "needle_speed", "value": "loco.speed_kmh", "turn": {"axis": "y", "points": [[0, 121], [250, -121]]}},
-    {"part": "needle_set", "value": "cab.afb.speed_kmh", "turn": {"axis": "y", "points": [[0, 121], [250, -121]]}},
-    {"part": "needle_cylinder_1", "value": "loco.brake.cylinder_pressure", "turn": {"axis": "y", "points": [[0, 135], [10, -135]]}},
-    {"part": "needle_cylinder_2", "value": "loco.brake.cylinder_pressure", "turn": {"axis": "y", "points": [[0, 135], [10, -135]]}},
-    {"part": "needle_pipe", "value": "loco.brake.pipe_pressure", "turn": {"axis": "y", "points": [[0, 135], [12, -135]]}},
-    {"part": "needle_reservoir", "value": "0", "turn": {"axis": "y", "points": [[0, 135], [12, -135]]}},
-    {"part": "needle_battery", "value": "0", "turn": {"axis": "y", "points": [[0, 45], [150, -45]]}}
+    {"part": "needle_speed", "value": "loco.speed_kmh", "turn": {"axis": "y", "points": [[0, -121], [250, 121]]}},
+    {"part": "needle_set", "value": "cab.afb.speed_kmh", "turn": {"axis": "y", "points": [[0, -121], [250, 121]]}},
+    {"part": "needle_cylinder_1", "value": "loco.brake.cylinder_pressure", "turn": {"axis": "y", "points": [[0, -135], [10, 135]]}},
+    {"part": "needle_cylinder_2", "value": "loco.brake.cylinder_pressure", "turn": {"axis": "y", "points": [[0, -135], [10, 135]]}},
+    {"part": "needle_pipe", "value": "loco.brake.pipe_pressure", "turn": {"axis": "y", "points": [[0, -135], [12, 135]]}},
+    {"part": "needle_reservoir", "value": "0", "turn": {"axis": "y", "points": [[0, -135], [12, 135]]}},
+    {"part": "needle_battery", "value": "0", "turn": {"axis": "y", "points": [[0, -45], [150, 45]]}}
   ],
   "lamps": [
     {"part": "lamp_braking", "on": "cab.own.lamp_test", "colour": "#ffb070"},
@@ -575,8 +575,8 @@
     {"part": "lamp_b", "on": "cab.own.lamp_test", "colour": "#70b8ff"},
     {"part": "lamp_ue", "on": "cab.own.lamp_test", "colour": "#70b8ff"},
     {"part": "lamp_befehl", "on": "cab.own.lamp_test", "colour": "#fff2d0"},
-    {"part": "lamp_500", "on": "cab.own.lamp_test", "colour": "#ff4040"},
-    {"part": "lamp_1000", "on": "cab.own.lamp_test", "colour": "#ffd040"},
+    {"part": "lamp_500hz", "on": "cab.own.lamp_test", "colour": "#ff4040"},
+    {"part": "lamp_1000hz", "on": "cab.own.lamp_test", "colour": "#ffd040"},
     {"part": "lamp_g", "on": "cab.own.lamp_test", "colour": "#ff4040"},
     {"part": "lamp_el", "on": "cab.own.lamp_test", "colour": "#d0e8ff"},
     {"part": "lamp_v40", "on": "cab.own.lamp_test", "colour": "#fff2d0"},

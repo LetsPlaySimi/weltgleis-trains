@@ -269,6 +269,10 @@ def panel_shadows(o):
         bpy.data.objects.remove(t)
     a = textures.numbers(img)
     shade = PANEL_SHADE * np.where(a[..., 3] > 0, 0.25 + 0.75 * a[..., 0], 1.0)
+    # Panels that are not below the edge of the windscreens; the picture has half the size and its first row at the bottom.
+    for x, y, w, h, factor in o["sheet"].bright:
+        shade[(SIZE[1] - y - h) // 2:(SIZE[1] - y) // 2, x // 2:(x + w) // 2] *= factor
+    shade = np.clip(shade, 0, 1)
     shade[:SWATCH // 2] = 0.70
     return shade
 

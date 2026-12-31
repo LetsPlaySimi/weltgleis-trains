@@ -7,7 +7,7 @@ from kit import *
 from measures import *
 from sheet import DIM
 
-FIELD = (0.060, 0.060, 0.062)
+FIELD = (0.045, 0.045, 0.047)
 CREAM = (0.86, 0.85, 0.74)  # the writing on the dials
 WALL, TUBE = "cab_wall", "sw_tube"
 
@@ -327,7 +327,7 @@ GREY_, WHITE_, YELLOW_, BLUE_, RED_ = (0.40, 0.38, 0.35), (0.80, 0.78, 0.70), (0
 # The lamps from left to right: name, field, writing. Most of them belong to the train control, which the simulation does not have.
 LAMPS = [[("braking", GREY_, "Hohe Ab-|bremsung"), ("train_power", WHITE_, "ZS|aus"), ("doors", YELLOW_, "T"), ("sifa", WHITE_, "Sifa"), (None, GREY_, ""), (None, GREY_, ""), ("55", BLUE_, "55"), ("70", BLUE_, "70"), ("85", BLUE_, "85"),
           ("h", RED_, "H"), ("e40", WHITE_, "E|40"), ("ende", YELLOW_, "Ende"), ("b", BLUE_, "B"), ("ue", BLUE_, "Ü")],
-         [("ebrake", GREY_, "Elektr.|Bremse"), ("main", GREY_, "HS|aus"), ("test", WHITE_, "Prüftaster|Lampen"), ("alarm", RED_, "Not-|bremse"), (None, GREY_, ""), (None, GREY_, ""), ("befehl", WHITE_, "Befehl|40"), ("500", RED_, "500|Hz"), ("1000", YELLOW_, "1000|Hz"),
+         [("ebrake", GREY_, "Elektr.|Bremse"), ("main", GREY_, "HS|aus"), ("test", WHITE_, "Prüftaster|Lampen"), ("alarm", RED_, "Not-|bremse"), (None, GREY_, ""), (None, GREY_, ""), ("befehl", WHITE_, "Befehl|40"), ("500hz", RED_, "500|Hz"), ("1000hz", YELLOW_, "1000|Hz"),
           ("g", RED_, "G"), ("el", (0.30, 0.31, 0.33), "EL"), ("v40", WHITE_, "V|40"), ("s", RED_, "S"), ("fault", WHITE_, "Prüftaste|Stör")]]
 
 
@@ -452,6 +452,12 @@ def _limit(f, b):
 
 # ---- The plate of the desk
 
+def end_line(top):
+    """The plan of the left end of the panels, from the desk to the windscreen."""
+    a, b = np.array(top[0]), np.array((-0.10, -room.front_inside(0.10, SILL)[1] - 0.002))
+    return [np.array(L0), a, (a + b) / 2, b]
+
+
 def desk(k, top):
     m = k.base
     curve = spline(FRONT_EDGE)
@@ -459,8 +465,8 @@ def desk(k, top):
     f = Frame((0, 0, DESK), (-1, 0, 0), (0, -1, 0))
     w = lambda v: room.wall_u(v, DESK) - 0.003
     edge[0], edge[-1] = (-w(edge[0][1]), edge[0][1]), (w(edge[-1][1]), edge[-1][1])
-    ledge = 8.250
-    outline = edge + [(w(7.70) + 0.003, 7.70), (w(7.85) + 0.003, 7.85), tuple(feet()[3]), R1, L1, L0, (-0.150, ledge), (-w(ledge), ledge), (-w(8.0), 8.0)]
+    ledge, e = 8.250, end_line(top)
+    outline = edge + [(w(7.70) + 0.003, 7.70), (w(7.85) + 0.003, 7.85), tuple(feet()[3]), R1, L1, L0, tuple(e[1]), (float(np.interp(ledge, [q[1] for q in e], [q[0] for q in e])) + 0.004, ledge), (-w(ledge), ledge), (-w(8.0), 8.0)]
     cup = (-0.420, 7.800)
     flat(m, lambda a, b, h=0.0: f(a, b, h), outline, 0.0, WALL, [circle(*cup, 0.041, 20)])
     # The hollow for a cup
@@ -666,10 +672,13 @@ def around(k, top):
         far.append((u, glass(u)))
     rows = np.array([[P(a_, DESK + RISE), P(np.array(a_) * 0.5 + np.array(b_) * 0.5, DESK + RISE - 0.030), P(b_, SILL + 0.012)] for a_, b_ in zip(near, far)])
     m.grid(rows, WALL, flip=np.cross(rows[1][0] - rows[0][0], rows[0][1] - rows[0][0])[2] < 0)
-    # The left end of the panels: a plate from the desk to the windscreen
-    q = [P(L0, DESK), P(near[0], DESK + RISE), rows[0][1], rows[0][2], P(far[0], SILL - 0.01), P((-0.155, 8.250), SILL - 0.01), P((-0.155, 8.250), DESK)]
-    side_ = np.array(q)
-    m.faces += _polygon(side_, V(1, -0.2, 0), WALL)
+    # The left end of the panels: an upright plate from the desk to the windscreen
+    end_ = end_line(top)
+    upper = [P(L0, DESK), P(end_[1], DESK + RISE), P(end_[2], DESK + RISE - 0.030), P(end_[3], SILL + 0.012)]
+    for i in range(3):
+        q = [P(end_[i], DESK - 0.004), P(end_[i + 1], DESK - 0.004), upper[i + 1], upper[i]]
+        q = np.array(q[:1] + q[1:3] if i == 0 else q)
+        m.add(q if newell(q)[0] > 0 else q[::-1], WALL)
     # The clip for the driver's papers there
     e = unit(near[0] - np.array(L0))
     f = Frame(P(np.array(L0) + e * 0.10, DESK + 0.105), P(np.array(L0) + e, 0) - P(np.array(L0), 0), (0, 0, 1))
@@ -688,20 +697,6 @@ def around(k, top):
     m.box((-0.10, -8.545, SILL), (0.03, -8.490, SILL + 0.050), "sw_white", 0.008, skip="-z")
     m.tube([P((-0.03, 8.52), SILL + 0.012), P((-0.08, 8.515), SILL + 0.006), P((-0.16, 8.545), SILL + 0.006), P((-0.24, 8.56), SILL + 0.006)], 0.0035, "sw_soft", 6, caps=False)
     below(k)
-
-
-def _polygon(p, out, mat):
-    """A flat face with any outline."""
-    c = p.mean(0)
-    n = unit(newell(p))
-    x = unit(p[1] - p[0])
-    y = np.cross(n, x)
-    pts, tris = triangulate([((q - c) @ x, (q - c) @ y) for q in p])
-    t = Mesh()
-    for f in tris:
-        q = np.array([c + x * pts[i][0] + y * pts[i][1] for i in f])
-        t.add(q if newell(q) @ out > 0 else q[::-1], mat)
-    return t.faces
 
 
 FOOT = [(-0.215, 7.715), (0.100, 7.700), (0.372, 7.925), (0.372, 8.460), (-0.215, 8.460)]
@@ -762,9 +757,9 @@ def feet_switches(k):
     f = Frame(P(a, FLOOR), P(b, 0) - P(a, 0), (0, 0, 1))
     m = k.base
     low = 0.40
-    f = Frame(f(0, 0, 0), f.right, f.up, k.region(w, 0.40, 0, low, 1.0))
+    f = Frame(f(0, 0, 0), f.right, f.up, k.region(w, 0.40, 0, low, 1.0, 1.9))
     q = f.view
-    q.fill(rect(0, low, w, low + 0.40), (0.655, 0.735, 0.750))
+    q.fill(rect(0, low, w, low + 0.40), (0.597, 0.681, 0.691))
     # The plate that they are on is painted like the walls; only what belongs to the switches is black.
     top = Frame(f(0, 0, 0.0012), f.right, f.up, q)
     field = rect(0.118, low + 0.030, w - 0.012, low + 0.372)
@@ -808,9 +803,9 @@ def knee_switches(k):
     a, b = np.array(RIGHT_FOOT[0]), np.array(RIGHT_FOOT[1])
     w = np.linalg.norm(b - a)
     low = 0.34
-    f = Frame(P(a, FLOOR), P(b, 0) - P(a, 0), (0, 0, 1), k.region(w, 0.46, 0, low, 1.0))
+    f = Frame(P(a, FLOOR), P(b, 0) - P(a, 0), (0, 0, 1), k.region(w, 0.46, 0, low, 1.0, 1.9))
     q = f.view
-    q.fill(rect(0, low, w, low + 0.46), (0.655, 0.735, 0.750))
+    q.fill(rect(0, low, w, low + 0.46), (0.597, 0.681, 0.691))
     top = Frame(f(0, 0, 0.0012), f.right, f.up, q)
     k.plate(k.base, top, rect(0.020, low + 0.020, w - 0.020, low + 0.440), 0.0)
     knob(k, top, 0.075, low + 0.395, "switch_dim_cab")
