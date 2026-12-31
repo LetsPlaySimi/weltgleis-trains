@@ -617,8 +617,7 @@ def cab_roof(m):
     # The edge towards the machine room
     line = roof_line(S_END)
     end = [V(p[0], CAB_END - 0.006, p[2]) for p in line] + [V(p[0], CAB_END - 0.006, p[2]) for p in SLOPE[-1]]
-    left = [V(-p[0], CAB_END - 0.006, p[2]) for p in SLOPE[-1][::-1]]
-    whole = left + end
+    whole = [V(-p[0], p[1], p[2]) for p in end[:0:-1]] + end
     low = V(0, CAB_END - 0.006, 3.2)
     for p, r in zip(whole, whole[1:]):
         if np.linalg.norm(p - r) > 1e-6:

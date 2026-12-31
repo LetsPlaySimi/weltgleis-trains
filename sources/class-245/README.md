@@ -30,5 +30,7 @@ The four-engine version for passenger trains, as built from 2012 on. Class 193 w
 Length, bogies, wheels and height are published. The outline of the sides and the roof follows the drawing in the rescue sheet of the
 locomotive, and the front follows photos: the camera of three photos was calculated from known points, and the model rendered from the same place.
 
-Estimates, because no photo or drawing showed them: the inner side of the bogies, the equipment between fuel tank and bogies as seen from
-below, and the covers around the exhausts as seen from above. The room behind the windows is only a stand-in until the cab is made.
+The roof was measured in a photo from a bridge in the same way; what lies on its ridge is good to 10 or 20 cm only.
+
+Estimates, because no photo or drawing showed them: the inner side of the bogies, and the equipment between fuel tank and bogies as seen
+from below. The room behind the windows is only a stand-in until the cab is made.

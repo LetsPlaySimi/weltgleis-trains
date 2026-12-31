@@ -268,8 +268,9 @@ def cab_top(m):
         trumpet(m, x - s * 0.07, y - 0.02, z + 0.075, 1, 0.21, 0.052)
         # Three strips to walk on along the vehicle on each side, and in the middle five across
         for q in (0.34, 0.49, 0.64):
-            k = [(s * q + d, w) for d, w in ((-0.025, -7.66), (0.025, -7.66), (0.025, -7.20), (-0.025, -7.20))]
-            m.add([V(p, w, f(p, w) + 0.003) for p, w in k], U, tint=STRIP)
+            for y0, y1 in ((-7.66, -7.60), (-7.60, -7.40), (-7.40, -7.20)):
+                k = [(s * q + d, w) for d, w in ((-0.025, y0), (0.025, y0), (0.025, y1), (-0.025, y1))]
+                m.add([V(p, w, f(p, w) + 0.003) for p, w in k], U, tint=STRIP)
     for y in (-7.04, -6.90, -6.74, -6.57, -6.40):
         m.add([V(p, w, f(p, w) + 0.003) for p, w in ((-0.25, y - 0.025), (0.25, y - 0.025), (0.25, y + 0.025), (-0.25, y + 0.025))], U, tint=STRIP)
     # A white antenna on a plate, and a loop for lifting in the colour of the roof
