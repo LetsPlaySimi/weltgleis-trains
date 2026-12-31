@@ -139,6 +139,23 @@ def on_model(points, side):
     return out
 
 
+def shorten(points, start, factor):
+    """Makes everything behind y = start shorter, as the drawing on the real locomotive does with a long coach. Gives the places on the shorter model."""
+    def y(v):
+        return v if v < start else start + (v - start) * factor
+
+    for o in [o for o in bpy.data.objects if o.type == "MESH"]:
+        if o.data.users > 1:
+            o.data = o.data.copy()
+        m, back = o.matrix_world.copy(), o.matrix_world.inverted()
+        for v in o.data.vertices:
+            q = m @ v.co
+            q.y = y(q.y)
+            v.co = back @ q
+        o.data.update()
+    return [((p[0], y(p[1]), p[2]), wall) for p, wall in points]
+
+
 def fit(points, window, say=True):
     """Finds the camera that puts the places where they belong. points: [((x, y, z), (u, z of the wall)), ...], at least 6 and not in one plane.
     Places with "far" for y are all equally far back on the vehicle, nobody knows how far: they only show how the long lines run."""
@@ -292,10 +309,11 @@ def edges(a, solid):
     return out
 
 
-def render(name, points, folder, quick=False, lines=0.62):
-    """Both pictures. The writing on the model has to be readable from both, so its middle belongs on the middle of the front."""
+def render(name, points, folder, quick=False, lines=0.62, shorter=None):
+    """Both pictures. `shorter`: from which y on the model is made shorter, and to which part of its length. The writing on the model has to be readable from both, so its middle belongs on the middle of the front."""
     s, window = bpy.context.scene, WINDOWS[name]
-    p = fit(on_model(points, 1 if window[0] < 0 else -1), window)
+    points = on_model(points, 1 if window[0] < 0 else -1)
+    p = fit(shorten(points, *shorter) if shorter else points, window)
     if name in SHADOW:  # under the train, a little ahead of its first wheels
         shadow()
     s.render.engine = "BLENDER_EEVEE"
@@ -346,10 +364,10 @@ def render(name, points, folder, quick=False, lines=0.62):
         print("SAVED", path + ".png", w, h)
 
 
-def main(name, build, points):
+def main(name, build, points, shorter=None):
     folder, *rest = sys.argv[sys.argv.index("--") + 1:]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     build()
     if "keep" in rest:  # to look at the model
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(os.path.abspath(folder), name + ".blend"))
-    render(name, points, os.path.abspath(folder), "quick" in rest)
+    render(name, points, os.path.abspath(folder), "quick" in rest, shorter=shorter)
