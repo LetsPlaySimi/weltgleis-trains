@@ -24,7 +24,7 @@ from sheet import SWATCH
 
 UNDER, GLASS = "underframe", ("glass", "lamp_glass")
 BRIGHTEST = 1.3
-WITH_CAB = False  # not made yet: behind the windscreen is only a rough desk
+WITH_CAB = True
 
 
 def shapes(vehicle):

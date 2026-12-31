@@ -1,8 +1,8 @@
 """Writes cab.json: what the levers and buttons of the cab do, and what the displays show.
 
-python3 displays.py ../../vehicles/double-deck-driving-trailer/cab.json
+python3 displays.py ../../vehicles/intercity-2-driving-trailer/cab.json
 
-The displays are drawn after the photos of cab.py; those of the driving trailer are switched off or hard to read there, so they follow the
+The displays are drawn after the photos of cab.py; those of the older driving trailer are switched off or hard to read there, so they follow the
 class 146.2, which has the same ones. Traction and electric brake are those of the locomotive at the other end. Fields of systems that the
 simulation does not have (train protection, doors) are there and stay empty; nothing shows a value that does not exist.
 """

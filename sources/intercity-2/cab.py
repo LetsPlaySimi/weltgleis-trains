@@ -1,9 +1,13 @@
-"""The driver's cab, after one photo of the desk of such a trailer (DBpbzfa 766) and two of the class 146.2, whose desk is nearly the same:
+"""The driver's cab, after one photo of the desk of the older trailer (DBpbzfa 766) and two of the class 146.2, whose desk is nearly the same:
 
 [a] http://www.bahnbilder-leipzig.de/fstand-dbpbzfa766-3.JPG
 [b] "2013-09-15 12-11-27 E 146 Führerstand.jpg" and "2013-09-15 12-07-22 E 146.jpg" on Wikimedia Commons
 [c] "2013-09-15 12-08-11 E 146 PZB Taster.jpg" on Wikimedia Commons: the shapes of the switches
 
+[d] "J24 217 Schönefelder Gruppe, DBpbzfa 668.2.jpg" on Wikimedia Commons, in full size: through the windscreen of the Intercity 2 trailer
+    itself it shows the hood over the panels, its slope with the outlets, the blind, the seat and the wall behind
+
+No photo of the desk of this trailer was found. That it is the one of the older trailers is an estimate; the blue hood on [d] is the same.
 The known size of the displays (10.4 inches) gave the camera of each photo, and the camera the places of everything else. [a] and [b] agree
 to about 2 cm. What is not on [a] is an estimate: the panel for the train protection at the left end, and everything behind the driver.
 The pieces that the desk is made of are those of the classes 193 and 245, whose cabs come from the same family.
@@ -770,10 +774,17 @@ def hood(k):
     w = np.stack([-d[:, 1], d[:, 0]], 1)
     w /= np.linalg.norm(w, axis=1, keepdims=True)
     z = TOP
-    # How far from the edge, and how high
-    profile = [(0.060, -0.004), (0.014, -0.004), (0.004, 0.003), (0.0, 0.016), (0.005, 0.030), (0.018, 0.040), (0.040, 0.044), (0.080, 0.038), (0.130, 0.018), (0.180, -0.014), (0.215, -0.056), (0.236, -0.110), (0.242, SHELF - z - 0.004)]
-    # In the middle it reaches further forward than at its ends.
-    far = [0.80 + 0.30 * S(math.pi * i / (n - 1)) for i in range(n)]
+    # How far from the edge, and how high: a round crest, and then a slope down to the windscreen [d]
+    profile = [(0.060, -0.004), (0.014, -0.004), (0.004, 0.003), (0.0, 0.016), (0.005, 0.030), (0.018, 0.040), (0.040, 0.044), (0.080, 0.040), (0.150, 0.018), (0.260, -0.034), (0.380, -0.094), (0.500, -0.154), (0.600, -0.204), (0.604, SHELF - z - 0.004)]
+    end = profile[-1][0]
+    # As far as the lining: less at its ends than in the middle
+    ring = room.around(SHELF + 0.10)
+    far = []
+    for q, v in zip(p, w):
+        a = 0.10
+        while a < 0.80 and inside(tuple(q + v * a), ring):
+            a += 0.005
+        far.append((a + 0.012) / end)
     P = np.array([[at3(q + v * a * (s if a > 0.02 else 1), z + h) for a, h in profile] for q, v, s in zip(p, w, far)])
     i = n // 2
     m.grid(P, "cab_hood", flip=np.cross(P[i + 1][7] - P[i][7], P[i][8] - P[i][7])[2] < 0)
@@ -783,7 +794,7 @@ def hood(k):
         flat_ = lambda a, h: at3(o + e * a, h)
         s = far[i]
         reach = float((np.array(foot) - o) @ e)
-        line = [(reach, DESK), (0.012, z - 0.004)] + [(a * (s if a > 0.02 else 1), z + h) for a, h in profile[2:]] + [(0.242 * s, DESK)]
+        line = [(reach, DESK), (0.012, z - 0.004)] + [(a * (s if a > 0.02 else 1), z + h) for a, h in profile[2:]] + [(end * s, DESK)]
         out = V(-d[i][0], -d[i][1], 0) * side
         pts, tris = triangulate(line)
         for t in tris:
@@ -793,13 +804,16 @@ def hood(k):
         a, b = at3(foot, DESK), at3(HEADS[0 if i == 0 else -1], z)
         q = np.array([a, flat_(reach, DESK), flat_(0.012, z - 0.004), b])
         m.add(q if newell(q)[1] > 0 else q[::-1], "sw_slate")
-    # Outlets for warm air, and the aerial of the radio
-    for t in (0.20, 0.36, 0.52, 0.68, 0.84):
-        i = round(t * (n - 1))
-        c, up = at3(p[i] + w[i] * (0.300 * far[i]), SHELF), V(0, 0, 1)
-        m.lathe([(0.030, 0), (0.029, 0.006), (0.024, 0.008), (0.022, 0.003), (0, 0.003)], "sw_soft", c, up, 16, 40)
+    # Outlets for warm air along the windscreen [d], and the aerial of the radio
+    for x in np.linspace(-0.42, 0.42, 6):
+        # Between two columns of the slope, so that they are evenly spaced
+        c = (P[:, 11] + P[:, 12]) / 2
+        i = next(i for i in range(n - 1) if (c[i][0] - x) * (c[i + 1][0] - x) <= 0)
+        up = unit(np.cross(P[i][12] - P[i][11], P[i + 1][11] - P[i][11]))
+        c = c[i] + (c[i + 1] - c[i]) * (x - c[i][0]) / (c[i + 1][0] - c[i][0])
+        m.lathe([(0.034, -0.002), (0.033, 0.006), (0.027, 0.008), (0.025, 0.003), (0, 0.003)], "sw_soft", c, up if up[2] > 0 else -up, 16, 40)
     i = round(0.80 * (n - 1))
-    c = P[i][8]
+    c = P[i][7]
     m.lathe([(0.0080, -0.002), (0.0075, 0.022), (0.0030, 0.026), (0.0016, 0.030), (0.0012, 0.33)], "sw_soft", c, (0, 0, 1), 8, 40)
 
 
@@ -822,7 +836,7 @@ def shelf(k):
     pts, tris = triangulate(outline)
     for t in tris:
         q = np.array([at3(pts[i], SHELF) for i in t])
-        m.add(q if newell(q)[2] > 0 else q[::-1], "cab_lining")
+        m.add(q if newell(q)[2] > 0 else q[::-1], "cab_hood")
     # Its front on both sides, down to the floor, with a round edge
     for a, b in ((back[0], left), (back[-1], right)):
         q = np.array([at3(a, FLOOR), at3(b, FLOOR), at3(b, SHELF), at3(a, SHELF)])

@@ -166,6 +166,9 @@ least squares. Then:
 - The other way round, a pixel gives a ray, and where it meets a known plane is a measure. The line of the front came from there.
 - One wrong point spoils it: print the error of each point, and look at those above 3 or 4 pixels. In the first try a corner was given
   the wrong height, and the front came out 0.2 m too far back.
+- **Look through the windows of the vehicle.** No photo of the cab of the Intercity 2 trailer was found, but a photo from the front in full
+  size (5600 pixels; Commons shows a small one first) had it behind the windscreen, once it was made much brighter. With the calculated
+  camera even the wall behind the driver could be measured. Render the same view and compare: here door, window and panel fit to a few centimetres.
 - Small drawings of rescue sheets are worth enlarging ten times without smoothing. Lines of one pixel are still good to about 3 cm.
 
 ### A vehicle that looks like one you already have

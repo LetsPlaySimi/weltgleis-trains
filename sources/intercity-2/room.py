@@ -1,7 +1,7 @@
 """The room around the desk: lining, shelf, windows from inside, the emergency brake beside the windscreen, the wall behind, ceiling and seat.
 
-The white lining, the pad with the red button and the slate grey below the desk are on the photo [a] of cab.py; photos of the front show
-the roller blind with its two guides. No photo shows the wall behind the driver, the ceiling or the seat: these are estimates.
+The white lining, the pad with the red button and the slate grey below the desk are on the photo [a] of cab.py; the photo from the front
+[3] shows the blind and the upper half of the wall behind the driver. What the desk hides there, the ceiling and the seat are estimates.
 """
 import math
 import numpy as np
@@ -15,6 +15,7 @@ from shell import offset, s_of, section
 from sheet import COLOURS, WHITE
 
 IN = 0.070  # the lining inside the skin
+PLINTH = 0.09  # below the seat
 inner = offset(nose.hood, -IN)
 
 
@@ -136,6 +137,11 @@ def finer(line, step):
     return out
 
 
+def screen_line(d):
+    """The edge of the windscreen, d further in."""
+    return nose.on_front(nose.dense(inset(ccw(nose.both_sides(nose._glass)), d)))
+
+
 def lining(k):
     m = k.base
     top = s_of(CEILING + 0.03)
@@ -144,38 +150,53 @@ def lining(k):
         zs = np.linspace(FLOOR, CEILING + 0.03, 12)
         # The corner at the height where the middle piece begins gives both the same points along their joint.
         line = [(s * nose.CUT, SHELF - 0.05), (s * nose.CUT, FLOOR)] + [(s * nose.a_side(BACK - 0.0, z), s_of(z)) for z in zs] + [(s * nose.CUT, top)]
-        opening = [(s * a, b) for a, b in nose.smaller(0.04)]
-        m.surface(inner, line, "cab_lining", holes=[opening], step=step, flip=True)
-        # A dark strip around the window
-        out = [(s * a, b) for a, b in nose.smaller(0.012)]
-        m.surface(offset(nose.hood, -IN - 0.004), out, "sw_grey", holes=[opening], step=step, flip=True)
-        m.rim(offset(nose.hood, -IN + 0.002), out, "sw_grey", 0.006, inward=False)
+        # The two panes beside the driver, each in its own opening with a dark strip around it
+        panes = [[(s * a, b) for a, b in nose.on_side(g)] for g in (nose.FRONT_GLASS, nose.REAR_GLASS)]
+        m.surface(inner, line, "cab_lining", holes=panes, step=step, flip=True)
+        for g in panes:
+            m.rim(offset(nose.hood, -0.048), g, "sw_grey", IN - 0.048 + 0.005)
+            out = inset(ccw(g), -0.007)
+            m.surface(offset(nose.hood, -IN - 0.004), out, "sw_grey", holes=[g], step=step, flip=True)
+            m.rim(offset(nose.hood, -IN + 0.002), out, "sw_grey", 0.006, inward=False)
     c = nose.CUT
-    glass, hole, seal = (nose.field(2.30 + d, 3.235 - d, 0.045 + d, 0.04 - d) for d in (0.0, 0.004, 0.018))
+    glass, hole, seal = (screen_line(d) for d in (0.0, 0.004, 0.018))
     hole = finer(hole, step)
     m.surface(inner, [(-c, SHELF - 0.05), (c, SHELF - 0.05), (c, top), (-c, top)], "cab_lining", holes=[hole], step=step, flip=True)
     m.rim(offset(nose.hood, -0.016), hole, "cab_lining", IN - 0.016)
     m.surface(offset(nose.hood, -0.016), glass, "sw_soft", holes=[seal], step=step, flip=True)
 
 
+def side_covers(k):
+    """On both walls behind the driver's windows a flat cover with screws, and the outlet of the heating at the floor. Estimates."""
+    m = k.base
+    for s in (-1, 1):
+        at = lambda y, z, d=0.0: V(s * (SIDE - IN - 0.001 - d), y, z)
+        leaf(m, at, rounded(rect(-11.10, FLOOR + 0.62, -10.62, 2.72), 0.02, 3), 0.010, "cab_lining", 0.004)
+        for q in inset(rect(-11.10, FLOOR + 0.62, -10.62, 2.72), 0.030):
+            screw(m, lambda a, b, d=0.0: at(a, b, d + 0.010), *q, 0.0075)
+        leaf(m, at, rounded(rect(-11.60, FLOOR + 0.09, -10.62, FLOOR + 0.40), 0.015, 3), 0.045, "cab_slate", 0.006)
+        for i in range(9):
+            flat(m, lambda a, b, d=0.0: at(a, b, 0.0455), rect(-11.54, FLOOR + 0.135 + 0.026 * i, -10.68, FLOOR + 0.147 + 0.026 * i), 0.0, "sw_dark")
+
+
 def blind(k):
-    """The roller blind above the windscreen, drawn down a little, and its guides."""
+    """The roller blind above the windscreen, drawn down a little, and its cords. Its place is seen in the photo from the front."""
     m = k.base
     f = lambda x, z, d=0.0: offset(nose.hood, -IN - d)(nose.a_of(x, z), s_of(z))
-    edge = lambda z: nose.half(z) - 0.115
+    edge = lambda z: float(np.interp(z, (2.262, 2.62, 2.95, 3.25, 3.37), (0.540, 0.610, 0.655, 0.700, 0.712))) - 0.095
     for s in (-1, 1):
-        m.tube([f(s * edge(z), z, 0.035) for z in np.linspace(2.30, 3.28, 7)], 0.0035, "sw_silver", 6)
-    a, b = f(-edge(3.29), 3.295, 0.050), f(edge(3.29), 3.295, 0.050)
-    m.cyl(a, b, 0.034, "sw_silver", 14)
+        m.tube([f(s * edge(z), z, 0.035) for z in np.linspace(2.42, 3.38, 7)], 0.0035, "sw_silver", 6)
+    a, b = f(-edge(3.35), 3.410, 0.050), f(edge(3.35), 3.410, 0.050)
+    m.cyl(a, b, 0.032, "sw_silver", 14)
     for p, d in ((a, a - b), (b, b - a)):
-        m.lathe([(0.040, -0.004), (0.040, 0.014), (0.034, 0.018), (0, 0.018)], "sw_grey", p, d, 14)
-    low = 3.120
+        m.lathe([(0.038, -0.004), (0.038, 0.014), (0.032, 0.018), (0, 0.018)], "sw_grey", p, d, 14)
+    low = 3.300
     xs = np.linspace(-1, 1, 9)
-    P = np.array([[f(x * (edge(z) - 0.004), z, 0.036) for z in (3.280, 3.200, low)] for x in xs])
+    P = np.array([[f(x * (edge(z) - 0.004), z, 0.036) for z in (3.395, 3.350, low)] for x in xs])
     for flip in (False, True):
         m.grid(P, "cab_blind", flip=flip)
-    m.tube([f(x * edge(low), low, 0.036) for x in xs], 0.010, "sw_silver", 8)
-    cord = [f(0.03, low, 0.040), f(0.03, low - 0.07, 0.045)]
+    m.tube([f(x * edge(low), low, 0.036) for x in xs], 0.009, "sw_silver", 8)
+    cord = [f(-0.42, low, 0.040), f(-0.42, low - 0.07, 0.045)]
     m.tube(cord, 0.0015, "sw_soft", 4)
     m.lathe([(0.004, 0), (0.007, 0.004), (0.007, 0.022), (0, 0.026)], "sw_soft", cord[1], (0, 0, -1), 8)
 
@@ -202,7 +223,7 @@ def ceiling(k):
 def pad(k, s):
     """A white pad with a round edge beside the windscreen, and on it a black plate with the button of the emergency brake [a]."""
     name = "right" if s < 0 else "left"
-    z = 2.525
+    z = 2.665
     a = 1.0
     while inner(a, z)[1] > -12.53:
         a -= 0.004
@@ -239,33 +260,62 @@ def rear(k):
     m.add([V(-wide(z), BACK, z) for z in zs[::-1]] + [V(wide(z), BACK, z) for z in zs], "cab_lining")
     f = m.faces.pop()
     m.faces.append(f if f[1][0][1] < 0 else (f[0][::-1], -f[1], *f[2:]))
-    for x0, x1 in ((-1.315, 0.165), (0.915, 1.315)):
+    # Places and widths of what follows are from the photo from the front [3], where it is above the desk.
+    for x0, x1 in ((-1.315, -0.070), (0.750, 1.315)):
         leaf(m, at, rect(x0, FLOOR, x1, FLOOR + 0.075), 0.008, "cab_kick", 0.003)
-    door(k, at, 0.215, 0.865)
-    cupboard(m, at, -0.560, 0.110, 1.46, 2.30, slots=(1.62, 1.90), columns=2)
-    cupboard(m, at, -0.560, 0.110, 2.33, 3.34)
-    cupboard(m, at, -1.020, -0.590, 1.46, 1.90)
-    black_panel(k, -1.005, 1.94)
-    extinguisher(m, -1.170, BACK - 0.095)
-    folding_seat(m, at, 1.110)
-    for x in (1.03, 1.19):
-        m.lathe([(0.016, 0), (0.015, 0.004), (0.007, 0.006)], "sw_steel", at(x, 2.85), (0, -1, 0), 10)
-        m.tube([at(x, 2.85, 0.002), at(x, 2.845, 0.029), at(x, 2.850, 0.046), at(x, 2.875, 0.054)], [0.006, 0.006, 0.006, 0.007], "sw_steel", 6)
+    door(k, at, -0.020, 0.700, 3.21)
+    pane(k, at, -0.480, 2.300, -0.160, 3.200)
+    cupboard(m, at, -0.530, -0.110, FLOOR + 0.12, 2.20, slots=(FLOOR + 0.24, FLOOR + 0.44))
+    # A dark strip up to the ceiling, with a box for papers on it and the fire extinguisher at its foot
+    leaf(m, at, rect(-0.725, FLOOR + 0.09, -0.555, 3.27), 0.006, "cab_slate", 0.002)
+    at_ = lambda x, z, d=0.0: at(x, z, d + 0.006)
+    leaf(m, at_, rounded(rect(-0.690, 2.900, -0.580, 3.100), 0.008, 3), 0.075, "cab_lining", 0.006)
+    flat(m, at_, rect(-0.680, 2.915, -0.590, 2.925), 0.0755, "sw_dark")
+    for x, h in ((-0.672, 3.150), (-0.645, 3.135)):
+        q = [V(x, BACK - 0.050, 3.09), V(x + 0.055, BACK - 0.050, 3.09), V(x + 0.055, BACK - 0.050, h), V(x, BACK - 0.050, h)]
+        m.add(q if newell(np.array(q))[1] < 0 else q[::-1], "sw_white")
+    extinguisher(m, -0.640, BACK - 0.105)
+    # A lamp to carry, in its holder
+    leaf(m, at, rounded(rect(-0.795, 2.62, -0.745, 2.87), 0.012, 3), 0.050, "sw_black", 0.006)
+    m.lathe([(0.021, 0), (0.021, 0.010), (0.017, 0.012), (0, 0.008)], "sw_silver", at(-0.770, 2.835, 0.050), (0, -1, 0), 14, 40)
+    m.lathe([(0.009, 0), (0.009, 0.006), (0, 0.007)], "sw_orange", at(-0.770, 2.780, 0.050), (0, -1, 0), 10, 40)
+    black_panel(k, -1.235, 1.79)
+    folding_seat(m, at, 1.045)
+    for x in (0.93, 1.16):
+        m.lathe([(0.016, 0), (0.015, 0.004), (0.007, 0.006)], "sw_steel", at(x, 2.95), (0, -1, 0), 10)
+        m.tube([at(x, 2.95, 0.002), at(x, 2.945, 0.029), at(x, 2.950, 0.046), at(x, 2.975, 0.054)], [0.006, 0.006, 0.006, 0.007], "sw_steel", 6)
 
 
-def door(k, at, x0, x1):
+def pane(k, at, x0, z0, x1, z1):
+    """A dark window towards the entrance: frame, seal, and a blind that is rolled up at its top [3]."""
     m = k.base
-    o = rounded(rect(x0, FLOOR + 0.030, x1, 3.32), 0.06, 6)
+    o = rounded(rect(x0 - 0.045, z0 - 0.045, x1 + 0.045, z1 + 0.045), 0.03, 4)
+    band(m, at, o, [(0, 0), (0, 0.010), (0.004, 0.014), (0.038, 0.014), (0.042, 0.010), (0.046, 0.002)], "cab_lining")
+    i = rounded(rect(x0, z0, x1, z1), 0.02, 4)
+    band(m, at, inset(i, -0.004), [(0, 0.001), (0.003, 0.007), (0.010, 0.007), (0.013, 0.002)], "sw_soft")
+    flat(m, at, i, 0.0015, "sw_dark")
+    m.cyl(at(x0 - 0.012, z1 - 0.018, 0.034), at(x1 + 0.012, z1 - 0.018, 0.034), 0.022, "sw_silver", 14)
+    for x in (x0 - 0.014, x1 + 0.014):
+        m.box((x - 0.005, BACK - 0.060, z1 - 0.045), (x + 0.006, BACK, z1 + 0.010), "sw_grey")
+    m.box((x0 - 0.004, BACK - 0.040, z1 - 0.075), (x1 + 0.004, BACK - 0.030, z1 - 0.035), "cab_blind")
+    m.cyl(at(x0 - 0.006, z1 - 0.078, 0.035), at(x1 + 0.006, z1 - 0.078, 0.035), 0.006, "sw_silver", 8)
+
+
+def door(k, at, x0, x1, top):
+    """The door to the entrance, with a window [3]."""
+    m = k.base
+    o = rounded(rect(x0, FLOOR + 0.030, x1, top), 0.03, 4)
     low = lambda x, z, d=0.0: at(x, z, d + 0.004)
     flat(m, low, o, 0.0, "cab_lining")
     band(m, at, o, [(-0.008, 0.0), (-0.006, 0.006), (0.0, 0.008), (0.005, 0.006), (0.007, 0.004)], "sw_soft")
-    field = rounded(rect(x0 + 0.09, FLOOR + 0.16, x1 - 0.09, 3.20), 0.05, 4)
+    pane(k, low, x0 + 0.090, 2.300, x1 - 0.090, top - 0.100)
+    field = rounded(rect(x0 + 0.09, FLOOR + 0.16, x1 - 0.09, 2.20), 0.04, 4)
     band(m, low, field, [(0, 0), (0.004, 0.004), (0.012, 0.006), (0.020, 0.004), (0.024, 0)], "cab_lining")
-    handle(m, low, x0 + 0.060, 2.38)
-    for z in (1.75, 2.95):
-        leaf(m, at, rect(x1 + 0.020, z - 0.060, x1 + 0.062, z + 0.060, 0.006, 2), 0.008, "sw_silver", 0.003)
-        m.cyl(at(x1 + 0.012, z - 0.050, 0.014), at(x1 + 0.012, z + 0.050, 0.014), 0.011, "sw_silver", 10)
-    rail(m, at(x0 - 0.045, 1.95), at(x0 - 0.045, 2.75), (0, -1, 0), 0.0125, "sw_steel", 0.050)
+    handle(m, low, x0 + 0.040, 2.42)
+    for z in (1.75, 2.35, 2.95):
+        leaf(m, at, rect(x1 + 0.014, z - 0.060, x1 + 0.044, z + 0.060, 0.006, 2), 0.008, "sw_silver", 0.003)
+        m.cyl(at(x1 + 0.010, z - 0.050, 0.014), at(x1 + 0.010, z + 0.050, 0.014), 0.011, "sw_silver", 10)
+    rail(m, at(x0 - 0.050, 2.00), at(x0 - 0.050, 2.26), (0, -1, 0), 0.0125, "sw_steel", 0.050)
 
 
 def folding_seat(m, at, x):
@@ -407,11 +457,14 @@ def seat(m, x, y, turn=0.0):
         flat(s, lambda p, q, h, a=a: V(a * 0.292 + p, 0.035 + q, 0.585 - h), inset(arm, 0.003), 0.0, "sw_black")
         s.tube([(a * 0.225, 0.30, 0.52), (a * 0.275, 0.27, 0.53), (a * 0.290, 0.21, 0.56), (a * 0.292, 0.16, 0.583)], 0.013, "sw_black", 8)
         s.lathe([(0.026, 0), (0.026, 0.012), (0.020, 0.018), (0, 0.018)], "sw_black", (a * 0.245, 0.275, 0.52), (a, 0, 0), 12, 40)
-    m.extend(s, Matrix.Translation((x, y, FLOOR)) @ Matrix.Rotation(math.radians(turn), 4, "Z"))
+    # A plinth, because the desk of this trailer is high
+    m.box((x - 0.20, y - 0.20, FLOOR), (x + 0.20, y + 0.20, FLOOR + PLINTH), "cab_kick", 0.01)
+    m.extend(s, Matrix.Translation((x, y, FLOOR + PLINTH)) @ Matrix.Rotation(math.radians(turn), 4, "Z"))
 
 
 def build(k):
     lining(k)
+    side_covers(k)
     ring = around(FLOOR)
     pts, tris = triangulate([(-u, -v) for u, v in ring])
     for t in tris:

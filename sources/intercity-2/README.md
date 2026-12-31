@@ -7,9 +7,10 @@ those in [../double-deck](../double-deck/README.md) and need Blender 5.1 and not
 ```bash
 blender --background --factory-startup --python-exit-code 1 --python build.py -- first /tmp/first
 cp /tmp/first/model.glb ../../vehicles/intercity-2-coach-first/
+python3 displays.py ../../vehicles/intercity-2-driving-trailer/cab.json
 ```
 
-The same with `second` and `trailer`. Each takes about three minutes; with `quick` at the end a few seconds, but without baked shadows.
+The same with `second` and `trailer`. The coaches take about two minutes each, the driving trailer five; with `quick` at the end a few seconds, but without baked shadows.
 
 A real train has a locomotive, a coach of the first class beside it, three of the second class, and the driving trailer.
 
@@ -18,12 +19,15 @@ A real train has a locomotive, a coach of the first class beside it, three of th
 | `measures.py` | The measures and where they are from |
 | `shell.py` | Walls with windows and doors, the folding steps, roof, end wall, the tub between the bogies |
 | `nose.py` | The front of the driving trailer |
-| `interior.py` | Both decks, stairs, seats of both classes: what is seen through the windows. A rough desk until the cab is made |
+| `interior.py` | Both decks, stairs, seats of both classes: what is seen through the windows |
 | `ends.py` | Buffers, coupling, hoses, sockets, and the boxes behind the bogies |
 | `bogie.py` | Bogie and wheelset, and what greases the first axle of the driving trailer |
 | `textures.py` | Where everything is in `paint.png`, joints, shadows, the fine textures of the inside |
 | `scene.py`, `shapes.py` | Materials and Blender objects; surfaces with holes, tubes, springs and so on |
-| `cab.py`, `room.py`, `sheet.py`, `displays.py` | From the older driving trailer, not used yet |
+| `cab.py` | The driver's desk with its displays, levers and switches |
+| `room.py` | The cab around it: lining, windows from inside, the wall behind, ceiling and seat |
+| `sheet.py` | Draws the picture for the panels of the cab |
+| `displays.py` | Writes `cab.json`: what the controls do and what the displays show, with the German texts |
 
 ## What differs from the older double-deck coaches
 
@@ -40,5 +44,10 @@ The cross-section, the frame of the bogies and most window sizes are the same.
 Lengths, height, width, pivots and doors are from data sheets; windows and the line of the front are from drawings and were checked in
 photos. The front was measured in two photos whose cameras were calculated from known points.
 
-Estimates: how the seats are spread, the rooms behind the entrances, the stairs, how deep the parts of the bogie are, and everything under
+No photo of the cab of this trailer was found. One from the front shows in full size through the windscreen the blue hood over the panels
+with its slope and outlets, the blind, and the wall behind the driver with a door, a window and a panel; these were measured with the
+calculated camera of that photo. The desk itself is that of the older trailers (one photo) and of the class 146.2 (two photos): the same
+blue hood makes that likely, but it is an estimate.
+
+More estimates: what the desk hides of the wall behind, the ceiling and the seat of the cab, how the seats are spread, the rooms behind the entrances, the stairs, how deep the parts of the bogie are, and everything under
 the floor of the tub.

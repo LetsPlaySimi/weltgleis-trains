@@ -205,17 +205,15 @@ def cupboard(m, x0, x1, y0, y1, z0, z1, mat="wood"):
         flat(m, [(*a, z0), (*b, z0), (*b, z1), (*a, z1)], mat, n)
 
 
-def desk(m):
-    """A rough room for the driver, until the real cab is made."""
-    w = 1.25
-    plate(m, (-w, -12.2), (w, BACK, FLOOR), "floor")
-    plate(m, (-0.85, -12.95), (0.85, -12.2, FLOOR), "floor")
-    flat(m, [(-w, BACK, FLOOR), (w, BACK, FLOOR), (w, BACK, CEILING), (-w, BACK, CEILING)], "lining", (0, -1, 0))
-    plate(m, (-1.05, -11.6), (1.05, BACK, CEILING), "lining", -1)
-    plate(m, (-0.70, -12.45), (0.70, -11.6, CEILING), "lining", -1)
-    m.box((-0.95, -12.85, FLOOR), (0.95, -12.25, 2.12), "seat", 0.03)
-    m.box((-0.90, -12.95, 2.12), (0.90, -12.35, 2.20), "cloth", 0.03)
-    pair(m, 0.36, -11.55, FLOOR + 0.05, -1, 0.50, 1)
+def partition(m):
+    """The wall of the driver's cab, seen from the entrance, with its door."""
+    y = BACK + 0.045
+    w = INNER - 0.002
+    flat(m, [(-w, y, FLOOR_MIDDLE), (w, y, FLOOR_MIDDLE), (w, y, CEILING_MIDDLE), (-w, y, CEILING_MIDDLE)], "lining", (0, 1, 0))
+    for x0, x1, z0, z1 in ((-0.02, 0.70, FLOOR_MIDDLE + 0.03, 3.21),):
+        flat(m, [(x0, y + 0.004, z0), (x1, y + 0.004, z0), (x1, y + 0.004, z1), (x0, y + 0.004, z1)], "seat", (0, 1, 0))
+    for x0, x1, z0, z1 in ((0.07, 0.61, 2.30, 3.11), (-0.48, -0.16, 2.30, 3.20)):
+        flat(m, [(x0, y + 0.008, z0), (x1, y + 0.008, z0), (x1, y + 0.008, z1), (x0, y + 0.008, z1)], "leather", (0, 1, 0))
 
 
 def build(m, sides, vehicle, front):
@@ -252,7 +250,7 @@ def build(m, sides, vehicle, front):
             pair(m, x, -9.95, FLOOR_MIDDLE, 1)
             bays(m, x, FLOOR_MIDDLE, 9.10, 1)
         cupboard(m, 0.62, INNER - 0.002, 11.10, 12.80, FLOOR_MIDDLE, CEILING_MIDDLE)
-        desk(m)
+        partition(m)
     else:
         # Behind the entrances: the cupboards and a toilet at one end, a toilet and a place for luggage at the other. [3] wood, rails
         for s in (-1, 1):
