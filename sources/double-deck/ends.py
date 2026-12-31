@@ -1,4 +1,7 @@
-"""Buffers, coupling, hoses and sockets at the ends, and what hangs below the body beside the bogies. Places from [2] and [3] in measures.py."""
+"""Buffers, coupling, hoses and sockets at the ends, and what hangs below the body beside the bogies. Places from [2] and [3] in measures.py.
+
+[5] https://commons.wikimedia.org/wiki/File:050.16a_Bf_Lr,_DBpbzf.jpg, a new driving trailer at the factory.
+"""
 import math
 import numpy as np
 from measures import *
@@ -7,7 +10,9 @@ from shell import ALU, BLACK, DARK, GREY, STEEL, U
 
 CAST = (0.055, 0.056, 0.058)
 GREEN, WHITE = (0.05, 0.30, 0.08), (0.5, 0.5, 0.47)
-RED, YELLOW, ORANGE = (0.55, 0.02, 0.015), (0.70, 0.40, 0.01), (0.75, 0.22, 0.01)
+RED, YELLOW = (0.55, 0.02, 0.015), (0.70, 0.40, 0.01)
+FRONT, PLATE = (0.135, 0.150, 0.165), (0.26, 0.275, 0.29)  # [5] cladding of the driving trailer and faces of its buffers
+_FACE = [(-0.30, -0.17), (0.30, -0.17), (0.30, 0.17), (-0.13, 0.17)]  # [5] lower and wider towards the middle
 HIGH, WIDTH = 1.06, 0.875  # places of the buffers: standard for the gauge of 1.435 m
 
 
@@ -33,17 +38,16 @@ def buffer(m, face, wall, cover):
     x, z = WIDTH, HIGH
     m.prism(rect(-0.20, -0.17, 0.20, 0.17, 0.03, 2), U, (x, -wall + 0.02, z), (1, 0, 0), (0, 0, 1), 0.035, tint=GREY, back=False)
     if cover:
-        # A box around the buffer whose upper edge goes on into the hood
-        half = [(-0.255, -0.165), (0.29, -0.165), (0.29, 0.10), (0.245, 0.175), (-0.215, 0.175), (-0.255, 0.13)]
-        big, small = (np.array(rounded([(p[0] * k, p[1] * k) for p in half], 0.045, 3)) for k in (1.05, 1.0))
-        rings = [[V(x + p[0], -y, z + p[1]) for p in q] for q, y in ((big, wall - 0.35), (big, wall + 0.08), (small, face - 0.125), (small * 0.93, face - 0.115))]
-        m.grid(np.array(rings), "plastic", closed_v=True, flip=True)
+        # A box around the buffer, of the shape of its face [5]
+        big, small = (np.array(rounded([(p[0] * k, p[1] * k) for p in _FACE], 0.045, 3)) for k in (1.05, 1.0))
+        rings = [[V(x + p[0], -y, z + p[1]) for p in q] for q, y in ((big, wall - 0.35), (big, wall + 0.08), (small, face - 0.055), (small * 0.93, face - 0.048))]
+        m.grid(np.array(rings), U, closed_v=True, flip=True, tint=FRONT)
         m.add(rings[-1][::1], "hole")
     else:
         m.lathe([(0.115, 0), (0.115, 0.07), (0.092, 0.075), (0.092, 0.15)], U, (x, -wall, z), (0, -1, 0), 14, 30, tint=CAST)
     m.lathe([(0.085, 0), (0.085, 0.14)], U, (x, -face + 0.16, z), (0, -1, 0), 12, tint=STEEL)
-    head = rect(-0.30, -0.17, 0.30, 0.17, 0.06, 4) if cover else rect(-0.225, -0.17, 0.225, 0.17, 0.07, 4)
-    m.prism(head, U, (x, -face + 0.034, z), (1, 0, 0), (0, 0, 1), 0.033, 0.008, tint=CAST, smooth=40)
+    head = rounded(_FACE, 0.045, 4) if cover else rect(-0.225, -0.17, 0.225, 0.17, 0.07, 4)
+    m.prism(head, U, (x, -face + 0.034, z), (1, 0, 0), (0, 0, 1), 0.033, 0.008, tint=PLATE if cover else CAST, smooth=40)
 
 
 def faces(m, face):
@@ -56,7 +60,7 @@ def faces(m, face):
 
 def hoses(m, wall):
     """x > 0: two brake pipes with their taps, and the cable for the train line."""
-    for hx, c in ((0.52, YELLOW), (0.38, RED)):
+    for hx, c in ((0.52, RED), (0.38, RED)):
         o = V(hx, -wall - 0.02, 0.97)
         m.cyl(o + V(0, 0.10, 0), o + V(0, -0.03, 0), 0.030, U, 8, tint=CAST)
         m.cyl(o + V(0, -0.02, 0.05), o + V(0, -0.045, -0.09), 0.026, U, 8, tint=CAST)
@@ -68,7 +72,7 @@ def hoses(m, wall):
     # Socket on its holder
     m.box((1.09, -wall + 0.04, 0.74), (1.16, -wall + 0.06, 0.98), U, tint=DARK)
     m.box((1.06, -wall - 0.06, 0.60), (1.19, -wall + 0.14, 0.76), U, 0.012, tint=DARK)
-    m.box((1.09, -wall - 0.068, 0.64), (1.16, -wall - 0.058, 0.72), U, tint=ORANGE)
+    m.add([V(1.10, -wall - 0.061, 0.65), V(1.15, -wall - 0.061, 0.65), V(1.125, -wall - 0.061, 0.70)], U, tint=YELLOW)
 
 
 def coupling(m, wall):

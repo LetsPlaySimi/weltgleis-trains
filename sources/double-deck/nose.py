@@ -7,6 +7,7 @@ import math
 import numpy as np
 from measures import *
 from shapes import *
+from ends import FRONT
 from shell import ALU, DARK, GREY, MID, U, offset, s_of, section, strip, wall
 
 SEAM = -10.97  # the walls of steel begin here
@@ -250,7 +251,7 @@ def apron(m):
     rear = lambda z: a_side(np.interp(z, (0.20, 0.48, SOLE), (-12.05, -11.95, -11.72)), 1.0)
     for s in (-1, 1):
         line = [(s * inner, 0.47), (s * rear(0.47), 0.47), (s * rear(0.72), 0.72), (s * rear(SOLE), SOLE - 0.008), (s * inner, SOLE - 0.008)]
-        m.surface(f, line, U, step=(0.12, 0.3), tint=GREY)
+        m.surface(f, line, U, step=(0.12, 0.3), tint=FRONT)
         m.rim(f, line, U, 0.02, tint=GREY, inward=False)
         # Step for the shunter, let into it
         y = -12.02
@@ -268,6 +269,6 @@ def apron(m):
     r = rear(0.2)
     for a, b in ((-r, -k - 0.003), (-k + 0.003, k - 0.003), (k + 0.003, r)):
         line = [(a, 0.185), (b, 0.185), (b, 0.462), (a, 0.462)]
-        m.surface(f, line, U, step=(0.12, 0.12), tint=ALU if a < -k or b > k else GREY)
+        m.surface(f, line, U, step=(0.12, 0.12), tint=FRONT)
         m.surface(offset(f, -0.012), line, U, step=(0.12, 0.3), tint=DARK, flip=True)
         m.rim(f, line, U, 0.012, tint=GREY, inward=False)
