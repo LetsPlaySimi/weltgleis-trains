@@ -127,9 +127,13 @@ def build(m):
     hole = smaller(0.0)
     for s in (-1, 1):
         # CUT is further out than the inner end of the strip, so the strip goes on in the island of the front.
-        line = [(s * CUT, low)] + [(s * a, b) for a, b in edge] + [(s * CUT, top)]
+        # Above EDGE it belongs to the roof, because the rows of the walls in the texture end there.
+        split = (a_side(SEAM, section(EDGE)[1]), EDGE)
+        line = [(s * CUT, low)] + [(s * a, b) for a, b in [q for q in edge if q[1] < EDGE - 0.01] + [split]] + [(s * CUT, EDGE)]
         h = [(s * a, b) for a, b in hole]
         m.surface(hood, line, "paint", holes=[h], step=st, isl="cheek")
+        line = [(s * CUT, EDGE)] + [(s * a, b) for a, b in [split] + [q for q in edge if q[1] > EDGE + 0.01]] + [(s * CUT, top)]
+        m.surface(hood, line, "paint", step=st, isl="roof")
         m.surface(hood, [(s * inner, low), (s * CUT, low), (s * CUT, chin), (s * inner, chin)], "paint", step=st, isl="front")
         side_window(m, s)
     m.rim(hood, [(-CUT, chin), (CUT, chin), (CUT, chin + 0.01), (-CUT, chin + 0.01)], "rubber", 0.05)

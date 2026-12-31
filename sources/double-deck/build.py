@@ -205,7 +205,7 @@ def underframe(o, folder):
     p = layers["place"][..., :3] - 20
     tint, metal = layers["tint"][..., :3], layers["metal"][..., 0]
     big, fine_ = textures.clouds(p, 3.0, 1), textures.clouds(p, 22.0, 2)
-    colour = tint * (0.80 + 0.28 * fine_[..., None] + 0.12 * big[..., None]) * (0.55 + 0.45 * ao[..., None])
+    colour = tint * (0.90 + 0.12 * fine_[..., None] + 0.08 * big[..., None]) * (0.55 + 0.45 * ao[..., None])
     rough = np.clip(0.48 + 0.18 * fine_ + 0.10 * big - 0.20 * metal, 0.2, 0.95)
     orm = np.stack([0.15 + 0.85 * ao, rough, metal], 2)
     textures.connect(m, textures.picture("underframe", textures.srgb(colour), folder, True, "JPEG"), textures.picture("underframe_orm", orm, folder, kind="JPEG"))
