@@ -24,7 +24,7 @@ MATERIALS = {
     "kick": ((0.03, 0.03, 0.032), 0.6, 0.0, 1),
     "feet": ((0.36, 0.37, 0.38), 0.45, 0.0, 1),
     "floor": ((0.115, 0.130, 0.145), 0.6, 0.0, 1),
-    "tread": ((0.50, 0.495, 0.48), 0.35, 1.0, 1),
+    "chequer": ((0.50, 0.495, 0.48), 0.35, 1.0, 1),
     "cloth": ((0.050, 0.062, 0.185), 0.95, 0.0, 1),
     "perforated": ((0.50, 0.50, 0.49), 0.5, 0.0, 1),
     "cab_panel": ((0.05, 0.05, 0.05), 0.5, 0.0, 1),
@@ -32,7 +32,7 @@ MATERIALS = {
 }
 
 # Fine textures that repeat: which one, and how many metres of the surface it shows
-TILED = {"lining": ("moulded", 0.5), "hood": ("moulded", 0.5), "blue": ("moulded", 0.5), "kick": ("moulded", 0.5), "feet": ("flakes", 0.3), "floor": ("speckled", 0.5), "tread": ("drops", 0.24), "cloth": ("ribs", 0.10), "perforated": ("holes", 0.096)}
+TILED = {"lining": ("moulded", 0.5), "hood": ("moulded", 0.5), "blue": ("moulded", 0.5), "kick": ("moulded", 0.5), "feet": ("flakes", 0.3), "floor": ("speckled", 0.5), "chequer": ("drops", 0.24), "cloth": ("ribs", 0.10), "perforated": ("holes", 0.096)}
 
 
 def material(name):
