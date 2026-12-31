@@ -1,18 +1,23 @@
-// [1] https://de.wikipedia.org/wiki/DB-Baureihe_101 (read 2026-12-30). Everything without a number is an estimate.
+// [1] https://de.wikipedia.org/wiki/DB-Baureihe_101 (read 2026-12-31)
+// [2] http://bahnarchiv.de/lokdaten/elektrolokomotiven/101/index.php (read 2026-12-31): 10 950 mm between the pivots. The side view in the rescue
+//     sheet "DB 101" (11/2008) on deutschebahn.com agrees with it.
+// [3] Written on the frame, in the photo https://commons.wikimedia.org/wiki/File:DB_AG_101_Bremsgewichte.jpg: G 70 t, P 84 t, R 120 t without the
+//     electric brake (R+E 143 t, R+E160 168 t with it)
+// Everything without a number is an estimate.
 {
   "format": 1,
   "name": "Class 101",
   "runningGear": {
-    "bogieSpacing": 10.95,
+    "bogieSpacing": 10.95, // [2]
     "axleSpacing": 2.65, // [1]
     "wheelDiameter": 1.25 // [1] new
   },
   "cabs": "both",
-  "mass": 84000, // [1]
+  "mass": 84000, // [1] [3]
   "length": 19.1, // [1]
   "rotatingMassFactor": 1.2,
   "resistance": { "a": 2400, "b": 30, "c": 6 },
-  "brakeWeight": { "g": 67000, "p": 98000, "r": 131000 },
+  "brakeWeight": { "g": 70000, "p": 84000, "r": 120000 }, // [3]
   "parkingBrakeForce": 60000,
   "hasWheelSlideProtection": true,
   "hasWheelSlipProtection": true,

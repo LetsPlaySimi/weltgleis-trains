@@ -2,7 +2,7 @@
   "format": 1,
   "id": "ic-coach",
   "name": "Intercity coach",
-  "description": "Open coach of the second class for 200 km/h",
+  "description": "Open coach of the second class for 200 km/h with 80 seats and air conditioning",
   "kind": "coach",
   "authors": ["Weltgleis"],
   "license": "CC-BY-SA-4.0"
