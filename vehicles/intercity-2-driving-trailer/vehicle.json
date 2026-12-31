@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "intercity-2-driving-trailer",
+  "name": "Intercity 2 driving trailer",
+  "description": "Low-entry double-deck coach for long distances with a driver's cab, second class, 160 km/h, built from 2013 on (DBpbzfa 668.2)",
+  "kind": "coach",
+  "authors": [
+    "Weltgleis"
+  ],
+  "license": "CC-BY-SA-4.0"
+}

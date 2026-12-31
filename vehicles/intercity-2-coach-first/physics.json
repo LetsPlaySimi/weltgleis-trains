@@ -1,0 +1,21 @@
+// [1] https://www.deutsche-reisezugwagen.de/wagendaten/687-brye-dapza/ (read 2026-12-31)
+// [2] DB, rescue data sheet of the high-entry double-deck coaches (03/2018): the wheel measured in the drawing.
+// Everything without a number is an estimate.
+{
+  "format": 1,
+  "name": "Intercity 2 coach, first class",
+  "runningGear": {
+    "bogieSpacing": 20, // [1]
+    "axleSpacing": 2.5, // [1] bogie Görlitz IX
+    "wheelDiameter": 0.92 // [2]
+  },
+  "maxSpeed": 44.4, // [1] 160 km/h
+  "mass": 55000, // [1] empty
+  "length": 26.8, // [1]
+  "rotatingMassFactor": 1.05,
+  "resistance": { "a": 825, "b": 10, "c": 1.2 },
+  // [1] R 92 t. The 99 t of the high-speed brake and the 129 t with the magnetic track brake are not simulated. P and G are estimates.
+  "brakeWeight": { "g": 55000, "p": 71000, "r": 92000 },
+  "parkingBrakeForce": 25000,
+  "hasWheelSlideProtection": true
+}

@@ -158,6 +158,25 @@ nix run nixpkgs#imagemagick -- montage photo.jpg render.png -tile 2x -geometry 9
 Go through it from top to bottom and write down every difference before you correct the first one. Do this for front, side, bogie, roof,
 buffers, and later for each panel of the cab. The first round found wheel rims that were too bright and a gap in the ceiling of the cab.
 
+**Better than moving the camera by hand (Intercity 2 coaches): calculate it.** Eight to twelve points of the vehicle whose places are known
+from the drawing (axles, door corners, window corners, joints) and their pixels in the photo give position, direction and focal length by
+least squares. Then:
+
+- `look.py` takes the picture from exactly there, so photo and model can be compared pixel by pixel, also at an angle.
+- The other way round, a pixel gives a ray, and where it meets a known plane is a measure. The line of the front came from there.
+- One wrong point spoils it: print the error of each point, and look at those above 3 or 4 pixels. In the first try a corner was given
+  the wrong height, and the front came out 0.2 m too far back.
+- **Look through the windows of the vehicle.** No photo of the cab of the Intercity 2 trailer was found, but a photo from the front in full
+  size (5600 pixels; Commons shows a small one first) had it behind the windscreen, once it was made much brighter. With the calculated
+  camera even the wall behind the driver could be measured. Render the same view and compare: here door, window and panel fit to a few centimetres.
+- Small drawings of rescue sheets are worth enlarging ten times without smoothing. Lines of one pixel are still good to about 3 cm.
+
+### A vehicle that looks like one you already have
+
+The Intercity 2 coaches grew out of the older double-deck coaches. The cross-section, most window sizes and the frame of the bogies are the
+same; doors, front, buffers, end walls, grilles and roof are not. Copy the scripts, but go through a list of all parts with a photo of the
+new vehicle beside each, and mark it "same" only after you have seen it. **Compare both sides**: their windows and grilles differ.
+
 ## 3. Blender
 
 ### Scripts without a window are the right way
@@ -389,6 +408,17 @@ share one mesh. For a family (coach and driving trailer) make bogies, windows, d
   grey of the model.
 - `left.png` and `right.png` are made by the game and belong into the commit. Take them again after **every** change of the model or a
   texture. The left one is the preview in the list of downloads.
+
+- **A line that bends over the vehicle can be measured.** For the red stripe of the Intercity 2 trailer a script walked over the surface of the
+  model, calculated for each point the pixel in the photo (see the calculated camera in section 2), and noted where it was red. That gave
+  the lower and upper edge every 20 cm, around the corner to the front as well. Drawing it by eye would have taken several rounds.
+- **A line that crosses from one piece of the texture to the next shows every error of the layout.** The stripe had a step of 1.7 cm at the
+  edge of the front: the walls had been calculated 4 pixels too low, which nobody saw as long as the vehicle was grey. Test it early: take
+  points on the shared edge, and compare the place that each of the two pieces has for them.
+- **A white vehicle needs its dark lines.** Frames of windows, joints of doors and slats that looked right on grey were too thin and too pale on
+  white. Compare these again with the photos once the livery is on.
+- **Fine slats belong into the texture.** Thirty modelled slats looked right from near, and white or patterned from 50 m, because each is then
+  thinner than a pixel. In the texture they turn into an even grey, as on the photos, and cost no triangles. `liveries.py` has to draw them, too.
 
 ## 7. Checking
 

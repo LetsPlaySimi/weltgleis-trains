@@ -1,0 +1,22 @@
+// [1] https://de.wikipedia.org/wiki/Bombardier_Twindexx_Vario (read 2026-12-31): length and mass; pivots, wheelbase and speed as on the other coaches of the train
+// [2] DB, rescue data sheet of the driving trailers of 2010 (03/2018): the wheel measured in the drawing.
+// Everything without a number is an estimate.
+{
+  "format": 1,
+  "name": "Intercity 2 driving trailer",
+  "runningGear": {
+    "bogieSpacing": 20, // [1]
+    "axleSpacing": 2.5, // [1] bogie Görlitz IX
+    "wheelDiameter": 0.92 // [2]
+  },
+  "cabs": "front",
+  "maxSpeed": 44.4, // [1] 160 km/h
+  "mass": 58000, // [1] empty
+  "length": 27.27, // [1]
+  "rotatingMassFactor": 1.05,
+  "resistance": { "a": 870, "b": 10, "c": 1.8 },
+  // Estimates, after the coaches of the same train and in proportion to the mass
+  "brakeWeight": { "g": 55000, "p": 74000, "r": 98000 },
+  "parkingBrakeForce": 25000,
+  "hasWheelSlideProtection": true
+}
