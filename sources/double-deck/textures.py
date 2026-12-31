@@ -262,20 +262,20 @@ def speckled(n=1024):
     return tone, 0.58 + 0.07 * dust, None, _normals(*_bumps(s, 7, 26, 0.09))
 
 
-def ribs(n=512):
-    """Cloth of the seats: ribs lengthwise, woven across, rubbed and faded in places."""
+def squares(n=512):
+    """Cloth of the seats: small dark squares in rows, a short pile, rubbed and faded in places. One tile has four by four."""
     s = (n, n)
     y, x = (np.mgrid[0:n, 0:n] + 0.5) / n
-    wave = 0.5 + 0.5 * np.cos(2 * math.pi * 32 * x + 0.35 * grain(s, 40, 41))
-    yarn = 0.5 + 0.5 * np.cos(2 * math.pi * 86 * y + math.pi * np.floor(64 * x))
-    fuzz, worn = grain(s, 2.8, 42), grain(s, 110, 43)
-    h = 0.0006 * np.sqrt(wave) + 0.00016 * yarn * wave + 0.00004 * fuzz
-    tone = (0.50 + 0.55 * wave) * (0.86 + 0.20 * yarn) * (1 + 0.10 * fuzz + 0.08 * worn)
-    a, b = _slopes(h, 0.10 / n)
+    wobble = 0.012 * grain(s, 9, 41)
+    d = np.maximum(np.abs((x * 4) % 1 - 0.5), np.abs((y * 4) % 1 - 0.5)) + wobble
+    dark = np.clip((0.23 - d) / 0.03, 0, 1)
+    fuzz, worn = grain(s, 2.4, 42), grain(s, 110, 43)
+    tone = (1 - 0.68 * dark) * (1 + 0.09 * fuzz + 0.06 * worn)
+    a, b = _slopes(0.00005 * fuzz + 0.00012 * dark, 0.16 / n)
     return tone, 0.93 + 0.03 * fuzz, None, _normals(a * 0.55, b * 0.55)
 
 
-FINE = {"moulded": moulded, "speckled": speckled, "ribs": ribs}
+FINE = {"moulded": moulded, "speckled": speckled, "squares": squares}
 
 
 def slats():

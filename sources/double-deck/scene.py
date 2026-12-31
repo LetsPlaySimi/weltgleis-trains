@@ -19,18 +19,22 @@ MATERIALS = {
     "buffer": ((0.3, 0.3, 0.3), 0.6, 0.0, 1),
     "light_head": ((0.85, 0.87, 0.88), 0.12, 0.0, 1),
     "light_tail": ((0.10, 0.006, 0.005), 0.15, 0.0, 1),
-    # Inside: walls and ceilings, shells of the seats and frames of the windows, floor, steps, cloth of the seats, rails, lamps
+    # Inside: walls and ceilings, shells of the seats and frames of the windows, floor, steps, the seats with their head rests, backs and arms, rails, lamps
     "lining": ((0.62, 0.61, 0.57), 0.5, 0.0, 1),
     "hood": ((0.21, 0.22, 0.23), 0.5, 0.0, 1),
     "floor": ((0.115, 0.130, 0.145), 0.6, 0.0, 1),
     "feet": ((0.12, 0.125, 0.13), 0.5, 0.0, 1),
-    "cloth": ((0.030, 0.075, 0.24), 0.95, 0.0, 1),
-    "rail": ((0.60, 0.42, 0.03), 0.35, 0.0, 1),
+    "cloth": ((0.024, 0.060, 0.36), 0.95, 0.0, 1),
+    "leather": ((0.020, 0.030, 0.062), 0.5, 0.0, 1),
+    "seat": ((0.120, 0.150, 0.180), 0.5, 0.0, 1),
+    "wood": ((0.52, 0.40, 0.24), 0.5, 0.0, 1),
+    "rail": ((0.52, 0.52, 0.51), 0.35, 0.8, 1),
     "lamp": ((0.85, 0.85, 0.80), 0.4, 0.0, 1),
 }
 
 # Fine textures that repeat: which one, and how many metres of the surface it shows
-TILED = {"lining": ("moulded", 0.5), "hood": ("moulded", 0.5), "feet": ("moulded", 0.5), "floor": ("speckled", 0.5), "cloth": ("ribs", 0.20)}
+TILED = {"lining": ("moulded", 0.5), "hood": ("moulded", 0.5), "feet": ("moulded", 0.5), "floor": ("speckled", 0.5), "cloth": ("squares", 0.16),
+         "leather": ("moulded", 0.5), "seat": ("moulded", 0.5), "wood": ("moulded", 0.5)}
 INSIDE = {*TILED, "rail", "lamp"}
 
 

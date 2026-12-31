@@ -1,7 +1,8 @@
 """What is seen through the windows: both decks, the rooms above the bogies, stairs, seats, rails and lamps. Heights from [2], the rest are
 estimates after photos. It is one mesh with few triangles, because there may be ten coaches in a train.
 
-Seats: two and two, most of them facing each other, two rows for 1.76 m.
+Seats: two and two, most of them in rows, after photos of coaches of this type; how they are spread over the coach is an estimate.
+Lamps: a bright band above the windows of both decks.
 """
 import math
 import numpy as np
@@ -9,7 +10,6 @@ from measures import *
 from shapes import *
 from shell import DEEP, JOIN, RUBBER, offset, s_of, wall, window
 
-BACK = 0.25  # how much a seat back leans, as a slope
 AISLE = 0.27  # half of it
 INNER = SIDE - DEEP
 LANDING = 8.95  # above here the ceiling begins to rise to the upper deck
@@ -60,9 +60,10 @@ def decks(m, front):
         flat(m, [(s * x, -DECK - 0.1, z), (s * x, DECK + 0.1, z), (s * 0.50, DECK + 0.1, CEILING_UP), (s * 0.50, -DECK - 0.1, CEILING_UP)], "lining", (0, 0, -1))
     plate(m, (-0.50, -DECK - 0.1), (0.50, DECK + 0.1, CEILING_UP), "lining", -1)
     for s in (-1, 1):
-        for lx in (-0.42, 0.42):
-            plate(m, (lx - 0.05, -DECK), (lx + 0.05, DECK, CEILING_UP - 0.006), "lamp", -1)
-            plate(m, (lx - 0.05, -5.9), (lx + 0.05, 5.9, CEILING_LOW - 0.006), "lamp", -1)
+        u, v = ((s * (x + (0.50 - x) * t), z + (CEILING_UP - z) * t - 0.008) for t in (0.06, 0.30))
+        flat(m, [(u[0], -DECK, u[1]), (u[0], DECK, u[1]), (v[0], DECK, v[1]), (v[0], -DECK, v[1])], "lamp", (0, 0, -1))
+        a, b = sorted((s * 1.10, s * 1.24))
+        plate(m, (a, -5.9), (b, 5.9, CEILING_LOW - 0.006), "lamp", -1)
         end = s * (END - 0.36) if s > 0 else (front if front > -END + 0.5 else -(END - 0.36))
         a, b = sorted((s * 8.62, end))
         plate(m, (-w, a), (w, b, FLOOR_MIDDLE), "floor")
@@ -118,27 +119,43 @@ def stairs(m, s):
 
 # ---- Seats
 
-# y away from the back, z from the floor
-_seat = rounded([(0.46, 0.33), (0.50, 0.44), (0.12, 0.415), (0.075, 0.55), (-0.055, 1.02), (-0.075, 1.16), (-0.125, 1.16), (-0.120, 1.00), (0.0, 0.44), (0.02, 0.33)], [0.03, 0.05, 0.07, 0, 0.05, 0.025, 0.02, 0, 0, 0], 2)
+LEAN = (0, -0.20, 1)  # the backs
+
+
+def _outline(low, high, z0, z1, r):
+    return rounded([(-low / 2, z0), (low / 2, z0), (high / 2, z1), (-high / 2, z1)], [0.02, 0.02, r, r], 2)
+
+
+CUSHION, HEAD, SHELL = _outline(0.415, 0.415, 0.42, 0.99, 0.02), _outline(0.43, 0.36, 0.97, 1.23, 0.09), _outline(0.455, 0.44, 0.34, 1.02, 0.03)
 
 
 def pair(m, x, y, z, d, wide=0.465, n=2):
-    """n seats beside each other whose backs are at y and that face d (1: towards +y). x is that of the wall side, its sign the side."""
+    """n seats beside each other whose backs are at y and that face d (1: towards +y). x is that of the wall side, its sign the side.
+    Cushions of cloth, a head rest of leather, a shell of plastic behind them."""
     s = math.copysign(1, x)
+    up = (0, LEAN[1] * d, 1)
     for i in range(n):
-        a = abs(x) - 0.01 - i * (wide + 0.012)
-        x0, x1 = sorted((s * a, s * (a - wide)))
-        line = [(p[0] * d, p[1]) for p in _seat]
-        m.prism(clean(line), "cloth", (x0, y, z), (0, 1, 0), (0, 0, 1), x1 - x0, smooth=50)
-        # The back of the seat is a shell of plastic.
-        q = [(x0 + 0.015, y - d * 0.012, z + 0.36), (x1 - 0.015, y - d * 0.012, z + 0.36), (x1 - 0.015, y - d * 0.140, z + 1.10), (x0 + 0.015, y - d * 0.140, z + 1.10)]
-        flat(m, q, "hood", (0, -d, 0))
+        c = s * (abs(x) - 0.01 - wide / 2 - i * (wide + 0.012))
+        # The plane of the back runs through y at the height of the cushion.
+        def part(line, mat, ahead, depth):
+            line = [(d * a, b - 0.42) for a, b in line]
+            m.prism(line, mat, (c, y + d * ahead, z + 0.42), (d, 0, 0), up, depth, back=mat != "cloth", smooth=50)
+        part(SHELL, "seat", 0.005, 0.030)
+        part(CUSHION, "cloth", 0.075, 0.070)
+        part(HEAD, "leather", 0.082, 0.105)
+        line = [(0.505, 0.375), (0.500, 0.440), (0.470, 0.455), (0.060, 0.430), (0.060, 0.350)]
+        m.prism([(d * a, b) for a, b in line], "cloth", (c - 0.215, y, z), (0, 1, 0), (0, 0, 1), 0.43, smooth=60)
+        u, v = sorted((y + d * 0.0, y + d * 0.48))
+        m.box((c - 0.225, u, z + 0.325), (c + 0.225, v, z + 0.352), "seat", skip="+z")
+    # Arm of wood at the aisle, and the leg
     b = abs(x) - 0.01 - n * (wide + 0.012)
-    # Arm at the aisle and the leg
-    x0, x1 = sorted((s * b, s * (b - 0.035)))
-    m.box((x0, *sorted((y + d * 0.02, y + d * 0.34))[:1], z + 0.60), (x1, sorted((y + d * 0.02, y + d * 0.34))[1], z + 0.635), "hood")
-    x0, x1 = sorted((s * (abs(x) - 0.25 * n / 2), s * (abs(x) - 0.35 * n)))
-    m.box((x0, *sorted((y + d * 0.10, y + d * 0.32))[:1], z), (x1, sorted((y + d * 0.10, y + d * 0.32))[1], z + 0.34), "feet", skip="-z+z")
+    x0, x1 = sorted((s * (b + 0.015), s * (b - 0.035)))
+    u, v = sorted((y + d * 0.06, y + d * 0.38))
+    m.box((x0, u, z + 0.620), (x1, v, z + 0.650), "wood")
+    m.box((x0 + 0.012, u, z + 0.590), (x1 - 0.012, v, z + 0.620), "seat", skip="+z")
+    c = s * (abs(x) - 0.01 - n * wide / 2)
+    u, v = sorted((y + d * 0.12, y + d * 0.32))
+    m.box((c - 0.04, u, z), (c + 0.04, v, z + 0.325), "seat", skip="-z+z")
 
 
 def clean(p):
@@ -156,6 +173,16 @@ def bays(m, x, z, y0, n, table=True, pitch=1.76):
             c = a + pitch / 2
             x0, x1 = sorted((s * abs(x), s * (abs(x) - 0.30)))
             m.box((x0, c - 0.20, z + 0.69), (x1, c + 0.20, z + 0.715), "hood")
+
+
+def rows(m, x, z, middle, n, pitch=0.85):
+    """n rows on each side of a place in the coach, all of them facing it, on the side of x. The two in the middle share a table."""
+    s = math.copysign(1, x)
+    for i in range(n):
+        for d in (-1, 1):
+            pair(m, x, middle - d * (0.90 + pitch * i), z, d)
+    x0, x1 = sorted((s * abs(x), s * (abs(x) - 0.30)))
+    m.box((x0, middle - 0.20, z + 0.69), (x1, middle + 0.20, z + 0.715), "hood")
 
 
 def folding(m, x, z, y0, n):
@@ -180,18 +207,21 @@ def build(m, sides, trailer, front):
     m.extend(right, MIRROR_X)
     decks(m, front)
     # Upper deck: at its height the wall already leans, so the seats stand further in.
-    for x in (-INNER + 0.06, INNER - 0.06):
-        # Where the stairs come up there are no seats at the end.
-        bays(m, x, FLOOR_UP, -6.16, 7)
+    # Where the stairs come up there are none at the ends.
+    x = INNER - 0.06
+    rows(m, -x, FLOOR_UP, 0, 7)
+    rows(m, x, FLOOR_UP, 0, 5)
+    for y in (-6.16, 4.40):
+        bays(m, x, FLOOR_UP, y, 1)
     for x in (-INNER, INNER):
         if trailer and x > 0:
             folding(m, x, FLOOR_LOW, -5.3, 6)
-            bays(m, x, FLOOR_LOW, 1.90, 2)
+            rows(m, x, FLOOR_LOW, 3.66, 2)
         elif trailer:
-            bays(m, x, FLOOR_LOW, -1.70, 4)
+            rows(m, x, FLOOR_LOW, 1.82, 4)
             folding(m, x, FLOOR_LOW, -5.3, 6)
         else:
-            bays(m, x, FLOOR_LOW, -3.42, 5)
+            rows(m, x, FLOOR_LOW, 0.98, 5)
             folding(m, x, FLOOR_LOW, -5.45, 3)
     # Rooms above the bogies
     for s in (-1, 1):
