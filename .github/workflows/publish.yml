@@ -40,19 +40,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          gh release view "$RELEASE" > /dev/null 2>&1 || gh release create "$RELEASE" --title "Vehicles" \
-            --notes "The vehicles of this repository for the game, which downloads them by itself. Made automatically after every change."
-          gh release view "$RELEASE" --json assets --jq '.assets[].name' | sort > there.txt
-          mkdir -p before
-          gh release download "$RELEASE" --pattern index.json --dir before || echo '{"vehicles":[]}' > before/index.json
-
-          # First the archives and pictures, then the index, so that it never names something that is not there yet.
-          jq -r '.vehicles[] | .file, (.liveries[] | .file, .picture // empty)' out/index.json | sort > wanted.txt
-          comm -13 there.txt wanted.txt | while read -r file; do gh release upload "$RELEASE" "out/$file" < /dev/null; done
-          gh release upload "$RELEASE" out/index.json --clobber
-
-          # What the index before names stays until the next change: somebody may just be downloading them.
-          jq -r '.vehicles[] | .file, (.liveries[] | .file, .picture // empty)' before/index.json | cat - wanted.txt <(echo index.json) | sort -u > keep.txt
-          comm -23 there.txt keep.txt | while read -r file; do gh release delete-asset "$RELEASE" "$file" --yes < /dev/null; done
+        run: trains/.github/publish.sh out
