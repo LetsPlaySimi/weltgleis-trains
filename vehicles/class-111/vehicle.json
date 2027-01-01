@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "class-111",
+  "name": "Class 111",
+  "description": "Electric locomotive for passenger trains at up to 160 km/h, built from 1974 to 1984",
+  "kind": "locomotive",
+  "authors": ["Weltgleis"],
+  "license": "CC-BY-SA-4.0",
+  "age": { "from": 0.5, "to": 0.8 },
+  "shell": "steel"
+}
