@@ -9,7 +9,7 @@ MATERIALS = {
     "metal": ((0.55, 0.56, 0.57), 0.32, 1.0, 1),
     "rubber": ((0.012, 0.012, 0.013), 0.55, 0.0, 1),
     "glass": ((0.02, 0.03, 0.03), 0.04, 0.0, 0.35),
-    "lamp_glass": ((0.5, 0.5, 0.5), 0.04, 0.0, 0.12),
+    "lamp_glass": ((0.06, 0.06, 0.065), 0.04, 0.0, 0.38),
     "screen_edge": ((0.010, 0.010, 0.011), 0.12, 0.0, 1),
     "display": ((0.022, 0.021, 0.020), 0.16, 0.0, 1),
     "sign": ((0.026, 0.025, 0.023), 0.16, 0.0, 1),
@@ -20,21 +20,21 @@ MATERIALS = {
     "light_head": ((0.85, 0.87, 0.88), 0.12, 0.0, 1),
     "light_tail": ((0.30, 0.012, 0.010), 0.15, 0.0, 1),
     # The cab: plastic and painted sheet, floor, plate with raised drops, cloth of the seats and of the blinds, sheet with holes
-    "lining": ((0.520, 0.530, 0.450), 0.5, 0.0, 1),
-    "desk": ((0.440, 0.490, 0.497), 0.5, 0.0, 1),
-    "hood": ((0.300, 0.300, 0.265), 0.5, 0.0, 1),
+    "lining": ((0.600, 0.530, 0.375), 0.5, 0.0, 1),
+    "desk": ((0.092, 0.160, 0.098), 0.5, 0.0, 1),
+    "hood": ((0.400, 0.395, 0.360), 0.5, 0.0, 1),
     "kick": ((0.030, 0.031, 0.034), 0.6, 0.0, 1),
     "floor": ((0.055, 0.054, 0.053), 0.6, 0.0, 1),
     "chequer": ((0.30, 0.295, 0.285), 0.35, 1.0, 1),
-    "cloth": ((0.050, 0.052, 0.060), 0.95, 0.0, 1),
-    "blind": ((0.50, 0.51, 0.51), 0.95, 0.0, 1),
+    "cloth": ((0.770, 0.770, 0.770), 0.95, 0.0, 1),
+    "blind": ((0.05, 0.05, 0.055), 0.95, 0.0, 1),
     "perforated": ((0.50, 0.51, 0.43), 0.5, 0.0, 1),
     "cab_panel": ((0.05, 0.05, 0.05), 0.5, 0.0, 1),
     "screen": ((0.01, 0.01, 0.012), 0.25, 0.0, 1),
 }
 
 # Fine textures that repeat: which one, and how many metres of the surface it shows
-TILED = {"lining": ("moulded", 0.5), "desk": ("moulded", 0.5), "hood": ("moulded", 0.5), "kick": ("moulded", 0.5), "floor": ("moulded", 0.5), "chequer": ("drops", 0.24), "cloth": ("ribs", 0.10), "blind": ("moulded", 0.5), "perforated": ("holes", 0.096)}
+TILED = {"lining": ("moulded", 0.5), "desk": ("moulded", 0.5), "hood": ("moulded", 0.5), "kick": ("moulded", 0.5), "floor": ("moulded", 0.5), "chequer": ("drops", 0.24), "cloth": ("squares", 0.24), "blind": ("moulded", 0.5), "perforated": ("holes", 0.096)}
 
 
 def material(name):

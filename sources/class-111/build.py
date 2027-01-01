@@ -27,7 +27,7 @@ WITH_CAB = os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)
 if WITH_CAB:
     import desk
     import fine
-    from sheet import SWATCH
+    from sheet import SIZE, SWATCH
 
 UNDER, GLASS = "underframe", ("glass", "lamp_glass")
 
@@ -295,7 +295,7 @@ def room(o, folder):
 
 def panel_shadows(o):
     """What the levers and buttons keep from the panels. The picture has the places of the sheet."""
-    img = bpy.data.images.new("contact", 2048, 1024, alpha=True, float_buffer=True, is_data=True)
+    img = bpy.data.images.new("contact", SIZE[0] // 2, SIZE[1] // 2, alpha=True, float_buffer=True, is_data=True)
     img.generated_color = (0, 0, 0, 0)
     bpy.context.scene.world.light_settings.distance = 0.09
     # The faces of the buttons have the same places as the panel below them, which would be black.

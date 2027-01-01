@@ -154,9 +154,9 @@ def socket(m):
     """The plug of the line that heats the coaches, in its holder beside the buffer on the left, and its cable [4]"""
     x, y = -1.285, -7.620
     m.box((x - 0.10, y, 0.90), (x + 0.10, y + 0.20, 1.24), U, 0.0, tint=DARK)
-    m.cyl((x, y - 0.07, 1.215), (x, y - 0.07, 1.085), 0.062, U, 18, tint=(0.33, 0.33, 0.31), bevel=0.012)
+    m.cyl((x, y - 0.07, 1.215), (x, y - 0.07, 1.085), 0.062, U, 18, tint=(0.17, 0.17, 0.165), bevel=0.012)
     m.cyl((x, y - 0.07, 1.085), (x, y - 0.07, 0.96), 0.050, U, 16, tint=DARK, r2=0.030)
-    m.tube(rounded_path([(x - 0.082, y - 0.02, 1.235), (x - 0.082, y - 0.11, 1.10), (x - 0.05, y - 0.13, 1.02), (x + 0.05, y - 0.13, 1.02), (x + 0.082, y - 0.11, 1.10), (x + 0.082, y - 0.02, 1.235)], 0.05), 0.014, U, 8, tint=(0.33, 0.33, 0.31))
+    m.tube(rounded_path([(x - 0.082, y - 0.02, 1.235), (x - 0.082, y - 0.11, 1.10), (x - 0.05, y - 0.13, 1.02), (x + 0.05, y - 0.13, 1.02), (x + 0.082, y - 0.11, 1.10), (x + 0.082, y - 0.02, 1.235)], 0.05), 0.014, U, 8, tint=(0.17, 0.17, 0.165))
     m.cable([(x, y - 0.07, 0.97), (x - 0.01, y - 0.08, 0.70), (x + 0.10, y - 0.10, 0.44), (x + 0.32, y - 0.10, 0.34), (x + 0.52, y - 0.07, 0.48), (x + 0.57, y + 0.0, 0.72), (x + 0.57, y + 0.08, 0.84)], 0.030, "rubber", 8, 20)
     # Sockets of the cables for the control of other vehicles, below the right buffer
     for x in (0.93, 1.06):

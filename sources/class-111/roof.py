@@ -57,8 +57,11 @@ _sections = np.array([section(t) for t in _ts])
 
 
 def height(x, y):
-    d = -abs(y) - YC
     u = min(abs(x) / side_x(y, EAVES), 1.0)
+    # The middle of the front is further out than its corners.
+    bow, d = YC - front_y(u * XC, EAVES), -abs(y) - YC
+    for _ in range(12):
+        d = -abs(y) - YC + bow * (1 - smooth(0, 2.2, max(d, 0)))
     return EAVES + float(np.interp(u, _sections[:, 0], _sections[:, 1])) * rise(d)
 
 
@@ -66,11 +69,13 @@ def up(x, y, h=0.0):
     return V(x, y, height(x, y) + h)
 
 
+# The places of its points: across, and behind its front edge. Front and sides have the same along their upper edges.
+ACROSS = [-1, -0.95, -0.90, -0.85, -0.80, -0.75, -0.70, -0.50, -0.25, 0, 0.25, 0.50, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1]
+BEHIND = sorted([0, 0.015, 0.03, 0.055, 0.08, 0.115, 0.15, 0.20, 0.25, 0.32, 0.40, 0.52, 0.65, 0.82, 1.5, 2.2, -CAB - YC])
+
+
 def skin(m):
-    side = [1, 0.95, 0.90, 0.85, 0.80, 0.75, 0.70, 0.50, 0.25]
-    ts = np.array([-t for t in side] + [0] + side[::-1])
-    ds = [0, 0.015, 0.03, 0.055, 0.08, 0.115, 0.15, 0.20, 0.25, 0.32, 0.40, 0.52, 0.65, 0.82, 1.0, 1.5, 2.2]
-    half = [[point(d, t) for t in ts] for d in ds]
+    half = [[point(d, t) for t in ACROSS] for d in BEHIND]
     # Row by row towards the rear, and the other end the same turned round
     rear = [[V(-p[0], -p[1], p[2]) for p in row[::-1]] for row in half[::-1]]
     P = np.array(half + rear)
@@ -344,7 +349,7 @@ def details(m):
         manhole(m, s * 0.62, s * 2.44, 0.235)
         # The horn above the cab, one at each end [3]
         y = s * 7.00
-        c = up(-0.15 * -s, y)
+        c = up(0.15 * s, y)
         m.box(c + V(-0.018, -0.03, -0.01), c + V(0.018, 0.03, 0.10), U, 0.0, tint=(0.14, 0.02, 0.018))
         m.lathe([(0.018, 0), (0.020, 0.10), (0.030, 0.17), (0.050, 0.215), (0.072, 0.240), (0.066, 0.241), (0.024, 0.165), (0, 0.160)], U, c + V(0, -s * 0.06 * 0, 0.125), (0, s, 0), 18, 60, tint=(0.20, 0.022, 0.018))
         m.lathe([(0.0, -0.085), (0.050, -0.080), (0.058, -0.060), (0.058, -0.030), (0.030, -0.010), (0.018, 0.0)], U, c + V(0, 0, 0.125), (0, s, 0), 18, 30, tint=(0.16, 0.020, 0.018))

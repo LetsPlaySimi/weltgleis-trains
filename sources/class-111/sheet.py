@@ -4,7 +4,7 @@ import math
 import bpy
 import numpy as np
 
-SIZE = 4096, 2560  # pixels
+SIZE = 4096, 3072  # pixels
 SCALE = 1650.0  # pixels for a metre
 SWATCH = 32
 PANEL, WHITE, DIM = (0.034, 0.034, 0.036), (0.80, 0.81, 0.82), (0.45, 0.46, 0.47)
@@ -13,12 +13,12 @@ COLOURS = {
     "black": (0.085, 0.087, 0.090), "soft": (0.045, 0.045, 0.047), "grey": (0.27, 0.28, 0.29), "ring": (0.80, 0.80, 0.77), "white": (0.88, 0.88, 0.85),
     "red": (0.80, 0.06, 0.05), "green": (0.10, 0.62, 0.22), "yellow": (0.95, 0.72, 0.03), "orange": (0.95, 0.55, 0.05), "blue": (0.05, 0.30, 0.75), "steel": (0.62, 0.63, 0.64),
     "bezel": (0.19, 0.195, 0.20), "dark": (0.02, 0.02, 0.022), "silver": (0.70, 0.71, 0.72),
-    "plate": (0.050, 0.049, 0.050), "drum": (0.27, 0.235, 0.20), "gloss": (0.03, 0.03, 0.033), "tube": (0.40, 0.47, 0.53), "navy": (0.07, 0.10, 0.42), "desk": (0.415, 0.515, 0.420), "pale": (0.70, 0.69, 0.63), "brass": (0.72, 0.56, 0.28), "blind": (0.52, 0.51, 0.49),
+    "plate": (0.050, 0.049, 0.050), "drum": (0.27, 0.235, 0.20), "gloss": (0.03, 0.03, 0.033), "tube": (0.40, 0.47, 0.53), "navy": (0.07, 0.10, 0.42), "desk": (0.335, 0.435, 0.345), "pale": (0.70, 0.69, 0.63), "brass": (0.72, 0.56, 0.28), "wood": (0.66, 0.47, 0.20), "blind": (0.52, 0.51, 0.49),
 }
 # How rough and how metallic the plain colours are
 FINISH = {"black": (0.42, 0), "soft": (0.72, 0), "grey": (0.5, 0), "ring": (0.38, 0), "white": (0.32, 0), "red": (0.28, 0), "green": (0.28, 0), "yellow": (0.35, 0), "orange": (0.25, 0), "blue": (0.3, 0),
           "steel": (0.30, 1), "bezel": (0.50, 0), "dark": (0.9, 0), "silver": (0.26, 1),
-          "plate": (0.45, 0), "drum": (0.35, 0), "gloss": (0.12, 0), "tube": (0.38, 0), "navy": (0.25, 0), "desk": (0.5, 0), "pale": (0.5, 0), "brass": (0.28, 1), "blind": (0.92, 0)}
+          "plate": (0.45, 0), "drum": (0.35, 0), "gloss": (0.12, 0), "tube": (0.38, 0), "navy": (0.25, 0), "desk": (0.5, 0), "pale": (0.5, 0), "brass": (0.28, 1), "wood": (0.4, 0), "blind": (0.92, 0)}
 PLAIN = 0.60  # the black lacquer of the panels
 _glyphs = {}
 font = {}  # "name": another font for the writing than the one built into Blender

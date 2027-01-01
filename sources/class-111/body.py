@@ -172,8 +172,14 @@ def across(z, low=False):
     return (0.0, 0.018, 0.05, 0.16, 0.32, 0.50, 0.68, 0.86, 1.0, x0, *(cx + r * math.sin(math.radians(a)) for a in (10, 18, 27, 36)))
 
 
+# Heights of the points in the round corners, the same for front and side. Where two pieces meet both need the same points, or there are gaps.
+CREASES = [2.655, 2.680, 2.697, 2.710, 2.720, 2.730, 2.745]
+CORNER = [SOLE, *np.linspace(1.86, 2.60, 7), *CREASES, *np.linspace(2.82, EAVES, 9)]
+
+
 def nose(m):
-    zs = [SOLE] + list(np.linspace(1.86, 2.60, 7)) + [2.655, 2.745] + list(np.linspace(2.82, EAVES, 9))
+    import roof
+    zs = [z for z in CORNER if z not in CREASES[1:-1]]
     glass = panes()
     lamp_holes = [circle(s * LAMPS[0], LAMPS[1], LAMPS[2] + 0.004, 26) for s in (-1, 1)]
     a, b = 2.655, 2.745
@@ -182,12 +188,12 @@ def nose(m):
     for lo, hi, holes in ((SOLE, a, []), (b, EAVES, glass)):
         row = [lo] + [z for z in zs if lo + 0.01 < z < hi - 0.01] + [hi]
         right = [(corner(z)[0], z) for z in row]
-        # Where two pieces meet both have the same points, or there would be gaps in the round corners.
-        line = [(-x, z) for x, z in right[::-1]] + edge(lo) + right + edge(hi)[::-1]
+        above = [(roof.section(t)[0] * corner(hi)[0], hi) for t in roof.ACROSS[1:-1]] if hi == EAVES else edge(hi)
+        line = [(-x, z) for x, z in right[::-1]] + edge(lo) + right + above[::-1]
         extra = [(s * x, z) for z in row[1:-1] for x in across(z) for s in ((-1, 1) if x else (1,)) if not any(inside((s * x, z), h) or distance((s * x, z), h) < 0.025 for h in holes)]
         m.surface(front, line, "paint", holes=holes, isl="front", step=(9, 9), extra=extra)
     # The crease is a net of its own, in which its light stays even.
-    net = [[(t * corner(z)[0], z) for z in (a, 2.680, 2.697, 2.710, 2.720, 2.730, b)] for t in ts]
+    net = [[(t * corner(z)[0], z) for z in CREASES] for t in ts]
     m.grid([[front(*q) for q in r] for r in net], "paint", isl="front", normals=np.array([[unit(offset(front, 1.0)(*q) - front(*q)) for q in r] for r in net]))
     # The lower part with the opening for the buffers
     low = [LOW, 1.00, 1.16, 1.32, 1.45, 1.60, SOLE]
@@ -247,13 +253,13 @@ def nose(m):
 def frame_of_panes(m):
     """Both windscreens lie in one frame of light metal with a post on the ridge."""
     i, b, t, z0, z1 = PANE
-    outer = dense(rounded([(-b - 0.066, z0 - 0.055), (b + 0.066, z0 - 0.055), (t + 0.066, z1 + 0.052), (-t - 0.066, z1 + 0.052)], 0.15, 8), 0.16)
+    outer = dense(rounded([(-b - 0.050, z0 - 0.044), (b + 0.050, z0 - 0.044), (t + 0.050, z1 + 0.042), (-t - 0.050, z1 + 0.042)], 0.14, 8), 0.16)
     outer = [p for p in outer if abs(p[0]) > 0.02]
     k = next(j for j in range(len(outer)) if outer[j][0] < 0 < outer[j - len(outer) + 1][0])
     outer = outer[:k + 1] + [(0.0, outer[k][1])] + outer[k + 1:]
     k = next(j for j in range(len(outer)) if outer[j][0] > 0 > outer[(j + 1) % len(outer)][0])
     outer = outer[:k + 1] + [(0.0, outer[k][1])] + outer[k + 1:]
-    strip(m, front, outer, 0.052, 0.013)
+    strip(m, front, outer, 0.044, 0.013)
     zs = np.linspace(z0 - 0.008, z1 + 0.006, 9)
     g = offset(front, 0.014)
     rows = [[front(-0.030, z), g(-0.030, z), g(0, z) + V(0, -0.004, 0), g(0.030, z), front(0.030, z)] for z in zs]
@@ -341,12 +347,13 @@ def inlets_of(s):
 
 
 def side(m):
+    import roof
     zs = [SOLE] + list(np.linspace(1.86, 2.60, 6)) + [2.69, BELT, 2.81] + list(np.linspace(2.95, BEND, 4)) + [3.47, 3.52, 3.57, EAVES]
     at = lambda z, k: (k * -corner(z)[1], z)
     # Along its edges it needs points where the cabs get narrower.
     edge = lambda z: [corner(z)[1] + d for d in (0.03, 0.07, 0.12, 0.17, 0.24, 0.36, 0.55, 0.80, 1.05, 1.30)] + [-CAB, 0.0]
-    top, base = ([(y, z) for y in edge(z)] + [(-y, z) for y in edge(z)[-2::-1]] for z in (EAVES, SOLE))
-    line = [at(z, -1) for z in zs[::-1]] + base + [at(z, 1) for z in zs] + top[::-1]
+    top, base = ([(y, z) for y in ys] + [(-y, z) for y in ys[-2::-1]] for z, ys in ((EAVES, [corner(EAVES)[1] + d for d in roof.BEHIND[1:]] + [0.0]), (SOLE, edge(SOLE))))
+    line = [at(z, -1) for z in CORNER[::-1]] + base + [at(z, 1) for z in CORNER] + top[::-1]
     door = rounded(rect(*DOOR), [0.02, 0.02, 0.085, 0.085], 5)
     doors = [door, mirrored(door)]
     vents = [rect(a, GRILLE_Z[0], b, GRILLE_Z[1], 0.02, 2) for a, b in GRILLES]
