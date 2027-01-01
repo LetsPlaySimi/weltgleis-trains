@@ -51,7 +51,8 @@ def load_table(v, u, z, rows, colour=WHITE, size=0.062):
         v.stroke([(u, z - h * i), (u + w, z - h * i)], size * 0.07, colour)
     for k in range(4):
         x = u + size * (2.2 + 2.25 * k)
-        v.stroke([(x, z), (x, z - h * n)], size * 0.07, colour)
+        # No lines through a row with a single value
+        v.stroke([(x, z), (x, z - h * (n if k == 0 else 1 + sum(len(tons) > 1 for _, tons in rows)))], size * 0.07, colour)
         v.text("ABCD"[k], x + size * 1.1, z - h * 0.76, size * 1.2, colour, bold=0.006)
     for i, (name, tons) in enumerate(rows, 1):
         v.text(name, u + size * 1.1, z - h * (i + 0.76), size * (1.2 if len(name) < 3 else 0.85), colour, bold=0.006)

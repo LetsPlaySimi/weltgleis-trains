@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "tank-wagon",
+  "name": "Tank wagon Zacns, loaded",
+  "description": "Four-axle tank wagon for 95 m³ of petrol or diesel, full: 90 t",
+  "kind": "wagon",
+  "authors": ["Weltgleis"],
+  "license": "CC-BY-SA-4.0",
+  "wear": { "from": 0.25, "to": 0.95 },
+  "age": { "from": 0.1, "to": 0.4 },
+  "shell": "ribbed"
+}

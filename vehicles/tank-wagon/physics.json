@@ -1,0 +1,21 @@
+// [1] Wascosa, data sheet "Euro tank car Za(c)ns", known only from an excerpt in a web search (2027-01-01).
+// [2] https://de.wikipedia.org/wiki/Drehgestell_Bauart_Y_25 (read 2027-01-01).
+// [3] The rules for all freight wagons in sources/freight-wagons/README.md.
+// Everything without a number is an estimate.
+{
+  "format": 1,
+  "name": "Tank wagon Zacns, loaded",
+  "runningGear": {
+    "bogieSpacing": 11.04, // [1] 12.84 m between the outer axles, less the wheelbase
+    "axleSpacing": 1.8, // [2]
+    "wheelDiameter": 0.92 // [2]
+  },
+  "maxSpeed": 27.8, // 100 km/h loaded (S)
+  "mass": 90000, // four axles with 22.5 t each
+  "length": 16.88, // [1]
+  "rotatingMassFactor": 1.03, // estimate: about 2.5 t for four wheelsets
+  "resistance": { "a": 1324, "b": 0, "c": 5.5 }, // estimate [3]: 1.5 per mille; (0.007 + 0.04) V² / 100 per mille
+  "brakeWeight": { "g": 58500, "p": 58500, "r": 58500 }, // estimate [3]: 65 % for 100 km/h (S)
+  "parkingBrakeForce": 20000, // estimate, for the braked weight of 20 t on photos of such wagons
+  "hasWheelSlideProtection": false
+}
