@@ -31,7 +31,7 @@ With `quick` at the end a build takes two seconds, but has no baked textures and
 | `relief()` | The `Relief` for the normal map of `paint` |
 | `load()` | Only with the material `load` (coal, ore): colour, roughness and normal map of a picture that repeats |
 | `LIVERIES` | id -> function that gives back a finished `Paint` |
-| `VEHICLES` | The folders in `vehicles/` that get these liveries |
+| `VEHICLES` | The folders in `vehicles/` that get these liveries, or a dictionary: id of a livery -> its folders |
 
 Front is -Y, the left side +X, Z = 0 the top of the rails. There are three materials: `paint` (liveries change it; every face needs the
 name of its region), `underframe` (everything else, coloured by `tint`, whose fourth number says how much it is bare metal) and `load`.

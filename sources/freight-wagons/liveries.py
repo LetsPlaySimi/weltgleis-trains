@@ -2,8 +2,8 @@
 
 blender --background --factory-startup --python-exit-code 1 --python liveries.py -- <wagon> ../../vehicles [id]
 
-wagon.py has LIVERIES: id -> function that gives back a finished Paint, and VEHICLES: the folders that get all of them, or id -> folders. All companies are invented. The writing is in Inter, the font that
-comes with Blender (SIL Open Font License).
+wagon.py has LIVERIES: id -> function that gives back a finished Paint, and VEHICLES: the folders that get all of them, or id -> folders.
+All companies are invented. The writing is in Inter, the font that comes with Blender (SIL Open Font License).
 """
 import os
 import sys

@@ -1,16 +1,17 @@
 """The liveries: combinations of the frame's owner and of containers. All companies and owner codes are invented.
 
-A web search on 2027-01-01 found no shipping line called Halvorra, Solmarin or Nordkai, and the codes HVO, SLN, NKA, GXT, ZQT and TKO are not
+A web search on 2027-01-01 found no shipping line called Halvorra, Solmarin or Nordkai, and the codes HVO, SLN, NKA, GXT, ZXL and TKO are not
 in the register of the BIC of 2018. Trademarks were not checked.
 """
 import math
 import numpy as np
+import sheet
 import writing
 from writing import BLACK, WHITE, YELLOW
 from containers import ACCENT, DARK, FRAME, LONG, SHORT, TANK
 
 RED, SLATE, GREY = "#c4161c", "#34506b", "#8b9196"  # WB Cargo, Railvanta, Wagenkontor Nord
-TEAL, OCHRE, WINE, BROWN, BLUE, STONE, GREEN = "#0e7378", "#cf8a16", "#7c1c33", "#70392a", "#234a80", "#a3a69f", "#4c6b3a"
+TEAL, SAND, WINE, BROWN, BLUE, STONE, GREEN = "#0e7378", "#d6c69c", "#7c1c33", "#70392a", "#234a80", "#a3a69f", "#4c6b3a"
 HOLE = (0.03, 0.03, 0.03)
 
 
@@ -74,14 +75,14 @@ def solmarin(v, u, z, s, colour):
 
 
 def nordkai(v, u, z, s, colour):
-    """A bollard with a rope."""
-    v.box(u, z + 0.06 * s, 1.0 * s, 0.12 * s, colour)
-    v.box(u, z + 0.42 * s, 0.34 * s, 0.64 * s, colour)
-    v.box(u, z + 0.86 * s, 0.70 * s, 0.24 * s, colour)
-    v.stroke([(u + 0.17 * s, z + 0.50 * s), (u + 0.60 * s, z + 0.40 * s), (u + 0.95 * s, z + 0.55 * s)], 0.09 * s, colour)
+    """A needle that points north, one half of it open, above the edge of a quay."""
+    top, low = (u, z + s), (u, z + 0.32 * s)
+    v.fill([low, (u - 0.36 * s, z + 0.18 * s), top], colour)
+    v.stroke([low, (u + 0.33 * s, z + 0.20 * s), (u, z + 0.94 * s)], 0.05 * s, colour, closed=True)
+    v.box(u, z + 0.05 * s, 1.0 * s, 0.09 * s, colour)
 
 
-LINES = {"HALVORRA": ("HVOU", TEAL, WHITE, halvorra), "SOLMARIN": ("SLNU", OCHRE, (0.10, 0.13, 0.20), solmarin), "NORDKAI": ("NKAU", WINE, (0.93, 0.89, 0.80), nordkai)}
+LINES = {"HALVORRA": ("HVOU", TEAL, WHITE, halvorra), "SOLMARIN": ("SLNU", SAND, (0.50, 0.17, 0.09), solmarin), "NORDKAI": ("NKAU", WINE, (0.93, 0.89, 0.80), nordkai)}
 
 
 # ---- The wagon
@@ -96,11 +97,11 @@ def frame(colour, owner, number, sign, tare=19500, hand_brake=22):
     for side in ("left", "right"):
         v = p.view(f"web_{side}")
         # Between the folding pins, which hang in front of the web
-        writing.number(v, -2.80, 1.08, owner, number, "Sgns", ink, 0.100)
-        writing.revision(v, -2.80, 0.60, ink, 0.052)
+        writing.number(v, -2.74, 1.08, owner, number, "Sgns", ink, 0.100)
+        writing.revision(v, -2.74, 0.60, ink, 0.052)
         # Limits for 100 km/h (S), and for 120 km/h with at most 80 t: an estimate
         t = tare / 1000
-        writing.load_table(v, -1.54, 1.08, (("S", tuple(x - t for x in (64, 72, 82, 90))), ("120", tuple(x - t for x in (64, 72, 80, 80)))), ink, 0.062)
+        writing.load_table(v, -1.50, 1.08, (("S", tuple(x - t for x in (64, 72, 82, 90))), ("120", tuple(x - t for x in (64, 72, 80, 80)))), ink, 0.062)
         writing.tare(v, -0.74, 1.08, tare, hand_brake, ink, 0.075)
         v.box(-0.78, 0.66, 0.36, 0.24, WHITE)
         v.text("G", -0.93, 0.71, 0.07, BLACK)
@@ -190,11 +191,13 @@ def box(p, k, y0, y1, height, colour, code, size, name=None, ink=WHITE, sign=Non
         if name:
             big = 0.98 if length > 8 else 0.62
             mid, base = (a + b) / 2, z0 + height * 0.36
-            width = len(name) * big * 0.70
-            sign(v, mid - width / 2 - big * 0.25, base, big * 0.95, ink)
-            v.text(name, mid + big * 0.55, base + big * 0.12, big, ink, bold=0.035)
+            # The sign, a gap and the name, together in the middle
+            width = sheet._triangles(name, 0.035)[1] * big
+            left = mid - (width + 1.65 * big) / 2
+            sign(v, left + 0.62 * big, base, big * 0.95, ink)
+            v.text(name, left + 1.65 * big, base + big * 0.12, big, ink, 0.0, bold=0.035)
         else:
-            v.text(code.split()[0][:3], a + 0.55, z1 - 0.62, 0.34, ink, 0.0, bold=0.03)
+            v.text(code.split()[0][:3], a + 0.32, z1 - (0.90 if height > 2.8 else 0.62), 0.34, ink, 0.0, bold=0.03)
         # Plates: the approval and the owner
         v.box(a + 0.36, z0 + 0.55, 0.20, 0.13, (0.72, 0.73, 0.74))
         v.box(a + 0.60, z0 + 0.55, 0.17, 0.10, (0.72, 0.73, 0.74))
@@ -217,11 +220,11 @@ def box(p, k, y0, y1, height, colour, code, size, name=None, ink=WHITE, sign=Non
         gross, tare, volume = ((32500, 3900, "76,4") if height > 2.8 else (30480, 2250, "33,2"))
         for i, (a, n) in enumerate((("MAX.GROSS", gross), ("TARE", tare), ("NET", gross - tare))):
             z = z1 - 0.62 - i * 0.145
-            v.text(a, 0.14, z, 0.062, ink, 0.0, bold=0.008)
-            v.text(f"{n:,} KG".replace(",", "."), 1.03, z, 0.062, ink, 1.0, bold=0.008)
-            v.text(f"{round(n * 2.20462, -1):,.0f} LB".replace(",", "."), 1.03, z - 0.068, 0.062, ink, 1.0, bold=0.008)
-        v.text("CU.CAP.", 0.14, z1 - 1.06, 0.062, ink, 0.0, bold=0.008)
-        v.text(f"{volume} CU.M", 1.03, z1 - 1.06, 0.062, ink, 1.0, bold=0.008)
+            v.text(a, 0.37, z, 0.044, ink, 0.0, bold=0.008)
+            v.text(f"{n:,} KG".replace(",", "."), 0.795, z, 0.044, ink, 1.0, bold=0.008)
+            v.text(f"{round(n * 2.20462, -1):,.0f} LB".replace(",", "."), 0.795, z - 0.055, 0.044, ink, 1.0, bold=0.008)
+        v.text("CU.CAP.", 0.37, z1 - 1.06, 0.044, ink, 0.0, bold=0.008)
+        v.text(f"{volume} CU.M", 0.795, z1 - 1.06, 0.044, ink, 1.0, bold=0.008)
         if name:
             sign(v, -0.58, z1 - 0.62, 0.36, ink)
             v.text(name, -0.58, z1 - 0.80, 0.125, ink, bold=0.03)
@@ -253,7 +256,7 @@ def halvorra_teal():
     return p
 
 
-def solmarin_ochre():
+def solmarin_sand():
     p = frame(SLATE, "RVT", "31 80 4552 027", rvt)
     code, look = line("SOLMARIN")
     long(p, code=f"{code} 730264", **look)
@@ -266,20 +269,20 @@ def nordkai_wine():
     p = frame(GREY, "WKN", "31 80 4553 148", wkn)
     code, look = line("NORDKAI")
     long(p, code=f"{code} 518832", **look)
-    short(p, BLUE, "ZQTU 308461")
+    short(p, BLUE, "ZXLU 308461")
     return p
 
 
 def leasing_brown():
     p = frame(SLATE, "RVT", "31 80 4552 061", rvt)
     long(p, BROWN, "GXTU 644190")
-    short(p, STONE, "ZQTU 117325", ink=BLACK)
+    short(p, STONE, "ZXLU 117331", ink=BLACK)
     return p
 
 
 def leasing_blue():
     p = frame(RED, "WBC", "31 80 4551 377", wb)
-    long(p, BLUE, "ZQTU 820546")
+    long(p, BLUE, "ZXLU 820546")
     code, look = line("SOLMARIN")
     short(p, code=f"{code} 196403", **look)
     return p
@@ -316,8 +319,8 @@ def tank(p, yc, code, colour, steel, ink, ends, hazard):
         tankoro(v, m - 1.55, z0 + 0.98, 0.62, ink)
         v.text("TANKORO", m - 1.10, z0 + 1.13, 0.44, ink, 0.0, bold=0.03)
         if hazard:
-            writing.hazard(v, u0 + 0.95, z0 + 0.72, *hazard)
-            writing.danger_label(v, u0 + 1.50, z0 + 0.72, "3", 0.25)
+            writing.hazard(v, m - 0.75, z0 + 0.72, *hazard)
+            writing.danger_label(v, m - 0.20, z0 + 0.72, "3", 0.25)
         else:
             v.text("NUR FÜR LEBENSMITTEL", m, z0 + 0.72, 0.17, ink, bold=0.02)
         v.box(u1 - 0.95, z0 + 0.72, 0.24, 0.17, (0.72, 0.73, 0.74))
@@ -353,8 +356,8 @@ def tankoro_food():
 
 LOADED, EMPTY, TANKS = ("container-wagon",), ("container-wagon-empty",), ("container-wagon-tanks",)
 LIVERIES = {
-    "halvorra-teal": halvorra_teal, "solmarin-ochre": solmarin_ochre, "nordkai-wine": nordkai_wine, "leasing-brown": leasing_brown, "leasing-blue": leasing_blue,
+    "halvorra-teal": halvorra_teal, "solmarin-sand": solmarin_sand, "nordkai-wine": nordkai_wine, "leasing-brown": leasing_brown, "leasing-blue": leasing_blue,
     "wb-cargo-red": wb_red, "railvanta-blue": railvanta_blue, "wagenkontor-grey": wagenkontor_grey, "tankoro-white": tankoro_white, "tankoro-food": tankoro_food,
 }
-VEHICLES = {k: LOADED for k in ("halvorra-teal", "solmarin-ochre", "nordkai-wine", "leasing-brown", "leasing-blue")}
+VEHICLES = {k: LOADED for k in ("halvorra-teal", "solmarin-sand", "nordkai-wine", "leasing-brown", "leasing-blue")}
 VEHICLES |= {k: EMPTY for k in ("wb-cargo-red", "railvanta-blue", "wagenkontor-grey")} | {k: TANKS for k in ("tankoro-white", "tankoro-food")}
