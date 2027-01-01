@@ -1,0 +1,18 @@
+// [1] GATX, manual of the wagon Sgns 60 ft, 2022, https://www.railcargo.com/hu/dam/jcr:7ef7fa2a-e351-4867-9b61-ef2c23309db2/sgns-3155-4556-GATX.pdf
+// Everything without a number is an estimate. Resistance and brake: see sources/freight-wagons/README.md.
+{
+  "format": 1,
+  "name": "Container wagon Sgns with tank containers",
+  "runningGear": {
+    "bogieSpacing": 14.2, // [1]
+    "axleSpacing": 1.8, // [1]
+    "wheelDiameter": 0.92 // [1]
+  },
+  "maxSpeed": 33.3, // 120 km/h, up to 80 t in all
+  "mass": 79500, // 19.5 t [1], and a guess of 30 t for each tank container
+  "length": 19.74, // [1]
+  "rotatingMassFactor": 1.03, // 2.5 t for the wheelsets
+  "resistance": { "a": 1170, "b": 0, "c": 5.76 }, // 1.5 per mille; formula of Strahl for a mixed load
+  "brakeWeight": { "g": 79500, "p": 79500, "r": 79500 }, // 100 % up to 80 t and 120 km/h
+  "parkingBrakeForce": 24900 // on the plate of a wagon in [1]
+}
