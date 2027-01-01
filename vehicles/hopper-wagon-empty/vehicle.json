@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "hopper-wagon-empty",
+  "name": "Hopper wagon Falns, empty",
+  "description": "Four-axle self-unloading wagon for ore, coal and stone, empty",
+  "kind": "wagon",
+  "authors": ["Weltgleis"],
+  "license": "CC-BY-SA-4.0",
+  "wear": { "from": 0.4, "to": 1 },
+  "age": { "from": 0.4, "to": 0.9 },
+  "shell": "steel"
+}

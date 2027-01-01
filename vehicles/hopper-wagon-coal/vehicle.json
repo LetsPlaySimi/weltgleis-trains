@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "hopper-wagon-coal",
+  "name": "Hopper wagon Falns, coal",
+  "description": "Four-axle self-unloading wagon, full of hard coal: 87.8 t",
+  "kind": "wagon",
+  "authors": ["Weltgleis"],
+  "license": "CC-BY-SA-4.0",
+  "wear": { "from": 0.4, "to": 1 },
+  "age": { "from": 0.4, "to": 0.9 },
+  "shell": "steel"
+}

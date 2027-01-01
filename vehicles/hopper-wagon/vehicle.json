@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "hopper-wagon",
+  "name": "Hopper wagon Falns, iron ore",
+  "description": "Four-axle self-unloading wagon with 66 t of iron ore: 90 t",
+  "kind": "wagon",
+  "authors": ["Weltgleis"],
+  "license": "CC-BY-SA-4.0",
+  "wear": { "from": 0.4, "to": 1 },
+  "age": { "from": 0.4, "to": 0.9 },
+  "shell": "steel"
+}
