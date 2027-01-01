@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "class-218",
+  "name": "Class 218",
+  "description": "Diesel-hydraulic locomotive for passenger and freight trains on lines without a wire, built from 1971",
+  "kind": "locomotive",
+  "authors": ["Weltgleis"],
+  "license": "CC-BY-SA-4.0",
+  "age": { "from": 0.5, "to": 0.8 },
+  "shell": "steel"
+}

@@ -1,0 +1,37 @@
+// [1] https://de.wikipedia.org/wiki/DB-Baureihe_218 (read 2027-01-01).
+// [2] http://www.eisenbahnmedia.de/html/baureihe218/diemaschine23.htm, as quoted by a web search (2027-01-01): 235 kN in the slow gear,
+//     157 kN in the fast one.
+// [3] https://www.gkb.at/images/plakate_pdf/diesellok-218hoch.pdf, as quoted by a web search (2027-01-01): wheels, 100 km/h in the slow gear
+//     and 140 km/h in the fast one.
+// [4] The writing on 218 319 in "Meiningen Bahnhof DB-Baureihe 218 side 2026-06-26 HBP.jpg" on Wikimedia Commons.
+// Everything without a number is an estimate.
+//
+// The gearbox of the real one has two gears, which are only changed while it stands [1]. The game knows one: this is the fast one.
+{
+  "format": 1,
+  "name": "Class 218",
+  "runningGear": {
+    "bogieSpacing": 8.6, // [1]
+    "axleSpacing": 2.8, // [1]
+    "wheelDiameter": 1.0 // [3]
+  },
+  "cabs": "both",
+  "mass": 79000, // [1] [4]
+  "length": 16.4, // [1] [4]
+  "rotatingMassFactor": 1.15,
+  "resistance": { "a": 2200, "b": 30, "c": 6 }, // as the test diesel of the game, scaled with the mass
+  "brakeWeight": { "g": 53000, "p": 70000, "r": 95000 }, // [4]
+  "parkingBrakeForce": 40000,
+  "hasWheelSlideProtection": false,
+  "hasWheelSlipProtection": false,
+  "drive": {
+    "needsCatenary": false,
+    "maxTractiveForce": 157000, // [2] in the fast gear
+    // The engine has 2060 kW (TB11) [1]. At the wheel about 78 % of it: an estimate for the torque converters, gears, fans and auxiliaries
+    "maxPower": 1600000,
+    "maxDynamicBrakeForce": 80000, // the hydrodynamic brake [1]; its figures were not found
+    "maxDynamicBrakePower": 1100000,
+    "forceRampRate": 35000, // the engine has to speed up first
+    "maxSpeed": 38.9 // [1] 140 km/h
+  }
+}
