@@ -1,0 +1,418 @@
+{
+  "format": 1,
+  "variables": [
+    {"name": "lamps_front", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "lamps_rear", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "lamp_top", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "light_cab", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "light_desk", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "light_engine", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "wiper", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "washer", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "heat_cab", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "fan", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "coolers", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "fuel_pump", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "heating", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "compressor", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "sand_rail", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "heater_10", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "heater_19", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "heater_28", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "heater_37", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "heater_46", "min": 0, "max": 1, "start": 0, "whole": true},
+    {"name": "pzb", "min": 0, "max": 1, "start": 1, "whole": true},
+    {"name": "sifa", "min": 0, "max": 1, "start": 1, "whole": true}
+  ],
+  "controls": [
+    {
+      "part": "lever_power",
+      "kind": "lever",
+      "name": "Power",
+      "variable": "cab.combined_lever",
+      "positions": [0.0, 0.0667, 0.1333, 0.2, 0.2667, 0.3333, 0.4, 0.4667, 0.5333, 0.6, 0.6667, 0.7333, 0.8, 0.8667, 0.9333, 1.0],
+      "turn": {"axis": "z", "points": [[0, 0], [1, -300]]}
+    },
+    {
+      "part": "lever_dynamic",
+      "kind": "lever",
+      "name": "Hydrodynamic brake",
+      "variable": "cab.combined_lever",
+      "positions": [0],
+      "turn": {"axis": "x", "points": [[-1, -32], [0, 12]]}
+    },
+    {
+      "part": "lever_reverser",
+      "kind": "lever",
+      "name": "Direction",
+      "variable": "cab.reverser",
+      "positions": [0, 1, -1],
+      "turn": {"axis": "z", "points": [[-1, 40], [0, 0], [1, -40]]}
+    },
+    {
+      "part": "lever_brake",
+      "kind": "lever",
+      "name": "Train brake",
+      "variable": "cab.brake_lever",
+      "positions": [0, -1, 1, 2],
+      "turn": {"axis": "z", "points": [[-1, -52], [0, -26], [1, 40], [2, 72]]}
+    },
+    {
+      "part": "lever_direct",
+      "kind": "lever",
+      "name": "Brake of the locomotive",
+      "variable": "cab.direct_brake",
+      "positions": [0],
+      "turn": {"axis": "z", "points": [[0, -40], [1, 40]]}
+    },
+    {
+      "part": "button_parking",
+      "kind": "button",
+      "name": "Parking brake: apply or release",
+      "press": [{"set": "cab.parking_brake", "to": "cab.parking_brake ? 0 : 1"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.004]]}
+    },
+    {
+      "part": "button_emergency",
+      "kind": "button",
+      "name": "Emergency brake",
+      "press": [{"set": "cab.brake_lever", "to": "2"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.01]]}
+    },
+    {
+      "part": "button_sand",
+      "kind": "button",
+      "name": "Sand",
+      "press": [{"set": "cab.sander", "to": "1"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.004]]},
+      "release": [{"set": "cab.sander", "to": "0"}]
+    },
+    {
+      "part": "lock_key",
+      "kind": "button",
+      "name": "Key: insert",
+      "press": [{"set": "cab.key", "to": "cab.key == 0 ? 1 : cab.key"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, 0]]}
+    },
+    {
+      "part": "switch_key",
+      "kind": "switch",
+      "name": "Key: turn, or take out in neutral",
+      "variable": "cab.key",
+      "positions": [0, 1, 2],
+      "slide": {"axis": "z", "points": [[0, -0.09], [1, 0], [2, 0]]},
+      "turn": {"axis": "z", "points": [[0, 0], [1, 0], [2, -90]]}
+    },
+    {
+      "part": "button_horn",
+      "kind": "button",
+      "name": "Horn (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.004]]}
+    },
+    {
+      "part": "button_engine_start",
+      "kind": "button",
+      "name": "Start the engine (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.004]]}
+    },
+    {
+      "part": "button_engine_stop",
+      "kind": "button",
+      "name": "Stop the engine (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.004]]}
+    },
+    {
+      "part": "button_lamp_test",
+      "kind": "button",
+      "name": "Lamp test (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.004]]}
+    },
+    {
+      "part": "button_fault",
+      "kind": "button",
+      "name": "Acknowledge a fault (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.004]]}
+    },
+    {
+      "part": "button_pzb_watchful",
+      "kind": "button",
+      "name": "Train protection: acknowledge (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.004]]}
+    },
+    {
+      "part": "button_pzb_free",
+      "kind": "button",
+      "name": "Train protection: free (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.004]]}
+    },
+    {
+      "part": "button_pzb_order",
+      "kind": "button",
+      "name": "Train protection: order (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.004]]}
+    },
+    {
+      "part": "button_battery_on",
+      "kind": "button",
+      "name": "Battery on (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.004]]}
+    },
+    {
+      "part": "button_battery_off",
+      "kind": "button",
+      "name": "Battery off (not simulated yet)",
+      "press": [],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.004]]}
+    },
+    {"part": "pedal_sifa", "kind": "button", "name": "Vigilance device (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 5]]}},
+    {
+      "part": "switch_lamps_front",
+      "kind": "switch",
+      "name": "Lamps at the front (not simulated yet)",
+      "variable": "cab.own.lamps_front",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
+    },
+    {
+      "part": "switch_lamps_rear",
+      "kind": "switch",
+      "name": "Lamps at the rear (not simulated yet)",
+      "variable": "cab.own.lamps_rear",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
+    },
+    {
+      "part": "switch_lamp_top",
+      "kind": "switch",
+      "name": "Full beam (not simulated yet)",
+      "variable": "cab.own.lamp_top",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
+    },
+    {
+      "part": "switch_light_cab",
+      "kind": "switch",
+      "name": "Light in the cab (not simulated yet)",
+      "variable": "cab.own.light_cab",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
+    },
+    {
+      "part": "switch_light_desk",
+      "kind": "switch",
+      "name": "Light of the instruments (not simulated yet)",
+      "variable": "cab.own.light_desk",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
+    },
+    {
+      "part": "switch_light_engine",
+      "kind": "switch",
+      "name": "Light in the machine room (not simulated yet)",
+      "variable": "cab.own.light_engine",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
+    },
+    {
+      "part": "switch_wiper",
+      "kind": "switch",
+      "name": "Wipers (not simulated yet)",
+      "variable": "cab.own.wiper",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
+    },
+    {
+      "part": "switch_washer",
+      "kind": "switch",
+      "name": "Water for the wipers (not simulated yet)",
+      "variable": "cab.own.washer",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
+    },
+    {
+      "part": "switch_heat_cab",
+      "kind": "switch",
+      "name": "Heating of the cab (not simulated yet)",
+      "variable": "cab.own.heat_cab",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
+    },
+    {
+      "part": "switch_fan",
+      "kind": "switch",
+      "name": "Fan (not simulated yet)",
+      "variable": "cab.own.fan",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
+    },
+    {
+      "part": "switch_coolers",
+      "kind": "switch",
+      "name": "Fans of the cooler (not simulated yet)",
+      "variable": "cab.own.coolers",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
+    },
+    {
+      "part": "switch_fuel_pump",
+      "kind": "switch",
+      "name": "Fuel pump (not simulated yet)",
+      "variable": "cab.own.fuel_pump",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
+    },
+    {
+      "part": "switch_heating",
+      "kind": "switch",
+      "name": "Power for heating the coaches (not simulated yet)",
+      "variable": "cab.own.heating",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
+    },
+    {
+      "part": "switch_compressor",
+      "kind": "switch",
+      "name": "Air compressor (not simulated yet)",
+      "variable": "cab.own.compressor",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
+    },
+    {
+      "part": "switch_sand_rail",
+      "kind": "switch",
+      "name": "Protection against wheel slip (not simulated yet)",
+      "variable": "cab.own.sand_rail",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
+    },
+    {
+      "part": "switch_heater_10",
+      "kind": "switch",
+      "name": "Fan (not simulated yet)",
+      "variable": "cab.own.heater_10",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, 60], [1, -60]]}
+    },
+    {
+      "part": "switch_heater_19",
+      "kind": "switch",
+      "name": "Air to the feet (not simulated yet)",
+      "variable": "cab.own.heater_19",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, 60], [1, -60]]}
+    },
+    {
+      "part": "switch_heater_28",
+      "kind": "switch",
+      "name": "Air to the windscreen (not simulated yet)",
+      "variable": "cab.own.heater_28",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, 60], [1, -60]]}
+    },
+    {
+      "part": "switch_heater_37",
+      "kind": "switch",
+      "name": "Warm air (not simulated yet)",
+      "variable": "cab.own.heater_37",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, 60], [1, -60]]}
+    },
+    {
+      "part": "switch_heater_46",
+      "kind": "switch",
+      "name": "Cold air (not simulated yet)",
+      "variable": "cab.own.heater_46",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, 60], [1, -60]]}
+    },
+    {
+      "part": "switch_pzb",
+      "kind": "switch",
+      "name": "Train protection (PZB): in use or cut out (not simulated yet)",
+      "variable": "cab.own.pzb",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, 90], [1, 0]]}
+    },
+    {
+      "part": "switch_sifa",
+      "kind": "switch",
+      "name": "Vigilance device (Sifa): in use or cut out (not simulated yet)",
+      "variable": "cab.own.sifa",
+      "positions": [0, 1],
+      "turn": {"axis": "z", "points": [[0, 90], [1, 0]]}
+    }
+  ],
+  "gauges": [
+    {"part": "needle_speed", "value": "loco.speed_kmh", "turn": {"axis": "y", "points": [[0, 0], [160, 270]]}},
+    {
+      "part": "needle_force",
+      "value": "max(loco.traction_force, loco.dynamic_brake_force) / 1000",
+      "turn": {"axis": "y", "points": [[0, 0], [200, 270]]}
+    },
+    {"part": "needle_pipe", "value": "loco.brake.pipe_pressure", "turn": {"axis": "y", "points": [[0, 0], [10, 270]]}},
+    {"part": "needle_cylinder", "value": "loco.brake.cylinder_pressure", "turn": {"axis": "y", "points": [[0, 0], [10, 270]]}}
+  ],
+  "lamps": [{"part": "lamp_parking", "on": "cab.parking_brake", "colour": "#ff3020"}],
+  "screens": [
+    {
+      "part": "screen_timetable",
+      "id": "timetable",
+      "size": [640, 480],
+      "pages": {
+        "main": {
+          "elements": [
+            {"type": "box", "at": [0, 0], "size": [640, 480], "colour": "#d8dedf"},
+            {"type": "box", "at": [0, 0], "size": [640, 56], "colour": "#b9c3c6"},
+            {"type": "text", "at": [20, 38], "text": "Timetable", "size": 28, "colour": "#14191c"},
+            {"type": "text", "at": [620, 38], "text": "{world.time_of_day:time}", "size": 28, "colour": "#14191c", "align": "right"},
+            {"type": "text", "at": [20, 100], "text": "{train.line} {train.destination}", "size": 26, "colour": "#14191c"},
+            {"type": "box", "at": [0, 120], "size": [640, 2], "colour": "#9aa5aa"},
+            {"type": "text", "at": [20, 160], "text": "Next station", "size": 20, "colour": "#566168"},
+            {"type": "text", "at": [20, 200], "text": "{track.station.next.name}", "size": 32, "colour": "#14191c"},
+            {"type": "text", "at": [20, 246], "text": "Distance", "size": 20, "colour": "#566168"},
+            {
+              "type": "text",
+              "at": [620, 246],
+              "text": "{track.station.next.distance / 1000:0.0} km",
+              "size": 28,
+              "colour": "#14191c",
+              "align": "right"
+            },
+            {"type": "box", "at": [0, 266], "size": [640, 2], "colour": "#9aa5aa"},
+            {"type": "text", "at": [20, 310], "text": "Next stop: {track.stop.name}", "size": 24, "colour": "#1f5fa8"},
+            {"type": "text", "at": [20, 350], "text": "Distance to stop", "size": 20, "colour": "#566168"},
+            {"type": "text", "at": [620, 350], "text": "{track.stop.distance / 1000:0.0} km", "size": 26, "colour": "#1f5fa8", "align": "right"},
+            {"type": "box", "at": [0, 372], "size": [640, 2], "colour": "#9aa5aa"},
+            {"type": "text", "at": [20, 405], "text": "Gradient", "size": 18, "colour": "#566168"},
+            {"type": "text", "at": [20, 442], "text": "{track.gradient_permille:+0.0} ‰", "size": 28, "colour": "#14191c"},
+            {"type": "text", "at": [230, 405], "text": "Mass", "size": 18, "colour": "#566168"},
+            {"type": "text", "at": [230, 442], "text": "{train.mass / 1000:0} t", "size": 28, "colour": "#14191c"},
+            {"type": "text", "at": [440, 405], "text": "Length", "size": 18, "colour": "#566168"},
+            {"type": "text", "at": [440, 442], "text": "{train.length:0} m", "size": 28, "colour": "#14191c"}
+          ]
+        }
+      }
+    }
+  ],
+  "languages": {
+    "de": {
+      "Timetable": "Fahrplan",
+      "Next station": "Nächster Bahnhof",
+      "Distance": "Entfernung",
+      "Distance to stop": "Entfernung zum Halt",
+      "Next stop: {track.stop.name}": "Nächster Halt: {track.stop.name}",
+      "Gradient": "Neigung",
+      "Mass": "Masse",
+      "Length": "Länge"
+    }
+  }
+}

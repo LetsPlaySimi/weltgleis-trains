@@ -226,6 +226,8 @@ def surfaces(folder, shade=None):
     """The surfaces of the cab: pictures that repeat, and the shadows of the whole room."""
     made = {}
     for name, (which, _) in scene.TILED.items():
+        if name not in bpy.data.materials:
+            continue
         if which not in made:
             tone, rough, metal, normal = fine.FINE[which]()
             # Lighter than 1 does not fit into a picture, so all of it is darker and the colour lighter.
@@ -269,7 +271,7 @@ def room(o, folder):
             light.distance = 0.4 if what == "ao" else 30
             textures.bake([o["cab"]], img, "AO", 96)
         else:
-            for name in scene.TILED:
+            for name in (n for n in scene.TILED if n in bpy.data.materials):
                 textures.glow(bpy.data.materials[name], what)
             textures.bake([o["cab"]], img, "EMIT", 1)
         layers[what] = textures.numbers(img)

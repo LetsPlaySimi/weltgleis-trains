@@ -45,3 +45,17 @@ with 157 kN and 140 km/h. The figures of the hydrodynamic brake were not found a
 
 `wb-traffic-red` belongs to the invented railway WB, as for the other vehicles. The division of the colours follows real locomotives; name,
 sign and number are invented.
+
+## The cab
+
+It follows one photo, "Führerstand BR218.jpg" on Wikimedia Commons: the black desk with the handwheel for the power, the brass handle for
+the direction, the leaning panel with the speed and the switches, the display for the timetable, the brake valves on the right and the
+pressures between windscreen and side window. All sizes are estimates, held together by the windows. Nothing was seen of the wall behind
+the driver, the ceiling and the doors from inside; they are likely ones, not the real ones. The real desk has more switches, and what
+each one does was not found out: the signs beside them are assigned by likelihood.
+
+The wheel has 15 notches: 15 is the highest number that the photo shows on its disc. The small black handle on the left is the
+hydrodynamic brake; on the real locomotive the brake valve works it too.
+
+Lights, horn, heating, the diesel engine and the train protection do not exist in the simulation yet. Their switches move, their
+instruments stay at 0 and their lamps stay dark.

@@ -175,7 +175,18 @@ def nose(m):
                 q = (s * x, z)
                 if not any(inside(q, h) or distance(q, h) < 0.03 for h in (plate, *glass)):
                     extra.append(q)
-    m.surface(front, line, "paint", holes=[plate, *glass], isl="front", step=(0.14, 0.30), extra=extra)
+    # The crease is a net of its own, in which its light stays even; above and below it the sheets with their holes
+    a, b = 2.600, 2.725
+    ts = np.array([-1, -0.985, -0.965, -0.94, -0.91, -0.87, -0.80, -0.65, -0.45, -0.22, 0, 0.22, 0.45, 0.65, 0.80, 0.87, 0.91, 0.94, 0.965, 0.985, 1])
+    for lo, hi, holes in ((SOLE, a, [plate]), (b, EAVES, glass)):
+        row = [lo] + [z for z in zs if lo + 0.01 < z < hi - 0.01] + [hi]
+        right = [(corner(z)[0], z) for z in row]
+        # Where they meet both have the same points, or there would be gaps in the round corners.
+        edge = lambda z: [(t * corner(z)[0], z) for t in ts[1:-1]]
+        line = [(-x, z) for x, z in right[::-1]] + (edge(lo) if lo == b else []) + right + (edge(hi)[::-1] if hi == a else [])
+        m.surface(front, line, "paint", holes=holes, isl="front", step=(0.14, 0.30), extra=[q for q in extra if lo + 0.02 < q[1] < hi - 0.02])
+    net = [[(t * corner(z)[0], z) for z in (a, 2.620, 2.635, 2.648, 2.660, 2.672, 2.685, 2.700, b)] for t in ts]
+    m.grid([[front(*q) for q in r] for r in net], "paint", isl="front", normals=np.array([[unit(offset(front, 1.0)(*q) - front(*q)) for q in r] for r in net]))
     # Below the joint the frame goes round the front as one plate.
     low = [LOW, 1.05, 1.25, 1.45, SOLE]
     right = [(corner(z)[0], z) for z in low]
@@ -359,7 +370,7 @@ def frame(m):
     zs = list(np.linspace(LOW, SOLE, 5))
     top = [(-corner(SOLE)[1], SOLE), (corner(SOLE)[1], SOLE)]
     e = [(corner(z)[1], z) for z in zs[:-1]]
-    ys = list(np.linspace(-DROP[0], -DROP[1], 12))
+    ys = [-corner(LOW)[1] - d for d in (0.04, 0.09, 0.15, 0.22, 0.30)] + list(np.linspace(-DROP[0], -DROP[1], 12))
     low = [(y, foot(y)) for y in ys]
     line = [*e[::-1], *[(-y, z) for y, z in low], *low[::-1], *[(-y, z) for y, z in e], top[0], top[1]]
     line = [p for i, p in enumerate(line) if math.dist(p, line[i - 1]) > 1e-3]
@@ -368,7 +379,9 @@ def frame(m):
     extra = [(s * (corner(z)[1] + d), z) for z in zs[1:-1] for s in (-1, 1) for d in (0.05, 0.11, 0.18, 0.26, 0.4, 0.8)]
     m.surface(wall, line, "paint", holes=[*steps, fuel], isl="side", step=(0.9, 0.3), extra=extra)
     # A small lip over the joint
-    for y0, y1 in ((-7.30, -CAB), (-CAB, CAB), (CAB, 7.30)):
+    along = [*np.linspace(-7.36, -6.8, 8), -6.4, -CAB]
+    along += [-y for y in along[::-1]]
+    for y0, y1 in zip(along, along[1:]):
         a, b = wall(y0, SOLE), wall(y1, SOLE)
         m.add([a + V(0.008, 0, -0.006), b + V(0.008, 0, -0.006), b + V(0, 0, 0.006), a + V(0, 0, 0.006)], "paint", isl="side")
     for h in steps:
@@ -433,15 +446,16 @@ def behind(m):
             a.add(p, U, tint=(0.045, 0.045, 0.042))
             m.extend(a, None if s > 0 else MIRROR_X)
     z = BOTTOM + 0.05
+    inner = lambda y: min(side_x(y, LOW), side_x(y, BOTTOM)) - 0.025
     m.add([V(-SIDE + 0.01, -6.0, z), V(-SIDE + 0.01, 6.0, z), V(SIDE - 0.01, 6.0, z), V(SIDE - 0.01, -6.0, z)], "rubber")
     for e in (-1, 1):
         ys = [6.0, *np.linspace(6.25, 7.02, 7), 7.30]
         for a, b in zip(ys, ys[1:]):
-            q = [V(-width(a) + 0.01, e * a, z), V(width(a) - 0.01, e * a, z), V(width(b) - 0.02, e * b, z), V(-width(b) + 0.02, e * b, z)]
+            q = [V(-inner(a), e * a, z), V(inner(a), e * a, z), V(inner(b), e * b, z), V(-inner(b), e * b, z)]
             m.add(q if e < 0 else q[::-1], "rubber")
             # The inside of the apron
             for s in (-1, 1):
-                q = [V(s * (width(a) - 0.01), e * a, foot(a)), V(s * (width(b) - 0.01), e * b, foot(b)), V(s * (width(b) - 0.01), e * b, z), V(s * (width(a) - 0.01), e * a, z)]
+                q = [V(s * inner(a), e * a, foot(a)), V(s * inner(b), e * b, foot(b)), V(s * inner(b), e * b, z), V(s * inner(a), e * a, z)]
                 m.add(q if s * e > 0 else q[::-1], "rubber")
         q = [V(-1.30, e * 7.34, LOW), V(1.30, e * 7.34, LOW), V(1.30, e * 7.34, z), V(-1.30, e * 7.34, z)]
         m.add(q if e > 0 else q[::-1], "rubber")
