@@ -1,0 +1,9 @@
+{
+  "format": 1,
+  "id": "wb-traffic-red",
+  "name": "WB traffic red",
+  "authors": ["Weltgleis"],
+  "license": "CC-BY-SA-4.0",
+  "language": "de",
+  "wear": { "from": 0.2, "to": 0.8 }
+}
