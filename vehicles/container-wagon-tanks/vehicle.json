@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "container-wagon-tanks",
+  "name": "Container wagon Sgns with tank containers",
+  "description": "Wagon for 60 feet of containers, with two tank containers of 20 feet for liquids",
+  "kind": "wagon",
+  "authors": ["Weltgleis"],
+  "license": "CC-BY-SA-4.0",
+  "wear": { "from": 0.3, "to": 0.9 },
+  "shell": "ribbed"
+}

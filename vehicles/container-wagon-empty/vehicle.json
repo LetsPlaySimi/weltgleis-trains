@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "id": "container-wagon-empty",
+  "name": "Container wagon Sgns, empty",
+  "description": "Wagon for 60 feet of containers, without a load",
+  "kind": "wagon",
+  "authors": ["Weltgleis"],
+  "license": "CC-BY-SA-4.0",
+  "wear": { "from": 0.3, "to": 0.9 },
+  "shell": "ribbed"
+}
