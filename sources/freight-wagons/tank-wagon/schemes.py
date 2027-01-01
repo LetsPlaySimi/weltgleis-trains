@@ -122,7 +122,7 @@ def wb_cargo():
 
 def tankoro():
     teal = (0.05, 0.66, 0.66)
-    p = start("#15253f", "#1b2433", "#1b2433")
+    p = start("#1d4484", "#1b2a45", "#1b2a45")
     for side, k in (("left", 1), ("right", -1)):  # a band that leans, and a thin one behind it: the same rings on both sides, so that they meet on top
         p.fill(side, lambda u, v, k=k: 0.62 - np.abs(k * u + 4.55 - 0.45 * (v - MID)), "#0da8a8")
         p.fill(side, lambda u, v, k=k: 0.07 - np.abs(k * u + 3.72 - 0.45 * (v - MID)), "#e9ecec")
@@ -130,7 +130,7 @@ def tankoro():
     for side, u in (("left", 2.28), ("right", -5.38)):
         t = p.view(side)
         drop(t, u, MID - 0.02, 0.78, teal, WHITE)
-        thick(t, "TANKORO", u + 0.69, MID + 0.16, 0.55, WHITE, 0.0)
+        thick(t, "TANKORO", u + 0.69, MID + 0.17, 0.51, WHITE, 0.0)
     return p
 
 
