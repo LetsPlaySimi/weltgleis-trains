@@ -1,0 +1,32 @@
+// [1] https://de.wikipedia.org/wiki/Alstom_Coradia_LINT, LINT 81 and LINT 54 (read 2026-12-31)
+// [2] DB, rescue data sheet of the class 620/622 (05/2013), measured in the side view
+// A value without a number is an estimate.
+{
+  "format": 1,
+  "name": "Class 620 driving car A",
+  "runningGear": {
+    "bogieSpacing": 18.46, // [2]
+    "axleSpacing": 1.9, // [1]
+    "wheelDiameter": 0.77 // [2]
+  },
+  "cabs": "front",
+  "mass": 47000, // [1] gives 138 t for the train. Its distribution to the three cars (47 t, 41 t, 50 t) is an estimate
+  "length": 27.135, // [1] 80.92 m for the train. The middle car is the difference to the train with two cars (54.27 m)
+  "maxSpeed": 38.9, // [1] 140 km/h
+  "rotatingMassFactor": 1.07,
+  "resistance": { "a": 700, "b": 8, "c": 2.2 },
+  "brakeWeight": { "g": 42000, "p": 56000, "r": 68000 },
+  "parkingBrakeForce": 18000,
+  "hasWheelSlideProtection": true,
+  "hasWheelSlipProtection": true,
+  "adhesionUtilisation": 0.5, // [1] one of the two bogies has driven axles
+  "drive": {
+    "needsCatenary": false,
+    "maxTractiveForce": 35000, // 35 kN for each engine
+    "maxPower": 320000, // [1] one engine with 390 kW. At the wheel 82 % of it: the gearbox, the cooler and the auxiliaries use the remaining part
+    "maxDynamicBrakeForce": 22000, // the retarder in the gearbox [1]
+    "maxDynamicBrakePower": 350000,
+    "forceRampRate": 12000,
+    "maxSpeed": 38.9 // [1] 140 km/h
+  }
+}
