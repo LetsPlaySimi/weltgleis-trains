@@ -15,13 +15,14 @@ Every folder in `vehicles/` is one vehicle:
 | `model.glb` | The 3D model with its textures |
 | `vehicle.json` | Name, kind, authors, licence |
 | `physics.json` | Mass, brakes, drive, measures |
+| `sounds.json`, `sounds/` | How it sounds, and real recordings of that (can be left out) |
 | `liveries/<id>/` | One way it is painted: `livery.json`, the textures that it replaces in the model, and pictures from the side |
 
 The game shows a vehicle without a `model.glb` as a coloured box.
 
 `sources/<id>/` has what a model is made from, such as scripts or Blender files. It is not in the archives that players download.
 
-The format, and how to make a model in Blender, is described [in the main repository](https://github.com/LetsPlaySimi/weltgleis/blob/main/docs/train-format.md).
+The format, and how to make a model in Blender, is described [in the main repository](https://github.com/LetsPlaySimi/weltgleis/blob/main/docs/train-format.md). [Sounds](https://github.com/LetsPlaySimi/weltgleis/blob/main/docs/sound.md) have a page of their own.
 How the class 193 was made, from the first photo to the published vehicle, with all that was learned on the way, is in the [modelling guide](docs/modelling-guide.md).
 
 After every change on `main`, a GitHub Action puts vehicles and liveries into archives and uploads them with an index to the release [`trains`](https://github.com/LetsPlaySimi/weltgleis-trains/releases/tag/trains). Do not edit the release by hand: the next change replaces it.
