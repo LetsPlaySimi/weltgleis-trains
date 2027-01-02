@@ -2,8 +2,8 @@
 
 python3 displays.py ../../vehicles/class-620-a/cab.json ../../vehicles/class-620-b/cab.json
 
-No photo shows the displays of this vehicle switched on. Thus their pages are estimates. The simulation has no single engines, no main reservoir,
-no doors and no train protection. Their fields and lamps are there and stay empty or dark; nothing shows a value that does not exist.
+No photo shows the displays of this vehicle switched on. Thus their pages are estimates. The simulation has no single engines
+and no train protection. Their fields and lamps are there and stay empty or dark; nothing shows a value that does not exist.
 """
 import json
 import math
@@ -224,16 +224,18 @@ def controls():
         press("button_stop", "Emergency brake", [to("cab.brake_lever", "2")], 0.006),
         flick("switch_brake_test", "Lamp test", -20, later=False, press=[to("cab.own.lamp_test")], release=[to("cab.own.lamp_test", "0")]),
         switch("switch_screen_light", "Timetable display: bright, dim, off", "screen_light", [0, 1, 2], turn("z", (0, 60), (2, -60)), later=False),
-        # These do nothing yet.
+        # Most of these do nothing yet.
         flick("switch_engine", "Engines: start or stop"), press("button_configuration", "Configuration of the train" + LATER),
         flick("switch_pzb_order", "Train protection: order"), flick("switch_pzb_free", "Train protection: free"), flick("switch_pzb_watchful", "Train protection: acknowledge"),
         flick("switch_microphone", "Microphone"), flick("switch_magnet_brake", "Magnetic track brake"),
         switch("switch_cab_light", "Light in the cab", "cab_light", [0, 1], rock()), switch("switch_gauge_light", "Light of the gauges", "gauge_light", [0, 1, 2], turn("z", (0, 60), (2, -60))),
-        switch("switch_door_side", "Side of the doors: none, right, left", "door_side", [0, 1, -1], turn("z", (-1, 60), (0, 0), (1, -60))),
-        press("button_doors_close", "Close the doors" + LATER), press("button_doors_release", "Release the doors" + LATER), press("button_doors_all", "Open the doors" + LATER), press("button_step", "Steps at the doors" + LATER),
+        switch("switch_door_side", "Side of the doors: none, right, left", "door_side", [0, 1, -1], turn("z", (-1, 60), (0, 0), (1, -60)), later=False),
+        press("button_doors_close", "Close the doors", [to("cab.doors.close")], release=[to("cab.doors.close", "0")]),
+        press("button_doors_release", "Release the doors", [to("cab.doors.release_left", "cab.own.door_side == -1"), to("cab.doors.release_right", "cab.own.door_side == 1")]),
+        press("button_doors_all", "Open all released doors", [to("cab.doors.open")], release=[to("cab.doors.open", "0")]), press("button_step", "Steps at the doors" + LATER),
         switch("switch_headlamps", "Headlamps: dipped or full beam", "headlamps", [0, 1], rock()), switch("switch_heating", "Heating of the cab", "heating", [0, 1], rock()), switch("switch_ventilation", "Fan", "fan", [0, 1], rock()),
         switch("switch_desk_light", "Light of the desk", "desk_light", [0, 1], rock()), switch("switch_temperature", "Temperature of the cab", "temperature", [0, 1, 2, 3], turn("z", (0, 90), (3, -90))),
-        press("button_tunnel", "Passage of a tunnel" + LATER), press("button_wash", "Wash the windscreen" + LATER), switch("switch_wiper", "Wiper: off, I, II, interval", "wiper", [0, 1, 2, 3], turn("z", (0, 0), (1, -45), (2, -90), (3, -315))),
+        press("button_tunnel", "Passage of a tunnel" + LATER), press("button_wash", "Wash the windscreen" + LATER), {"part": "switch_wiper", "kind": "switch", "name": "Wiper: off, I, II, interval", "variable": "cab.wiper", "positions": [0, 2, 3, 1], "turn": turn("z", (0, 0), (1, -315), (2, -45), (3, -90))},
         press("button_fire", "Acknowledge the fire alarm" + LATER), switch("switch_override", "Override of the passengers' emergency brake: on, test, off", "brake_override", [1, 2, 0], turn("z", (0, 0), (1, -90), (2, -180)), 1),
         press("button_override", "Override the passengers' emergency brake now" + LATER),
         switch("switch_car_light", "Light in the cars", "car_light", [0, 1], rock(), 1), switch("switch_signal_lamps", "Lamps at the front: 0, 3, 4, 2", "signal_lamps", [0, 1, 2, 3], turn("z", (0, 0), (1, -50), (2, -95), (3, -310))),
@@ -254,7 +256,8 @@ def controls():
 def lamps():
     """Lamps with a value in the simulation light when it is true. The others light only during the lamp test."""
     amber, white, blue, red, green = "#ffb020", "#f4f4ec", "#3aa0ff", "#ff3020", "#40e070"
-    real = {"sand": "cab.sander", "slip": "loco.wheel_slip", "traction_lock": "loco.traction_lock", "cylinder": "loco.brake.cylinder_pressure > 3.0", "parking": "cab.parking_brake"}
+    real = {"sand": "cab.sander", "slip": "loco.wheel_slip", "traction_lock": "loco.traction_lock", "cylinder": "loco.brake.cylinder_pressure > 3.0", "parking": "cab.parking_brake",
+            "doors_left": "cab.doors.release_left", "doors_right": "cab.doors.release_right"}
     shades = {"sifa": white, "beam": blue, "sand": amber, "doors_left": white, "doors_right": white, "step": amber, "fault": white, "slip": blue, "direction_fault": red, "traction_lock": red,
               "brake_fault": red, "cylinder": amber, "magnet": amber, "brake_test": white, "parking": red,
               "pzb_55": blue, "pzb_70": blue, "pzb_85": blue, "pzb_40": blue, "pzb_60": blue, "pzb_befehl": white, "pzb_500hz": red, "pzb_1000hz": amber}
@@ -267,6 +270,7 @@ def cab():
     # The needles stand at 0 in the model. Their Y points into the panel, so a positive angle is clockwise for the driver.
     gauges = [{"part": "needle_speed", "value": "loco.speed_kmh", "turn": turn("y", (0, 0), (160, 235))}]
     gauges += [{"part": f"needle_{part}", "value": f"loco.brake.{value}", "turn": turn("y", (0, 0), (12, 258))} for part, value in (("cylinder", "cylinder_pressure"), ("cylinder_rear", "cylinder_pressure"), ("pipe", "pipe_pressure"))]
+    gauges.append({"part": "needle_reservoir", "value": "train.main_reservoir_pressure", "turn": turn("y", (0, 0), (12, 258))})
     missing, unknown = sorted(s for s in used if s not in GERMAN and any(ch.isalpha() for ch in s) and "{" not in s and len(s) > 2 and s not in ("bar", "km/h")), set(GERMAN) - used
     if missing or unknown:
         print("Without a translation:", missing, "- not on any screen:", sorted(unknown))

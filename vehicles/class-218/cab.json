@@ -7,14 +7,12 @@
     {"name": "light_cab", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "light_desk", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "light_engine", "min": 0, "max": 1, "start": 0, "whole": true},
-    {"name": "wiper", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "washer", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "heat_cab", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "fan", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "coolers", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "fuel_pump", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "heating", "min": 0, "max": 1, "start": 0, "whole": true},
-    {"name": "compressor", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "sand_rail", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "heater_10", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "heater_19", "min": 0, "max": 1, "start": 0, "whole": true},
@@ -106,9 +104,10 @@
     {
       "part": "button_horn",
       "kind": "button",
-      "name": "Horn (not simulated yet)",
-      "press": [],
-      "slide": {"axis": "z", "points": [[0, 0], [1, -0.004]]}
+      "name": "Horn",
+      "press": [{"set": "cab.horn.low", "to": "1"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.004]]},
+      "release": [{"set": "cab.horn.low", "to": "0"}]
     },
     {
       "part": "button_engine_start",
@@ -223,14 +222,6 @@
       "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
     },
     {
-      "part": "switch_wiper",
-      "kind": "switch",
-      "name": "Wipers (not simulated yet)",
-      "variable": "cab.own.wiper",
-      "positions": [0, 1],
-      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
-    },
-    {
       "part": "switch_washer",
       "kind": "switch",
       "name": "Water for the wipers (not simulated yet)",
@@ -279,18 +270,26 @@
       "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
     },
     {
-      "part": "switch_compressor",
-      "kind": "switch",
-      "name": "Air compressor (not simulated yet)",
-      "variable": "cab.own.compressor",
-      "positions": [0, 1],
-      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
-    },
-    {
       "part": "switch_sand_rail",
       "kind": "switch",
       "name": "Protection against wheel slip (not simulated yet)",
       "variable": "cab.own.sand_rail",
+      "positions": [0, 1],
+      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
+    },
+    {
+      "part": "switch_wiper",
+      "kind": "switch",
+      "name": "Wipers",
+      "variable": "cab.wiper",
+      "positions": [0, 2],
+      "turn": {"axis": "x", "points": [[0, -18], [2, 18]]}
+    },
+    {
+      "part": "switch_compressor",
+      "kind": "switch",
+      "name": "Air compressor",
+      "variable": "cab.compressor",
       "positions": [0, 1],
       "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
     },

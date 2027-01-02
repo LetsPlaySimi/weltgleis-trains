@@ -312,14 +312,14 @@ def controls():
         press("button_parking", "Parking brake: apply or release", [to("cab.parking_brake", "cab.parking_brake ? 0 : 1")]),
         press("button_parking_on", "Apply the parking brake", [to("cab.parking_brake")]), press("button_parking_off", "Release the parking brake", [to("cab.parking_brake", "0")]),
         press("button_emergency", "Emergency brake", [to("cab.brake_lever", "2")], 0.010), press("valve_emergency", "Emergency brake valve", [to("cab.brake_lever", "2")], 0.014),
-        # From here on nothing happens yet.
-        flick("switch_horn", "Horn" + LATER),
+        # From here on most of them do nothing yet.
+        {**flick("switch_horn", "Horn"), "press": [to("cab.horn.low", "cab.own.fuse_horn_low")], "release": [to("cab.horn.low", "0")]},
         switch("switch_lamps", "Headlamps: dipped or full beam", "headlamps", [0, 1], rock()), switch("switch_signal_lamps", "Lamps at the front", "signal_lamps", [0, 1], rock()),
         switch("switch_light", "Light in the cab", "cab_light", [0, 1], rock()),
         switch("switch_engines", "Diesel engines: start (forwards) or stop (backwards)", "engines", [0, 1, -1], rock(-1)),
-        switch("switch_compressor", "Air compressor", "compressor", [0, 1], rock()),
+        {"part": "switch_compressor", "kind": "switch", "name": "Air compressor", "variable": "cab.compressor", "positions": [0, 1], "turn": rock()},
         switch("switch_train_power", "Power for the coaches", "train_power", [0, 1], turn("z", (0, 75), (1, -75))),
-        switch("switch_doors", "Doors of the coaches: left or right", "doors", [0, 1, -1], rock(-1)),
+        {"part": "switch_doors", "kind": "switch", "name": "Release the doors: none, left, right", "variable": "cab.doors.release", "positions": [0, 1, 2], "turn": turn("x", (0, 0), (1, 18), (2, -18))},
         press("button_release", "Release the brake of the locomotive" + LATER), press("button_overcharge", "Equalise the brake pipe" + LATER),
         press("button_pzb_order", "Train protection: order" + LATER), flick("switch_pzb_free", "Train protection: free" + LATER), flick("switch_pzb_watchful", "Train protection: acknowledge" + LATER),
         press("button_call", "Emergency call" + LATER), press("button_override", "Override the passengers' emergency brake" + LATER), press("button_fault", "Acknowledge a fault" + LATER), press("button_fire", "Fire alarm" + LATER),
@@ -344,7 +344,7 @@ def controls():
         c.append(switch(f"switch_engine_{i}", f"Engine {i}: in use or cut out", f"engine_{i}", [0, 1], turn("z", (0, -90), (1, 0)), 1))
     c += [press("button_battery_on", "Battery on" + LATER), press("button_battery_off", "Battery off" + LATER)]
     for part, name in (("light", "Fuse: reading light"), ("horn_high", "Fuse: high horn"), ("horn_low", "Fuse: low horn")):
-        c.append(switch(f"breaker_{part}", name, f"fuse_{part}", [0, 1], turn("x", (0, -35), (1, 0)), 1))
+        c.append(switch(f"breaker_{part}", name, f"fuse_{part}", [0, 1], turn("x", (0, -35), (1, 0)), 1, part != "horn_low"))
     return own, c
 
 

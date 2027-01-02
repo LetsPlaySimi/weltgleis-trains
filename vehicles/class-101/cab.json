@@ -2,16 +2,13 @@
   "format": 1,
   "variables": [
     {"name": "lamp_test"},
-    {"name": "compressor", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "fans", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "pantograph", "min": 0, "max": 1, "start": 0, "whole": true},
-    {"name": "main", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "train_power", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "train_lights", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "headlamps", "min": -1, "max": 2, "start": 0, "whole": true},
     {"name": "instrument_light", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "cab_light", "min": 0, "max": 1, "start": 0, "whole": true},
-    {"name": "doors", "min": -1, "max": 1, "start": 0, "whole": true},
     {"name": "dim_digits", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "dim_dials", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "dim_lamps", "min": 0, "max": 1, "start": 0, "whole": true},
@@ -25,7 +22,6 @@
     {"name": "pressure", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "dim_desk", "min": 0, "max": 4, "start": 0, "whole": true},
     {"name": "dim_cab", "min": 0, "max": 4, "start": 0, "whole": true},
-    {"name": "wipers", "min": 0, "max": 3, "start": 0, "whole": true},
     {"name": "multiple", "min": 0, "max": 3, "start": 1, "whole": true},
     {"name": "door_control", "min": 0, "max": 2, "start": 0, "whole": true},
     {"name": "signal_lamps", "min": 0, "max": 2, "start": 1, "whole": true},
@@ -153,8 +149,8 @@
     {
       "part": "switch_compressor",
       "kind": "switch",
-      "name": "Air compressor (not simulated yet)",
-      "variable": "cab.own.compressor",
+      "name": "Air compressor",
+      "variable": "cab.compressor",
       "positions": [0, 1],
       "turn": {"axis": "x", "points": [[0, -14], [1, 14]]}
     },
@@ -196,8 +192,8 @@
     {
       "part": "switch_main",
       "kind": "switch",
-      "name": "Main switch (not simulated yet)",
-      "variable": "cab.own.main",
+      "name": "Main switch",
+      "variable": "cab.main_switch",
       "positions": [0, 1],
       "turn": {"axis": "x", "points": [[0, -14], [1, 14]]}
     },
@@ -245,10 +241,10 @@
     {
       "part": "switch_doors",
       "kind": "switch",
-      "name": "Release of the doors (not simulated yet)",
-      "variable": "cab.own.doors",
-      "positions": [0, 1, -1],
-      "turn": {"axis": "z", "points": [[-1, 45], [1, -45]]}
+      "name": "Release of the doors: none, left, right",
+      "variable": "cab.doors.release",
+      "positions": [0, 1, 2],
+      "turn": {"axis": "z", "points": [[0, 0], [1, 45], [2, -45]]}
     },
     {
       "part": "button_blue",
@@ -264,7 +260,14 @@
       "press": [],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.002]]}
     },
-    {"part": "switch_horn", "kind": "button", "name": "Horn (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 17]]}},
+    {
+      "part": "switch_horn",
+      "kind": "button",
+      "name": "Horn",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 17]]},
+      "press": [{"set": "cab.horn.low", "to": "1"}],
+      "release": [{"set": "cab.horn.low", "to": "0"}]
+    },
     {
       "part": "switch_dim_digits",
       "kind": "switch",
@@ -295,7 +298,14 @@
       "name": "Vigilance device (Sifa) (not simulated yet)",
       "turn": {"axis": "x", "points": [[0, 0], [1, -3]]}
     },
-    {"part": "pedal_horn", "kind": "button", "name": "Horn (not simulated yet)", "press": [], "slide": {"axis": "z", "points": [[0, 0], [1, -0.008]]}},
+    {
+      "part": "pedal_horn",
+      "kind": "button",
+      "name": "Horn",
+      "press": [{"set": "cab.horn.low", "to": "1"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.008]]},
+      "release": [{"set": "cab.horn.low", "to": "0"}]
+    },
     {
       "part": "switch_afb",
       "kind": "switch",
@@ -379,10 +389,10 @@
     {
       "part": "switch_wipers",
       "kind": "switch",
-      "name": "Wipers (not simulated yet)",
-      "variable": "cab.own.wipers",
+      "name": "Wipers: off, with pauses, 1, 2",
+      "variable": "cab.wiper",
       "positions": [0, 1, 2, 3],
-      "turn": {"axis": "z", "points": [[0, 90.0], [3, -90.0]]}
+      "turn": {"axis": "z", "points": [[0, 90], [3, -90]]}
     },
     {
       "part": "switch_watchful_right",
@@ -555,7 +565,7 @@
     {"part": "needle_cylinder_1", "value": "loco.brake.cylinder_pressure", "turn": {"axis": "y", "points": [[0, -135], [10, 135]]}},
     {"part": "needle_cylinder_2", "value": "loco.brake.cylinder_pressure", "turn": {"axis": "y", "points": [[0, -135], [10, 135]]}},
     {"part": "needle_pipe", "value": "loco.brake.pipe_pressure", "turn": {"axis": "y", "points": [[0, -135], [12, 135]]}},
-    {"part": "needle_reservoir", "value": "0", "turn": {"axis": "y", "points": [[0, -135], [12, 135]]}},
+    {"part": "needle_reservoir", "value": "train.main_reservoir_pressure", "turn": {"axis": "y", "points": [[0, -135], [12, 135]]}},
     {"part": "needle_battery", "value": "0", "turn": {"axis": "y", "points": [[0, -45], [150, 45]]}}
   ],
   "lamps": [
@@ -564,7 +574,7 @@
     {"part": "lamp_doors", "on": "cab.own.lamp_test", "colour": "#ffd040"},
     {"part": "lamp_sifa", "on": "cab.own.lamp_test", "colour": "#fff2d0"},
     {"part": "lamp_ebrake", "on": "cab.own.lamp_test or loco.dynamic_brake_force > 500", "colour": "#ffe8b0"},
-    {"part": "lamp_main", "on": "cab.own.lamp_test", "colour": "#ffe8b0"},
+    {"part": "lamp_main", "on": "cab.own.lamp_test or not cab.main_switch", "colour": "#ffe8b0"},
     {"part": "lamp_alarm", "on": "cab.own.lamp_test", "colour": "#ff4040"},
     {"part": "lamp_55", "on": "cab.own.lamp_test", "colour": "#70b8ff"},
     {"part": "lamp_70", "on": "cab.own.lamp_test", "colour": "#70b8ff"},

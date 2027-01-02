@@ -4,10 +4,8 @@
     {"name": "headlamps", "min": -1, "max": 1, "start": 0, "whole": true},
     {"name": "cab_light", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "pantograph", "min": 0, "max": 1, "start": 0, "whole": true},
-    {"name": "main_switch", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "train_power", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "train_control", "min": 0, "max": 1, "start": 0, "whole": true},
-    {"name": "compressor", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "lzb_in_use", "min": 0, "max": 1, "start": 1, "whole": true},
     {"name": "pzb_in_use", "min": 0, "max": 1, "start": 1, "whole": true},
     {"name": "sifa_in_use", "min": 0, "max": 1, "start": 1, "whole": true},
@@ -105,7 +103,14 @@
       "name": "Release the brake of the locomotive (not simulated yet)",
       "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
     },
-    {"part": "switch_horn", "kind": "button", "name": "Horn (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}},
+    {
+      "part": "switch_horn",
+      "kind": "button",
+      "name": "Horn",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]},
+      "press": [{"set": "cab.horn.low", "to": "cab.own.fuse_horn_low"}],
+      "release": [{"set": "cab.horn.low", "to": "0"}]
+    },
     {
       "part": "switch_lamps",
       "kind": "switch",
@@ -132,11 +137,10 @@
     },
     {
       "part": "switch_main",
-      "kind": "switch",
-      "name": "Main switch (not simulated yet)",
-      "variable": "cab.own.main_switch",
-      "positions": [0, 1],
-      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
+      "kind": "button",
+      "name": "Main switch: off or on",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]},
+      "press": [{"set": "cab.main_switch", "to": "cab.main_switch ? 0 : 1"}]
     },
     {
       "part": "switch_heating",
@@ -157,8 +161,8 @@
     {
       "part": "switch_compressor",
       "kind": "switch",
-      "name": "Air compressor (not simulated yet)",
-      "variable": "cab.own.compressor",
+      "name": "Air compressor",
+      "variable": "cab.compressor",
       "positions": [0, 1],
       "turn": {"axis": "z", "points": [[0, 60], [1, -60]]}
     },
@@ -184,22 +188,23 @@
     {
       "part": "button_doors_left",
       "kind": "button",
-      "name": "Doors on the left (not simulated yet)",
-      "press": [],
+      "name": "Release the doors on the left",
+      "press": [{"set": "cab.doors.release_left", "to": "1"}],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
     },
     {
       "part": "button_doors_close",
       "kind": "button",
-      "name": "Close the doors (not simulated yet)",
-      "press": [],
-      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+      "name": "Close the doors",
+      "press": [{"set": "cab.doors.close", "to": "1"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]},
+      "release": [{"set": "cab.doors.close", "to": "0"}]
     },
     {
       "part": "button_doors_right",
       "kind": "button",
-      "name": "Doors on the right (not simulated yet)",
-      "press": [],
+      "name": "Release the doors on the right",
+      "press": [{"set": "cab.doors.release_right", "to": "1"}],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
     },
     {
@@ -239,12 +244,21 @@
       "slide": {"axis": "z", "points": [[0, -0.08], [1, 0], [2, 0]]},
       "turn": {"axis": "z", "points": [[0, 0], [1, 0], [2, -90]]}
     },
-    {"part": "switch_horn_right", "kind": "button", "name": "Horn (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}},
+    {
+      "part": "switch_horn_right",
+      "kind": "button",
+      "name": "Horn",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]},
+      "press": [{"set": "cab.horn.low", "to": "cab.own.fuse_horn_low"}],
+      "release": [{"set": "cab.horn.low", "to": "0"}]
+    },
     {
       "part": "switch_doors_right",
       "kind": "button",
-      "name": "Close the doors of the train (not simulated yet)",
-      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
+      "name": "Close the doors of the train",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]},
+      "press": [{"set": "cab.doors.close", "to": "1"}],
+      "release": [{"set": "cab.doors.close", "to": "0"}]
     },
     {
       "part": "switch_watchful_right",
@@ -303,12 +317,21 @@
       "press": [],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.006]]}
     },
-    {"part": "switch_horn_left", "kind": "button", "name": "Horn (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}},
+    {
+      "part": "switch_horn_left",
+      "kind": "button",
+      "name": "Horn",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]},
+      "press": [{"set": "cab.horn.low", "to": "cab.own.fuse_horn_low"}],
+      "release": [{"set": "cab.horn.low", "to": "0"}]
+    },
     {
       "part": "switch_doors_left",
       "kind": "button",
-      "name": "Close the doors of the train (not simulated yet)",
-      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
+      "name": "Close the doors of the train",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]},
+      "press": [{"set": "cab.doors.close", "to": "1"}],
+      "release": [{"set": "cab.doors.close", "to": "0"}]
     },
     {
       "part": "switch_watchful_left",
@@ -440,7 +463,7 @@
     {
       "part": "breaker_horn_low",
       "kind": "switch",
-      "name": "Fuse: low horn (not simulated yet)",
+      "name": "Fuse: low horn",
       "variable": "cab.own.fuse_horn_low",
       "positions": [0, 1],
       "turn": {"axis": "x", "points": [[0, -35], [1, 0]]}

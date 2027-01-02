@@ -57,5 +57,5 @@ each one does was not found out: the signs beside them are assigned by likelihoo
 The wheel has 15 notches: 15 is the highest number that the photo shows on its disc. The small black handle on the left is the
 hydrodynamic brake; on the real locomotive the brake valve works it too.
 
-Lights, horn, heating, the diesel engine and the train protection do not exist in the simulation yet. Their switches move, their
+Lights, heating, the diesel engine and the train protection do not exist in the simulation yet. Their switches move, their
 instruments stay at 0 and their lamps stay dark.

@@ -4,7 +4,7 @@ python3 displays.py ../../vehicles/double-deck-driving-trailer/cab.json
 
 The displays are drawn after the photos of cab.py; those of the driving trailer are switched off or hard to read there, so they follow the
 class 146.2, which has the same ones. Traction and electric brake are those of the locomotive at the other end. Fields of systems that the
-simulation does not have (train protection, doors) are there and stay empty; nothing shows a value that does not exist.
+simulation does not have (train protection) are there and stay empty; nothing shows a value that does not exist.
 """
 import json
 import math
@@ -303,15 +303,15 @@ def controls():
         press("button_parking", "Parking brake: apply or release", [to("cab.parking_brake", "cab.parking_brake ? 0 : 1")]),
         press("button_parking_on", "Apply the parking brake", [to("cab.parking_brake")]), press("button_parking_off", "Release the parking brake", [to("cab.parking_brake", "0")]),
         press("valve_emergency", "Emergency brake valve", [to("cab.brake_lever", "2")], 0.014),
-        # From here on nothing happens yet.
-        flick("switch_horn", "Horn" + LATER), flick("switch_release", "Release the brake of the locomotive" + LATER), flick("switch_doors_close", "Close the doors" + LATER),
-        switch("switch_lamps", "Headlamps: dipped or full beam", "headlamps", [0, 1], rock()), switch("switch_wiper", "Wiper", "wiper", [0, 1], rock()), switch("switch_light", "Light in the cab", "cab_light", [0, 1], rock()),
+        # From here on most of them do nothing yet.
+        {**flick("switch_horn", "Horn"), "press": [to("cab.horn.low", "cab.own.fuse_horn")], "release": [to("cab.horn.low", "0")]}, flick("switch_release", "Release the brake of the locomotive" + LATER), {**flick("switch_doors_close", "Close the doors"), "press": [to("cab.doors.close")], "release": [to("cab.doors.close", "0")]},
+        switch("switch_lamps", "Headlamps: dipped or full beam", "headlamps", [0, 1], rock()), {"part": "switch_wiper", "kind": "switch", "name": "Wiper", "variable": "cab.wiper", "positions": [0, 2], "turn": rock(0, 2)}, switch("switch_light", "Light in the cab", "cab_light", [0, 1], rock()),
         switch("switch_reading", "Light for the timetable", "reading_light", [0, 1], turn("x", (0, -14), (1, 14))),
         switch("switch_brightness", "Brightness of the gauges", "gauge_light", [0, 1, 2], turn("z", (0, 60), (2, -60))),
-        switch("switch_door_side", "Doors to be released: none, right, both, left", "door_side", [0, 1, 2, 3], turn("z", (0, 0), (3, -270))),
-        switch("switch_pantograph", "Current collector of the locomotive", "pantograph", [0, 1], rock()), switch("switch_main", "Main switch of the locomotive", "main_switch", [0, 1], rock()),
+        switch("switch_door_side", "Doors to be released: none, right, both, left", "door_side", [0, 1, 2, 3], turn("z", (0, 0), (3, -270)), later=False),
+        switch("switch_pantograph", "Current collector of the locomotive", "pantograph", [0, 1], rock()), {"part": "switch_main", "kind": "switch", "name": "Main switch of the locomotive", "variable": "cab.main_switch", "positions": [0, 1], "turn": rock()},
         press("button_pzb_order", "Train protection: order" + LATER), flick("switch_pzb_free", "Train protection: free" + LATER), flick("switch_pzb_watchful", "Train protection: acknowledge" + LATER),
-        press("button_call", "Emergency call" + LATER), press("button_announce", "Announcement for the passengers" + LATER), press("button_doors_open", "Release the doors" + LATER),
+        press("button_call", "Emergency call" + LATER), press("button_announce", "Announcement for the passengers" + LATER), press("button_doors_open", "Release the doors", [to("cab.doors.release_left", "cab.own.door_side >= 2"), to("cab.doors.release_right", "cab.own.door_side == 1 or cab.own.door_side == 2")]),
         press("button_override", "Override the passengers' emergency brake" + LATER),
     ]
     # First the key goes in, then it is turned, then a direction can be chosen. It waits below the desk until it is needed.
@@ -325,7 +325,7 @@ def controls():
         c.append(switch(f"switch_{part}", name + ": in use or cut out", f"{part}_in_use", [0, 1], turn("z", (0, -90), (1, 0)), 1))
     c += [press("button_battery_on", "Battery on" + LATER), press("button_battery_off", "Battery off" + LATER)]
     for part, name in (("light", "Fuse: reading light"), ("horn", "Fuse: horn")):
-        c.append(switch(f"breaker_{part}", name, f"fuse_{part}", [0, 1], turn("x", (0, -35), (1, 0)), 1))
+        c.append(switch(f"breaker_{part}", name, f"fuse_{part}", [0, 1], turn("x", (0, -35), (1, 0)), 1, part != "horn"))
     return own, c
 
 
