@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 env:
-  TOOL: c1665d48ca59a7419c93c1184cb5c48ff0653b25
+  TOOL: 3da8f3bc544f616dcdd67de0028f0a653b4592fe
 
 jobs:
   check:
