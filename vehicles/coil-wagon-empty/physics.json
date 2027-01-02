@@ -1,0 +1,21 @@
+// [1] Rail Cargo, data sheet "Shimmns B I 4668", 2024 (railcargo.com).
+// [2] https://de.wikipedia.org/wiki/Drehgestell_Bauart_Y_25 (read 2027-01-01).
+// [3] The rules for all freight wagons in sources/freight-wagons/README.md.
+// Everything without a number is an estimate.
+{
+  "format": 1,
+  "name": "Coil wagon Shimmns, empty",
+  "runningGear": {
+    "bogieSpacing": 7.0, // [1]
+    "axleSpacing": 1.8, // [2]
+    "wheelDiameter": 0.92 // [2]
+  },
+  "maxSpeed": 33.3, // 120 km/h empty (SS), estimate after photos of such wagons
+  "mass": 23000, // [1]
+  "length": 12.04, // [1]
+  "rotatingMassFactor": 1.10, // estimate: about 2.5 t for four wheelsets
+  "resistance": { "a": 338, "b": 0, "c": 1.37 }, // estimate [3]: 1.5 per mille; (0.007 + 0.04) V² / 100 per mille
+  "brakeWeight": { "g": 23000, "p": 23000, "r": 23000 }, // estimate [3]: 100 % for 120 km/h (SS)
+  "parkingBrakeForce": 20000, // estimate
+  "hasWheelSlideProtection": false
+}

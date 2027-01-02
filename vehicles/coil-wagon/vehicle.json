@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "coil-wagon",
+  "name": "Coil wagon Shimmns, loaded",
+  "description": "Four-axle wagon for steel coils below a sliding tarpaulin, loaded with 67 t: 90 t",
+  "kind": "wagon",
+  "authors": ["Weltgleis"],
+  "license": "CC-BY-SA-4.0",
+  "wear": { "from": 0.25, "to": 0.9 },
+  "age": { "from": 0.1, "to": 0.4 },
+  "shell": "ribbed"
+}

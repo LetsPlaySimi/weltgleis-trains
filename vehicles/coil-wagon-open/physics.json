@@ -1,0 +1,21 @@
+// [1] Rail Cargo, data sheet "Shimmns B I 4668", 2024 (railcargo.com).
+// [2] https://de.wikipedia.org/wiki/Drehgestell_Bauart_Y_25 (read 2027-01-01).
+// [3] The rules for all freight wagons in sources/freight-wagons/README.md.
+// Everything without a number is an estimate.
+{
+  "format": 1,
+  "name": "Coil wagon Shimmns, open with three coils",
+  "runningGear": {
+    "bogieSpacing": 7.0, // [1]
+    "axleSpacing": 1.8, // [2]
+    "wheelDiameter": 0.92 // [2]
+  },
+  "maxSpeed": 27.8, // 100 km/h loaded (S) [1]
+  "mass": 89500, // 23 t [1] and 66.5 t for three coils of 1.74, 1.88 and 1.74 m, calculated from their size
+  "length": 12.04, // [1]
+  "rotatingMassFactor": 1.03, // estimate: about 2.5 t for four wheelsets
+  "resistance": { "a": 1317, "b": 0, "c": 6.48 }, // estimate [3]: 1.5 per mille; (0.007 + 0.05) V² / 100 per mille
+  "brakeWeight": { "g": 58200, "p": 58200, "r": 58200 }, // estimate [3]: 65 % for 100 km/h (S)
+  "parkingBrakeForce": 20000, // estimate
+  "hasWheelSlideProtection": false
+}

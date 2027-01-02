@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "coil-wagon-open",
+  "name": "Coil wagon Shimmns, open with three coils",
+  "description": "Four-axle wagon for steel coils with its tarpaulin pushed to one end, as it stands at the steelworks, with three coils: 90 t",
+  "kind": "wagon",
+  "authors": ["Weltgleis"],
+  "license": "CC-BY-SA-4.0",
+  "wear": { "from": 0.25, "to": 0.9 },
+  "age": { "from": 0.1, "to": 0.4 },
+  "shell": "ribbed"
+}
