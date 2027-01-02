@@ -37,7 +37,7 @@ At the start the key is out: a click on the lock inserts it, a click on the key 
 
 The surfaces are fine textures that repeat, all of them calculated in `textures.py`; the shadows of the whole room are in the second UV map.
 
-What the simulation does not have yet (train protection, main switch, pantographs, lights, horn, doors, line voltage) has its switches and its fields on the displays, but the switches only move and the fields stay empty. The scale for the electric brake goes to 240 kN, as strong as the brake in `physics.json`; in the photos it ends at 140 kN.
+What the simulation does not have yet (train protection, pantographs, lights, line voltage) has its switches and its fields on the displays, but the switches only move and the fields stay empty. The scale for the electric brake goes to 240 kN, as strong as the brake in `physics.json`; in the photos it ends at 140 kN.
 
 The displays are in English. A livery with `"language": "de"` or `"cs"` has them in German or Czech; more languages belong into `displays.py`.
 

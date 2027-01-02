@@ -11,7 +11,6 @@
     {"name": "fan", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "desk_light", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "temperature", "min": 0, "max": 3, "start": 0, "whole": true},
-    {"name": "wiper", "min": 0, "max": 3, "start": 0, "whole": true},
     {"name": "brake_override", "min": 0, "max": 2, "start": 1, "whole": true},
     {"name": "car_light", "min": 0, "max": 1, "start": 1, "whole": true},
     {"name": "signal_lamps", "min": 0, "max": 3, "start": 0, "whole": true},
@@ -149,7 +148,7 @@
     {
       "part": "switch_door_side",
       "kind": "switch",
-      "name": "Side of the doors: none, right, left (not simulated yet)",
+      "name": "Side of the doors: none, right, left",
       "variable": "cab.own.door_side",
       "positions": [0, 1, -1],
       "turn": {"axis": "z", "points": [[-1, 60], [0, 0], [1, -60]]}
@@ -157,23 +156,25 @@
     {
       "part": "button_doors_close",
       "kind": "button",
-      "name": "Close the doors (not simulated yet)",
-      "press": [],
-      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+      "name": "Close the doors",
+      "press": [{"set": "cab.doors.close", "to": "1"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]},
+      "release": [{"set": "cab.doors.close", "to": "0"}]
     },
     {
       "part": "button_doors_release",
       "kind": "button",
-      "name": "Release the doors (not simulated yet)",
-      "press": [],
+      "name": "Release the doors",
+      "press": [{"set": "cab.doors.release_left", "to": "cab.own.door_side == -1"}, {"set": "cab.doors.release_right", "to": "cab.own.door_side == 1"}],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
     },
     {
       "part": "button_doors_all",
       "kind": "button",
-      "name": "Open the doors (not simulated yet)",
-      "press": [],
-      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
+      "name": "Open all released doors",
+      "press": [{"set": "cab.doors.open", "to": "1"}],
+      "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]},
+      "release": [{"set": "cab.doors.open", "to": "0"}]
     },
     {
       "part": "button_step",
@@ -239,10 +240,10 @@
     {
       "part": "switch_wiper",
       "kind": "switch",
-      "name": "Wiper: off, I, II, interval (not simulated yet)",
-      "variable": "cab.own.wiper",
-      "positions": [0, 1, 2, 3],
-      "turn": {"axis": "z", "points": [[0, 0], [1, -45], [2, -90], [3, -315]]}
+      "name": "Wiper: off, I, II, interval",
+      "variable": "cab.wiper",
+      "positions": [0, 2, 3, 1],
+      "turn": {"axis": "z", "points": [[0, 0], [1, -315], [2, -45], [3, -90]]}
     },
     {
       "part": "button_fire",
@@ -387,14 +388,15 @@
     {"part": "needle_speed", "value": "loco.speed_kmh", "turn": {"axis": "y", "points": [[0, 0], [160, 235]]}},
     {"part": "needle_cylinder", "value": "loco.brake.cylinder_pressure", "turn": {"axis": "y", "points": [[0, 0], [12, 258]]}},
     {"part": "needle_cylinder_rear", "value": "loco.brake.cylinder_pressure", "turn": {"axis": "y", "points": [[0, 0], [12, 258]]}},
-    {"part": "needle_pipe", "value": "loco.brake.pipe_pressure", "turn": {"axis": "y", "points": [[0, 0], [12, 258]]}}
+    {"part": "needle_pipe", "value": "loco.brake.pipe_pressure", "turn": {"axis": "y", "points": [[0, 0], [12, 258]]}},
+    {"part": "needle_reservoir", "value": "train.main_reservoir_pressure", "turn": {"axis": "y", "points": [[0, 0], [12, 258]]}}
   ],
   "lamps": [
     {"part": "lamp_sifa", "on": "cab.own.lamp_test", "colour": "#f4f4ec"},
     {"part": "lamp_beam", "on": "cab.own.lamp_test", "colour": "#3aa0ff"},
     {"part": "lamp_sand", "on": "cab.key == 2 and (cab.sander) or cab.own.lamp_test", "colour": "#ffb020"},
-    {"part": "lamp_doors_left", "on": "cab.own.lamp_test", "colour": "#f4f4ec"},
-    {"part": "lamp_doors_right", "on": "cab.own.lamp_test", "colour": "#f4f4ec"},
+    {"part": "lamp_doors_left", "on": "cab.key == 2 and (cab.doors.release_left) or cab.own.lamp_test", "colour": "#f4f4ec"},
+    {"part": "lamp_doors_right", "on": "cab.key == 2 and (cab.doors.release_right) or cab.own.lamp_test", "colour": "#f4f4ec"},
     {"part": "lamp_step", "on": "cab.own.lamp_test", "colour": "#ffb020"},
     {"part": "lamp_fault", "on": "cab.own.lamp_test", "colour": "#f4f4ec"},
     {"part": "lamp_slip", "on": "cab.key == 2 and (loco.wheel_slip) or cab.own.lamp_test", "colour": "#3aa0ff"},

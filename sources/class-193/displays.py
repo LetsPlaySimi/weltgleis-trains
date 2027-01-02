@@ -3,7 +3,7 @@
 python3 displays.py ../../vehicles/class-193/cab.json
 
 The displays are drawn after photos and screenshots of the real ones. Fields of systems that the simulation does not have (train
-protection, main switch, line voltage) are there and stay empty; nothing shows a value that does not exist.
+protection, line voltage) are there and stay empty; nothing shows a value that does not exist.
 """
 import json
 import math
@@ -292,17 +292,17 @@ def controls():
         {**flick("switch_sand", "Sand"), "press": [to("cab.sander")], "release": [to("cab.sander", "0")]},
         press("button_parking_on", "Apply the parking brake", [to("cab.parking_brake")]), press("button_parking_off", "Release the parking brake", [to("cab.parking_brake", "0")]),
         press("button_emergency", "Emergency brake", [to("cab.brake_lever", "2")], 0.009),
-        # From here on nothing happens yet.
-        flick("switch_release", "Release the brake of the locomotive" + LATER), flick("switch_horn", "Horn" + LATER),
+        # From here on most of them do nothing yet.
+        flick("switch_release", "Release the brake of the locomotive" + LATER), {**flick("switch_horn", "Horn"), "press": [to("cab.horn.low", "cab.own.fuse_horn_low")], "release": [to("cab.horn.low", "0")]},
         switch("switch_lamps", "Headlamps", "headlamps", [0, 1, -1], turn("x", (-1, -18), (1, 18))),
         switch("switch_light", "Light in the cab", "cab_light", [0, 1], turn("x", (0, 0), (1, 18))),
         switch("switch_pantograph", "Pantograph", "pantograph", [0, 1], turn("x", (0, 0), (1, 18))),
-        switch("switch_main", "Main switch", "main_switch", [0, 1], turn("x", (0, 0), (1, 18))),
+        {**flick("switch_main", "Main switch: off or on"), "press": [to("cab.main_switch", "cab.main_switch ? 0 : 1")]},
         switch("switch_heating", "Power for the coaches", "train_power", [0, 1], turn("z", (0, 45), (1, -45))),
         switch("switch_train_control", "Continuous train control", "train_control", [0, 1], turn("z", (0, -90), (1, 0))),
-        switch("switch_compressor", "Air compressor", "compressor", [0, 1], turn("z", (0, 60), (1, -60))),
+        {"part": "switch_compressor", "kind": "switch", "name": "Air compressor", "variable": "cab.compressor", "positions": [0, 1], "turn": turn("z", (0, 60), (1, -60))},
         press("button_pzb_order", "Train protection: order" + LATER), flick("switch_pzb_free", "Train protection: free" + LATER), flick("switch_pzb_watchful", "Train protection: acknowledge" + LATER),
-        press("button_doors_left", "Doors on the left" + LATER), press("button_doors_close", "Close the doors" + LATER), press("button_doors_right", "Doors on the right" + LATER),
+        press("button_doors_left", "Release the doors on the left", [to("cab.doors.release_left")]), press("button_doors_close", "Close the doors", [to("cab.doors.close")], release=[to("cab.doors.close", "0")]), press("button_doors_right", "Release the doors on the right", [to("cab.doors.release_right")]),
         press("button_overcharge", "Equalise the brake pipe" + LATER), press("button_brake_off", "Cut out the driver's brake valve" + LATER),
         press("button_lamp_foot", "Light at the feet" + LATER),
     ]
@@ -311,7 +311,7 @@ def controls():
           {"part": "switch_key", "kind": "switch", "name": "Key: turn, or take out in neutral", "variable": "cab.key", "positions": [0, 1, 2], "slide": turn("z", (0, -0.08), (1, 0), (2, 0)), "turn": turn("z", (0, 0), (1, 0), (2, -90))}]
     # Beside both doors, for looking out of the window. `s` is 1 where the door is on the right of the panel.
     for side, s in (("right", 1), ("left", -1)):
-        c += [flick(f"switch_horn_{side}", "Horn" + LATER), flick(f"switch_doors_{side}", "Close the doors of the train" + LATER),
+        c += [{**flick(f"switch_horn_{side}", "Horn"), "press": [to("cab.horn.low", "cab.own.fuse_horn_low")], "release": [to("cab.horn.low", "0")]}, {**flick(f"switch_doors_{side}", "Close the doors of the train"), "press": [to("cab.doors.close")], "release": [to("cab.doors.close", "0")]},
               flick(f"switch_watchful_{side}", "Train protection: acknowledge" + LATER), press(f"button_order_{side}", "Train protection: order" + LATER),
               press(f"button_forward_{side}", "Forwards", [to("cab.reverser")]), press(f"button_reverse_{side}", "Backwards", [to("cab.reverser", "-1")]),
               {"part": f"lever_shunt_{side}", "kind": "lever", "name": "Traction", "variable": "cab.combined_lever", "positions": [0], "turn": turn("z", (0, -30 * s), (1, 30 * s))},
@@ -325,7 +325,7 @@ def controls():
     c.append(switch("switch_signal_lamps", "Lamps", "signal_lamps", [0, 1, -1], turn("z", (-1, 45), (1, -45))))
     c += [press("button_battery_on", "Battery on" + LATER), press("button_battery_off", "Battery off" + LATER)]
     for part, name in (("light", "Fuse: reading light"), ("horn_high", "Fuse: high horn"), ("horn_low", "Fuse: low horn")):
-        c.append(switch(f"breaker_{part}", name, f"fuse_{part}", [0, 1], turn("x", (0, -35), (1, 0)), 1))
+        c.append(switch(f"breaker_{part}", name, f"fuse_{part}", [0, 1], turn("x", (0, -35), (1, 0)), 1) | ({"name": name} if part == "horn_low" else {}))
     return own, c
 
 

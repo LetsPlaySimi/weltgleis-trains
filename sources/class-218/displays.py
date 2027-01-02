@@ -2,7 +2,7 @@
 
 python3 displays.py ../../vehicles/class-218/cab.json
 
-What the simulation does not have (lights, horn, diesel engine, train protection, heating) has its switches, which only move. Its
+What the simulation does not have (lights, diesel engine, train protection, heating) has its switches, which only move. Its
 instruments stay at 0 and its lamps stay dark: nothing shows a value that does not exist.
 """
 import json
@@ -72,7 +72,7 @@ def controls():
         press("button_sand", "Sand", [to("cab.sander")], release=[to("cab.sander", "0")]),
         press("lock_key", "Key: insert", [to("cab.key", "cab.key == 0 ? 1 : cab.key")], 0),
         {"part": "switch_key", "kind": "switch", "name": "Key: turn, or take out in neutral", "variable": "cab.key", "positions": [0, 1, 2], "slide": turn("z", (0, -0.09), (1, 0), (2, 0)), "turn": turn("z", (0, 0), (1, 0), (2, -90))},
-        press("button_horn", "Horn" + LATER), press("button_engine_start", "Start the engine" + LATER), press("button_engine_stop", "Stop the engine" + LATER),
+        press("button_horn", "Horn", [to("cab.horn.low")], release=[to("cab.horn.low", "0")]), press("button_engine_start", "Start the engine" + LATER), press("button_engine_stop", "Stop the engine" + LATER),
         press("button_lamp_test", "Lamp test" + LATER), press("button_fault", "Acknowledge a fault" + LATER),
         press("button_pzb_watchful", "Train protection: acknowledge" + LATER), press("button_pzb_free", "Train protection: free" + LATER), press("button_pzb_order", "Train protection: order" + LATER),
         press("button_battery_on", "Battery on" + LATER), press("button_battery_off", "Battery off" + LATER),
@@ -80,9 +80,11 @@ def controls():
     ]
     rock = turn("x", (0, -18), (1, 18))
     for part, name in (("lamps_front", "Lamps at the front"), ("lamps_rear", "Lamps at the rear"), ("lamp_top", "Full beam"), ("light_cab", "Light in the cab"), ("light_desk", "Light of the instruments"),
-                       ("light_engine", "Light in the machine room"), ("wiper", "Wipers"), ("washer", "Water for the wipers"), ("heat_cab", "Heating of the cab"), ("fan", "Fan"), ("coolers", "Fans of the cooler"),
-                       ("fuel_pump", "Fuel pump"), ("heating", "Power for heating the coaches"), ("compressor", "Air compressor"), ("sand_rail", "Protection against wheel slip")):
+                       ("light_engine", "Light in the machine room"), ("washer", "Water for the wipers"), ("heat_cab", "Heating of the cab"), ("fan", "Fan"), ("coolers", "Fans of the cooler"),
+                       ("fuel_pump", "Fuel pump"), ("heating", "Power for heating the coaches"), ("sand_rail", "Protection against wheel slip")):
         c.append(switch(f"switch_{part}", name, rock))
+    for part, name, variable, on in (("wiper", "Wipers", "cab.wiper", 2), ("compressor", "Air compressor", "cab.compressor", 1)):
+        c.append({"part": f"switch_{part}", "kind": "switch", "name": name, "variable": variable, "positions": [0, on], "turn": turn("x", (0, -18), (on, 18))})
     for part, name in ((10, "Fan"), (19, "Air to the feet"), (28, "Air to the windscreen"), (37, "Warm air"), (46, "Cold air")):
         c.append(switch(f"switch_heater_{part}", name, turn("z", (0, 60), (1, -60))))
     for part, name in (("pzb", "Train protection (PZB): in use or cut out"), ("sifa", "Vigilance device (Sifa): in use or cut out")):

@@ -53,7 +53,7 @@ The kind of the sign, its colour and the size of the lit field are from one smal
 
 It follows two photos through its glass door (see `measures.py`). The place of the camera was calculated from the windscreen, so the instruments and levers stand right to about 5 cm. The photos do not show everything clearly, so these are estimates: what most of the small switches are for, the scales of the small gauges, the seats, and the wall behind the driver.
 
-Two levers share `cab.combined_lever`: the one next to the direction pulls, the one at the right is the electric brake of the locomotive. The needles for the battery and the main reservoir rest at zero, because the simulation has neither. Lamps and switches of systems that do not exist yet (PZB, LZB, Sifa, doors, horn, lights) move, but do nothing; their names say so in the game.
+Two levers share `cab.combined_lever`: the one next to the direction pulls, the one at the right is the electric brake of the locomotive. The needle for the battery rests at zero, because the simulation has none. Lamps and switches of systems that do not exist yet (PZB, LZB, Sifa, lights) move, but do nothing; their names say so in the game.
 
 ## Weight
 

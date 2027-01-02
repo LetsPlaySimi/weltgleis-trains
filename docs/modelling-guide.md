@@ -66,7 +66,7 @@ vehicle. That is in the game now and works for every new vehicle.
 Decisions of the maintainer that will hold for the next vehicles too, unless they say otherwise:
 
 - The exterior first, then the cab, then liveries.
-- What the simulation does not have (train protection, main switch, pantographs, lights, horn, doors) has its switches and its empty
+- What the simulation does not have (train protection, pantographs, lights) has its switches and its empty
   fields. **Do not fake values.**
 - Screens are in English, and a livery can choose another language with `"language": "de"`.
 
