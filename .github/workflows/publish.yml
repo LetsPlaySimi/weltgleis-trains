@@ -12,7 +12,7 @@ concurrency:
   group: publish
 
 env:
-  TOOL: b4417839f5e6133b1bd439098605aa9bc93acff3
+  TOOL: e91d9912d2664a09ffb9b43b29aa650835d9376d
   RELEASE: trains
 
 jobs:
