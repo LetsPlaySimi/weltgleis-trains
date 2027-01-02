@@ -2,7 +2,6 @@
 import importlib.util
 import os
 import numpy as np
-import inner
 import wagon
 import writing
 from writing import BLACK, WHITE
@@ -27,7 +26,6 @@ def capacity(v, u, z, text, colour=WHITE, s=0.20):
 def start(body, keeper, eleven, place, ink=WHITE):
     from liveries import Paint
     p = Paint(wagon.LAYOUT, body)
-    inner.paint(p)
     for side in SIDES:
         v = p.view(side)
         # The left flap [1]

@@ -53,19 +53,14 @@ def unroll(line, zero):
 
 side_way = unroll([(1.47, 0.60), *FLAP, *BODY], 1.5)
 end_way = unroll([(LOWER, 0.60), (5.10, 2.43), (5.75, 3.67), (5.48, 4.0)], 1.0)
-in_way = unroll(INNER, 2.0)
+in_way = unroll(INNER, 1.0)
 SIDE = lambda s, way: lambda p: np.stack([s * p[:, 1], way(p[:, 2])], 1)
 END = lambda s, way: lambda p: np.stack([s * p[:, 0], way(p[:, 2])], 1)
 LAYOUT = Layout(4096)
 for i, (n, s) in enumerate((("left", 1), ("right", -1))):
     LAYOUT.add(n, 8, 8 + 980 * i, 11.60, 3.62, 270, -5.80, 4.35, SIDE(s, side_way))
-    LAYOUT.add("in_" + n, 8, 1972 + 400 * i, 11.40, 3.55, 110, -5.70, 4.36, SIDE(s, in_way))
 for i, (n, s) in enumerate((("front", 1), ("rear", -1))):
     LAYOUT.add(n, 3160, 8 + 1034 * i, 3.14, 3.55, 290, -1.57, 4.30, END(s, end_way))
-    LAYOUT.add("in_" + n, 1290 + 360 * i, 1972, 3.14, 3.45, 110, -1.57, 4.36, END(-s, in_way))
-    LAYOUT.add("part_" + n, 1290 + 360 * i, 2372, 3.14, 3.45, 110, -1.57, 4.36, END(s, in_way))
-LAYOUT.add("saddle", 2020, 2068, 10.2, 4.4, 110, -5.1, 2.20, lambda p: np.stack([p[:, 1], p[:, 0] * 1.49], 1))
-INSIDE = [n for n in LAYOUT.regions if n.startswith(("in_", "part_")) or n == "saddle"]
 
 
 # ---- A quarter of the wagon, x > 0 and y > 0. What is at its edges is mirrored and turned.
@@ -74,6 +69,14 @@ def put(m, pts, out, mat=P, isl=None, tint=None):
     """A flat face that looks towards `out`."""
     pts = np.array(pts, float)
     m.add(pts if newell(pts) @ np.array(out, float) > 0 else pts[::-1], mat, isl=isl, tint=tint)
+
+
+def steel(m, pts, out, along=1, way=lambda p: in_way(p[2])):
+    """A face inside the hopper. It is in the picture of the load, see heaps.py: `along` is the axis that runs to the right there."""
+    pts = np.array(pts, float)
+    if newell(pts) @ np.array(out, float) < 0:
+        pts = pts[::-1]
+    m.add(pts, "load", uv=[heaps.on_steel(p[along], way(p)) for p in pts])
 
 
 def profile_y(m, poly, y, t, mat=P, isl=None, tint=None):
@@ -101,21 +104,21 @@ def hopper(m):
     put(m, [(0, e, 4), (i, e, 4), (top, edge(4.0), 4), (0, edge(4.0), 4)], (0, 0, 1), isl="rear*")
     for (x0, z0), (x1, z1) in zip(INNER, INNER[1:]):
         y0, y1 = inner_end(z0 + 0.002 * (z0 == 2.43)), inner_end(z1)
-        put(m, [(x0, 0, z0), (x0, y0, z0), (x1, y1, z1), (x1, 0, z1)], (z0 - z1, 0, x1 - x0), isl="in_left")
+        steel(m, [(x0, 0, z0), (x0, y0, z0), (x1, y1, z1), (x1, 0, z1)], (z0 - z1, 0, x1 - x0))
         if z0 > 2.4:
-            put(m, [(0, y0, z0), (x0, y0, z0), (x1, y1, z1), (0, y1, z1)], (0, -1, 0), isl="in_rear")
+            steel(m, [(0, y0, z0), (x0, y0, z0), (x1, y1, z1), (0, y1, z1)], (0, -1, 0), 0)
     low = [(0.09, 2.43), FOOT, (1.46, 1.00), (1.46, 2.30), (1.27, 2.43)]
-    put(m, [(x, LOWER - 0.04, z) for x, z in low], (0, -1, 0), isl="in_rear")
+    steel(m, [(x, LOWER - 0.04, z) for x, z in low], (0, -1, 0), 0)
     # The saddle with a strip to the edge of the flap, from above and from below
     line = [(0, RIDGE), FOOT, (1.46, 1.00)]
     for (x0, z0), (x1, z1) in zip(line, line[1:]):
-        put(m, [(x0, 0, z0), (x1, 0, z1), (x1, LOWER, z1), (x0, LOWER, z0)], (0, 0, 1), isl="saddle")
+        steel(m, [(x0, 0, z0), (x1, 0, z1), (x1, LOWER, z1), (x0, LOWER, z0)], (0, 0, 1), way=lambda p: 1.0 + max(FOOT[0] - p[0], 0) * 1.49)
         put(m, [(x0, 0, z0 - 0.02), (x1, 0, z1 - 0.02), (x1, LOWER, z1 - 0.02), (x0, LOWER, z0 - 0.02)], (0, 0, -1), U, tint=GREY)
     # The saddle and the wall across
     w, z0, z1 = CROSS
-    put(m, [(0, w, RIDGE), (FOOT[0], w, FOOT[1]), (1.46, w, 1.0), (1.46, w, 2.30), (1.27, w, 2.43), (inner_width(z0), w, z0), (0, w, z0)], (0, 1, 0), isl="part_rear")
+    steel(m, [(0, w, RIDGE), (FOOT[0], w, FOOT[1]), (1.46, w, 1.0), (1.46, w, 2.30), (1.27, w, 2.43), (inner_width(z0), w, z0), (0, w, z0)], (0, 1, 0), 0)
     for a, ya, b, yb in ((z0, w, 2.877, w * 0.72), (2.877, w * 0.72, z1, 0.012), (z1, 0.012, 3.67, 0.012), (3.67, 0.012, 4.0, 0.012)):
-        put(m, [(0, ya, a), (inner_width(a), ya, a), (inner_width(b), yb, b), (0, yb, b)], (0, 1, 0.3), isl="part_rear")
+        steel(m, [(0, ya, a), (inner_width(a), ya, a), (inner_width(b), yb, b), (0, yb, b)], (0, 1, 0.3), 0)
     m.box((0, 0, 3.94), (i, 0.035, 4.0), P, isl="left*", skip="-x-y+x")
 
 
@@ -193,9 +196,9 @@ def mechanism(m):
 
 
 def copy(m, one, matrix, names):
-    """A mirrored or turned copy, whose faces belong to the other sides."""
+    """A mirrored or turned copy, whose faces belong to the other sides. The steel inside gets another piece of its picture."""
     other = Mesh().extend(one, matrix)
-    other.faces = [(*f[:3], f[3] and re.sub("|".join(names), lambda k: names[k[0]], f[3]), *f[4:]) for f in other.faces]
+    other.faces = [(*f[:3], f[3] and re.sub("|".join(names), lambda k: names[k[0]], f[3]), f[4], f[5] and [(u + 0.37, v) for u, v in f[5]]) for f in other.faces]
     m.extend(other)
 
 
@@ -304,7 +307,7 @@ def coal(m):
 
 
 def relief():
-    """Joints between the sheets, and the welds inside."""
+    """Joints between the sheets."""
     r = Relief(LAYOUT)
     for side in ("left", "right"):
         low, high = side_way(2.44), side_way(3.99)
@@ -314,18 +317,13 @@ def relief():
             for z in (1.02, 1.86):
                 r.line(side, (a, z), (b, z), 0.009, 0.0014)
             r.line(side, ((a + b) / 2, 0.85), ((a + b) / 2, 2.24), 0.009, 0.0014)
-        for z in (2.44, 3.67):
-            r.line("in_" + side, (-5.7, in_way(z)), (5.7, in_way(z)), 0.02, 0.003)
     for end in ("front", "rear"):
         r.line(end, (0.0, end_way(2.46)), (0.0, end_way(3.98)), 0.010, 0.0020)
-    for s in (-1, 1):  # the angle on the ridge
-        r.line("saddle", (-5.0, s * 0.10), (5.0, s * 0.10), 0.02, 0.004)
     return r
 
 
 import heaps  # noqa: E402 - needs the shape of the hopper
 from heaps import load  # noqa: E402, F401
-from inner import finish  # noqa: E402, F401
 MODELS = {"hopper-wagon": ore, "hopper-wagon-empty": empty, "hopper-wagon-coal": coal}
 VEHICLES = list(MODELS)
 from colours import LIVERIES  # noqa: E402

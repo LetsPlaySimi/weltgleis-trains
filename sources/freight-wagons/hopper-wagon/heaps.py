@@ -1,16 +1,22 @@
-"""What is in the wagon: heaps with the cones that loading leaves, and a picture of their lumps that repeats.
+"""What is in the wagon: heaps with the cones that loading leaves, and the steel of the hopper.
+
+Both share one picture, which repeats along the wagon: the lumps of the heap below, and above the steel from the lowest place to the edge.
+The steel is not in `paint`, because the game puts varnish on that.
 
 Bulk densities are estimates: iron ore in pieces 2.4 t/m3, hard coal 0.85 t/m3. The ore has the volume of 66 t, so that the wagon weighs
 90 t; it ends far below the edge. The coal weighs what 75 m3 [1] would; the hopper of the model holds 63 m3 up to its edge, so its saddle
 is probably higher or its sheets are thicker than on the real wagon.
 """
 import numpy as np
-from textures import noise
+from textures import clouds, noise
 import wagon
 
 ORE, COAL = 2.4, 0.85
-TILE = 1.6  # metres for one repetition of the picture
+WIDE, HIGH = 3.2, 6.6  # metres on the picture
+STEEL = 0.49  # where the steel begins
 kind = "ore"
+on_heap = lambda x, y: np.stack([y / WIDE, 0.240 + x / HIGH], -1)
+on_steel = lambda along, way: (along / WIDE, STEEL + 0.002 + (way - 1.0) / HIGH)
 # Cones in each half of the wagon: how far from the middle, to the side, how high above the lowest level
 ORE_CONES = [[(1.45, 0.10, 0.86), (3.75, -0.14, 0.98)], [(1.20, -0.12, 0.95), (3.55, 0.08, 0.80)]]
 COAL_CONES = [[(0.95, 0.05, 0.62), (2.55, -0.10, 0.70), (4.25, 0.06, 0.64)], [(1.10, -0.08, 0.68), (2.75, 0.08, 0.60), (4.30, -0.04, 0.70)]]
@@ -59,8 +65,7 @@ def add(m, cones, slope, level, nx, ny):
         P = surface(level[half], c, half, slope, nx, ny)
         if half:
             P = P * (-1, -1, 1)
-        uv = P[..., :2] / TILE
-        m.grid(P, "load", uv=uv)
+        m.grid(P, "load", uv=on_heap(P[..., 0], P[..., 1]))
 
 
 def ore(m):
@@ -112,8 +117,8 @@ def load():
     """Colour (linear), roughness and normal map of the material `load`, rows from the bottom."""
     size = 1024
     coal = kind == "coal"
-    # Lumps for one repetition of 1.6 m, and how high they are in metres
-    sizes = ((20, 0.050), (44, 0.024), (100, 0.011)) if coal else ((26, 0.034), (56, 0.019), (120, 0.009))
+    # Lumps for 3.2 m, and how high they are in metres
+    sizes = ((40, 0.050), (88, 0.024), (190, 0.011)) if coal else ((52, 0.034), (112, 0.019), (210, 0.009))
     h, tone = np.full((size, size), -1.0), np.zeros((size, size))
     for k, (n, high) in enumerate(sizes):
         a, name = lumps(n, size, 11 * k + coal)
@@ -129,7 +134,29 @@ def load():
         red, grey = np.array([0.130, 0.040, 0.022]), np.array([0.085, 0.048, 0.038])
         colour = (red + (grey - red) * np.clip(tone * 2 - 1, 0, 1)[..., None]) * (0.55 + 0.75 * tone[..., None]) * (0.40 + 0.60 * deep[..., None])
         rough = 0.92 - 0.12 * tone
-    gy, gx = [(np.roll(h, -1, a) - np.roll(h, 1, a)) / 2 * size / TILE for a in (0, 1)]
+    gy, gx = [(np.roll(h, -1, a) - np.roll(h, 1, a)) / 2 * size / WIDE for a in (0, 1)]
     n = np.stack([-gx, -gy, np.ones_like(h)], 2)
     n /= np.linalg.norm(n, axis=2, keepdims=True)
-    return colour, rough, n * 0.5 + 0.5
+    heap = round(STEEL * 2 * size)
+    iron, dull, flat = steel(size, 2 * size - heap)
+    return np.concatenate([colour[:heap], iron]), np.concatenate([rough[:heap], dull]), np.concatenate([n[:heap] * 0.5 + 0.5, flat])
+
+
+def steel(w, h):
+    """Rust, and bright streaks where the load slides over it. Dark at the bottom, where little light comes in."""
+    u, v = np.meshgrid((np.arange(w) + 0.5) / w * WIDE, (np.arange(h) + 0.5) / h * (1 - STEEL) * HIGH)
+
+    def field(a, b, scale, seed):  # goes over into itself at the end of the picture
+        at = lambda u: clouds(np.stack([u * a, v * b, np.zeros_like(u)], -1), scale, seed)
+        k = np.clip((u - WIDE + 0.5) / 0.5, 0, 1)
+        return at(u) * (1 - k) + at(u - WIDE) * k
+    spots, fine, streaks, wide = field(1, 1, 3.5, 1), field(1, 1, 30.0, 2), field(9, 0.8, 1.0, 3), field(1, 0.7, 1.1, 5)
+    worn = np.clip(0.62 - 0.13 * v, 0.2, 0.6)  # the load slides most below
+    bare = np.clip((streaks * 0.65 + wide * 0.55 - 0.90 + worn * 0.62) * 2.0, 0, 1) * 0.8
+    rust, dark, bright = np.array([0.175, 0.074, 0.036]), np.array([0.070, 0.036, 0.023]), np.array([0.30, 0.28, 0.26])
+    c = rust + (dark - rust) * np.clip((spots - 0.32) * 2.2, 0, 1)[..., None]
+    c = (c + (bright - c) * bare[..., None]) * (0.72 + 0.56 * fine[..., None]) * (0.42 + 0.58 * np.clip(v / 2.6, 0, 1))[..., None]
+    flat = np.zeros((h, w, 3)) + (0.5, 0.5, 1.0)
+    flat[..., 0] += (fine - 0.5) * 0.08
+    flat[..., 1] += (spots - 0.5) * 0.06
+    return c, 0.90 - 0.36 * bare, flat

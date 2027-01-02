@@ -129,8 +129,6 @@ def paint(wagon, o, folder):
     p = textures.numbers(img)[..., :3] - 20
     rough = 0.36 + 0.14 * textures.clouds(p, 2.5, 5) + 0.05 * np.clip((1.6 - p[..., 2]) / 0.8, 0, 1)
     orm = np.stack([0.25 + 0.75 * ao, rough, np.zeros_like(ao)], 2)
-    if hasattr(wagon, "finish"):
-        orm = wagon.finish(orm)
     textures.connect(m, textures.picture("paint", np.ones((256, 256, 3), np.float32) * textures.srgb(PLAIN), folder, True), textures.picture("paint_orm", orm, folder, kind="JPEG"),
                      textures.picture("paint_normal", wagon.relief().picture(), folder, kind="JPEG"))
 
