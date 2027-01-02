@@ -60,9 +60,9 @@ Where the simulation is simpler than the locomotive:
 - The key of the driver's brake valve is the key that the cab is started with. In reality the lever for the direction is taken out as well.
 - The lever at the slanted walls sets the traction directly; its place "SB" for emergency braking does nothing.
 
-There is nothing yet for train protection, main switch, pantograph, lights, doors, horn, main air reservoir, battery and line voltage. Their
+There is nothing yet for train protection, pantograph, lights, battery and line voltage. Their
 switches move, are named "(not simulated yet)", their fields stay empty and their needles at zero. The lamps shine only for the electric
-brake and while they are tested with "Prüftaster Lampen".
+brake, for the main switch when it is off, and while they are tested with "Prüftaster Lampen".
 
 ## The liveries
 

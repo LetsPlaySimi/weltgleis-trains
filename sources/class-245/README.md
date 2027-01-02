@@ -57,8 +57,8 @@ Estimates:
   the coaches, the key, and the yellow, white and red buttons beside the main display are assigned by likelihood
 - the page of the displays about the engines
 
-What the simulation does not have yet (single engines, fuel, train protection, lights, horn, doors, air conditioner) has its switches and its
-fields on the displays, but the switches only move and the fields stay empty.
+What the simulation does not have yet (single engines, fuel, train protection, lights, air conditioner) has its switches and its
+fields on the displays, but the switches only move and the fields stay empty. That the doors on the left belong to the switch leaning forwards is an estimate.
 
 In the real locomotive the levers for traction and brake spring back to a middle position and raise or lower a value. Here their place is the
 value, as everywhere in the game, so the signs beside them show wedges instead of `+`, `const` and `-`.

@@ -68,7 +68,7 @@ Estimates:
 - what the small lever at the right, the white switch and the button in the white ring do
 - the pages of the displays: those of this trailer are off in the photo
 
-The real pressure gauge has a second, red needle for the main reservoir. The simulation does not have that pressure, so it is left out.
+The real pressure gauge has a second, red needle for the main reservoir. It was left out, because the simulation did not have that pressure when the model was made.
 Traction and electric brake have a lever each, but one value in the game: whoever moves one takes the other back to 0.
 
 ## Liveries

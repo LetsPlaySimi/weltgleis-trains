@@ -5,9 +5,7 @@
     {"name": "signal_lamps", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "cab_light", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "engines", "min": -1, "max": 1, "start": 0, "whole": true},
-    {"name": "compressor", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "train_power", "min": 0, "max": 1, "start": 0, "whole": true},
-    {"name": "doors", "min": -1, "max": 1, "start": 0, "whole": true},
     {"name": "lzb_in_use", "min": 0, "max": 1, "start": 1, "whole": true},
     {"name": "pzb_in_use", "min": 0, "max": 1, "start": 1, "whole": true},
     {"name": "sifa_in_use", "min": 0, "max": 1, "start": 1, "whole": true},
@@ -116,7 +114,14 @@
       "press": [{"set": "cab.brake_lever", "to": "2"}],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.014]]}
     },
-    {"part": "switch_horn", "kind": "button", "name": "Horn (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 20]]}},
+    {
+      "part": "switch_horn",
+      "kind": "button",
+      "name": "Horn",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 20]]},
+      "press": [{"set": "cab.horn.low", "to": "cab.own.fuse_horn_low"}],
+      "release": [{"set": "cab.horn.low", "to": "0"}]
+    },
     {
       "part": "switch_lamps",
       "kind": "switch",
@@ -152,8 +157,8 @@
     {
       "part": "switch_compressor",
       "kind": "switch",
-      "name": "Air compressor (not simulated yet)",
-      "variable": "cab.own.compressor",
+      "name": "Air compressor",
+      "variable": "cab.compressor",
       "positions": [0, 1],
       "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
     },
@@ -168,10 +173,10 @@
     {
       "part": "switch_doors",
       "kind": "switch",
-      "name": "Doors of the coaches: left or right (not simulated yet)",
-      "variable": "cab.own.doors",
-      "positions": [0, 1, -1],
-      "turn": {"axis": "x", "points": [[-1, -18], [1, 18]]}
+      "name": "Release the doors: none, left, right",
+      "variable": "cab.doors.release",
+      "positions": [0, 1, 2],
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18], [2, -18]]}
     },
     {
       "part": "button_release",
@@ -508,7 +513,7 @@
     {
       "part": "breaker_horn_low",
       "kind": "switch",
-      "name": "Fuse: low horn (not simulated yet)",
+      "name": "Fuse: low horn",
       "variable": "cab.own.fuse_horn_low",
       "positions": [0, 1],
       "turn": {"axis": "x", "points": [[0, -35], [1, 0]]}

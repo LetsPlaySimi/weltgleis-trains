@@ -5,7 +5,6 @@
     {"name": "headlamps", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "high_beam", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "tail_lamps", "min": 0, "max": 1, "start": 0, "whole": true},
-    {"name": "wipers", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "instrument_light", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "cab_light", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "reading_light", "min": 0, "max": 1, "start": 0, "whole": true},
@@ -103,8 +102,22 @@
       "slide": {"axis": "z", "points": [[0, -0.08], [1, 0], [2, 0]]},
       "turn": {"axis": "z", "points": [[0, 0], [1, 0], [2, -90]]}
     },
-    {"part": "switch_horn", "kind": "button", "name": "Horn (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 12]]}},
-    {"part": "switch_pillar_horn", "kind": "button", "name": "Horn (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}},
+    {
+      "part": "switch_horn",
+      "kind": "button",
+      "name": "Horn",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 12]]},
+      "press": [{"set": "cab.horn.low", "to": "1"}],
+      "release": [{"set": "cab.horn.low", "to": "0"}]
+    },
+    {
+      "part": "switch_pillar_horn",
+      "kind": "button",
+      "name": "Horn",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]},
+      "press": [{"set": "cab.horn.low", "to": "1"}],
+      "release": [{"set": "cab.horn.low", "to": "0"}]
+    },
     {
       "part": "switch_pzb_order",
       "kind": "button",
@@ -132,20 +145,24 @@
     {
       "part": "switch_doors_left",
       "kind": "button",
-      "name": "Doors on the left (not simulated yet)",
-      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
-    },
-    {
-      "part": "switch_doors_close",
-      "kind": "button",
-      "name": "Close the doors (not simulated yet)",
-      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
+      "name": "Release the doors on the left",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]},
+      "press": [{"set": "cab.doors.release_left", "to": "1"}]
     },
     {
       "part": "switch_doors_right",
       "kind": "button",
-      "name": "Doors on the right (not simulated yet)",
-      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
+      "name": "Release the doors on the right",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]},
+      "press": [{"set": "cab.doors.release_right", "to": "1"}]
+    },
+    {
+      "part": "switch_doors_close",
+      "kind": "button",
+      "name": "Close the doors",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]},
+      "press": [{"set": "cab.doors.close", "to": "1"}],
+      "release": [{"set": "cab.doors.close", "to": "0"}]
     },
     {
       "part": "switch_pantograph",
@@ -156,8 +173,9 @@
     {
       "part": "switch_main",
       "kind": "button",
-      "name": "Main switch of the locomotive (not simulated yet)",
-      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
+      "name": "Main switch of the locomotive: off or on",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 18]]},
+      "press": [{"set": "cab.main_switch", "to": "cab.main_switch ? 0 : 1"}]
     },
     {
       "part": "switch_bridge",
@@ -200,10 +218,10 @@
     {
       "part": "switch_wipers",
       "kind": "switch",
-      "name": "Wipers (not simulated yet)",
-      "variable": "cab.own.wipers",
-      "positions": [0, 1],
-      "turn": {"axis": "x", "points": [[0, -14], [1, 14]]}
+      "name": "Wipers",
+      "variable": "cab.wiper",
+      "positions": [0, 2],
+      "turn": {"axis": "x", "points": [[0, -14], [2, 14]]}
     },
     {
       "part": "switch_instruments",
@@ -350,7 +368,7 @@
       "turn": {"axis": "y", "points": [[-300, -130], [300, 130]]}
     },
     {"part": "needle_pipe", "value": "loco.brake.pipe_pressure", "turn": {"axis": "y", "points": [[0, -130], [12, 130]]}},
-    {"part": "needle_reservoir", "value": "0", "turn": {"axis": "y", "points": [[0, -130], [1, -130]]}},
+    {"part": "needle_reservoir", "value": "train.main_reservoir_pressure", "turn": {"axis": "y", "points": [[0, -130], [12, 130]]}},
     {"part": "needle_cylinder", "value": "loco.brake.cylinder_pressure", "turn": {"axis": "y", "points": [[0, -130], [10, 130]]}},
     {"part": "needle_direct", "value": "cab.direct_brake * 3.8", "turn": {"axis": "y", "points": [[0, -130], [10, 130]]}},
     {"part": "needle_battery", "value": "0", "turn": {"axis": "y", "points": [[0, -60], [1, -60]]}},

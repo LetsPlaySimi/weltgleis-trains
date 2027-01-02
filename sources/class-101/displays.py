@@ -3,7 +3,7 @@
 python3 displays.py ../../vehicles/class-101/cab.json
 
 The displays are laid out after [6] in measures.py. Fields of systems that the simulation does not have (line voltage, currents, train
-protection, main air reservoir) are there and stay empty; nothing shows a value that does not exist.
+protection) are there and stay empty; nothing shows a value that does not exist.
 """
 import json
 import math
@@ -206,20 +206,20 @@ def controls():
         press("lock_key", "Key of the brake valve: insert", [to("cab.key", "cab.key == 0 ? 1 : cab.key")], 0),
         {"part": "switch_key", "kind": "switch", "name": "Key of the brake valve: turn, or take out in neutral", "variable": "cab.key", "positions": [0, 1, 2], "slide": turn("z", (0, -0.10), (1, 0), (2, 0)), "turn": turn("z", (0, 0), (1, 0), (2, -90))},
     ]
-    # From here on nothing happens yet.
+    # From here on most of them do nothing yet.
     two = turn("x", (0, -14), (1, 14))
-    c += [switch("switch_compressor", "Air compressor", [0, 1], two), switch("switch_fans", "Fans", [0, 1], two), press("button_pzb_order", "Train protection: order (Befehl)" + LATER), flick("switch_pzb_free", "Train protection: free (Frei)" + LATER, True),
-          flick("switch_pzb_watchful", "Train protection: acknowledge (Wachsam)" + LATER, True), switch("switch_pantograph", "Pantograph", [0, 1], two), switch("switch_main", "Main switch", [0, 1], two),
+    c += [{"part": "switch_compressor", "kind": "switch", "name": "Air compressor", "variable": "cab.compressor", "positions": [0, 1], "turn": two}, switch("switch_fans", "Fans", [0, 1], two), press("button_pzb_order", "Train protection: order (Befehl)" + LATER), flick("switch_pzb_free", "Train protection: free (Frei)" + LATER, True),
+          flick("switch_pzb_watchful", "Train protection: acknowledge (Wachsam)" + LATER, True), switch("switch_pantograph", "Pantograph", [0, 1], two), {"part": "switch_main", "kind": "switch", "name": "Main switch", "variable": "cab.main_switch", "positions": [0, 1], "turn": two},
           switch("switch_train_power", "Power for the coaches", [0, 1], turn("z", (0, 40), (1, -40))), switch("switch_train_lights", "Lights of the train", [0, 1], two), flick("switch_release", "Release the brake" + LATER, True),
           switch("switch_headlamps", "Headlamps", [0, 1, 2, -1], turn("x", (-1, -20), (2, 20))), switch("switch_instrument_light", "Light of desk and instruments", [0, 1], two), switch("switch_cab_light", "Light in the cab", [0, 1], two),
-          switch("switch_doors", "Release of the doors", [0, 1, -1], turn("z", (-1, 45), (1, -45))), press("button_blue", "Blue button" + LATER), press("button_overcharge", "Equalise the brake pipe" + LATER, depth=0.002),
-          flick("switch_horn", "Horn" + LATER), switch("switch_dim_digits", "Brightness of the digits", [0, 1], turn("x", (0, -7), (1, 7))), switch("switch_dim_dials", "Brightness of the dials", [0, 1], turn("x", (0, -7), (1, 7))),
+          {"part": "switch_doors", "kind": "switch", "name": "Release of the doors: none, left, right", "variable": "cab.doors.release", "positions": [0, 1, 2], "turn": turn("z", (0, 0), (1, 45), (2, -45))}, press("button_blue", "Blue button" + LATER), press("button_overcharge", "Equalise the brake pipe" + LATER, depth=0.002),
+          {**flick("switch_horn", "Horn"), "press": [to("cab.horn.low")], "release": [to("cab.horn.low", "0")]}, switch("switch_dim_digits", "Brightness of the digits", [0, 1], turn("x", (0, -7), (1, 7))), switch("switch_dim_dials", "Brightness of the dials", [0, 1], turn("x", (0, -7), (1, 7))),
           switch("switch_dim_lamps", "Brightness of the lamps", [0, 1], turn("x", (0, -7), (1, 7))),
-          {"part": "pedal_sifa", "kind": "button", "name": "Vigilance device (Sifa)" + LATER, "turn": turn("x", (0, 0), (1, -3))}, press("pedal_horn", "Horn" + LATER, depth=0.008)]
+          {"part": "pedal_sifa", "kind": "button", "name": "Vigilance device (Sifa)" + LATER, "turn": turn("x", (0, 0), (1, -3))}, press("pedal_horn", "Horn", [to("cab.horn.low")], 0.008, release=[to("cab.horn.low", "0")])]
     # Below the desk
     c += [cam("switch_afb", "Automatic drive on and off", 2), cam("switch_window_heating", "Heating of the windscreen", 3), cam("switch_floor_heating", "Heating of the floor", 3), cam("switch_foot_heating", "Heating at the feet", 3), cam("switch_fan", "Fan", 4),
           cam("switch_temperature", "Temperature", 5), cam("switch_climate", "Air conditioning", 4), cam("switch_pressure", "Protection from pressure waves", 2), cam("switch_dim_desk", "Brightness of the desk", 5), cam("switch_dim_cab", "Brightness of the cab", 5),
-          cam("switch_wipers", "Wipers", 4, 60)]
+          {"part": "switch_wipers", "kind": "switch", "name": "Wipers: off, with pauses, 1, 2", "variable": "cab.wiper", "positions": [0, 1, 2, 3], "turn": turn("z", (0, 90), (3, -90))}]
     for side in ("right", "left"):
         c += [flick(f"switch_watchful_{side}", "Train protection: acknowledge (Wachsam)" + LATER, True), press(f"button_free_{side}", "Train protection: free (Frei)" + LATER),
               {"part": f"lever_shunt_{side}", "kind": "lever", "name": "Traction", "variable": "cab.combined_lever", "positions": [0], "turn": turn("z", (0, 28), (1, -28))},
@@ -242,15 +242,15 @@ def gauges():
         # One pressure for both bogies
         *[{"part": f"needle_cylinder_{i}", "value": "loco.brake.cylinder_pressure", "turn": clock_((0, -135), (10, 135))} for i in (1, 2)],
         {"part": "needle_pipe", "value": "loco.brake.pipe_pressure", "turn": clock_((0, -135), (12, 135))},
-        # Neither the main air reservoir nor the battery is simulated: their needles stay at zero.
-        {"part": "needle_reservoir", "value": "0", "turn": clock_((0, -135), (12, 135))}, {"part": "needle_battery", "value": "0", "turn": clock_((0, -45), (150, 45))},
+        # The battery is not simulated: its needle stays at zero.
+        {"part": "needle_reservoir", "value": "train.main_reservoir_pressure", "turn": clock_((0, -135), (12, 135))}, {"part": "needle_battery", "value": "0", "turn": clock_((0, -45), (150, 45))},
     ]
 
 
 def cab():
     own, c = controls()
     screens = [machine(), timetable(), radio()]
-    lamps = [{"part": f"lamp_{name}", "on": "cab.own.lamp_test" + (" or loco.dynamic_brake_force > 500" if name == "ebrake" else ""), "colour": colour} for name, colour in FIELDS.items()]
+    lamps = [{"part": f"lamp_{name}", "on": "cab.own.lamp_test" + ({"ebrake": " or loco.dynamic_brake_force > 500", "main": " or not cab.main_switch"}.get(name, "")), "colour": colour} for name, colour in FIELDS.items()]
     lamps.append({"part": "lamp_parking", "on": "cab.parking_brake or cab.own.lamp_test", "colour": "#ffc020"})
     unknown = set(GERMAN) - used
     if unknown:

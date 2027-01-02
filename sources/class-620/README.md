@@ -91,9 +91,9 @@ These controls operate the train:
 | `switch_sand` | Sand |
 | `switch_brake_test` | Lights all lamps (lamp test) |
 
-The simulation has no doors, no train protection, no lights and no data for each engine. The controls for these systems move, and their names end
-with "(not simulated yet)". The lamps of these systems light only during the lamp test. The red needle on the right gauge shows the main reservoir in the
-real train. It stays at 0, because the simulation has no value for it. Both needles on the left gauge show the same value, because the simulation
+The simulation has no train protection, no lights and no data for each engine. The controls for these systems move, and their names end
+with "(not simulated yet)". The lamps of these systems light only during the lamp test. Those of the doors light while that side is
+released, which is an estimate. Both needles on the left gauge show the same value, because the simulation
 has only one brake cylinder for each vehicle.
 
 ## What is measured and what is not

@@ -2,13 +2,11 @@
   "format": 1,
   "variables": [
     {"name": "headlamps", "min": 0, "max": 1, "start": 0, "whole": true},
-    {"name": "wiper", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "cab_light", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "reading_light", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "gauge_light", "min": 0, "max": 2, "start": 0, "whole": true},
     {"name": "door_side", "min": 0, "max": 3, "start": 0, "whole": true},
     {"name": "pantograph", "min": 0, "max": 1, "start": 0, "whole": true},
-    {"name": "main_switch", "min": 0, "max": 1, "start": 0, "whole": true},
     {"name": "lzb_in_use", "min": 0, "max": 1, "start": 1, "whole": true},
     {"name": "pzb_in_use", "min": 0, "max": 1, "start": 1, "whole": true},
     {"name": "sifa_in_use", "min": 0, "max": 1, "start": 1, "whole": true},
@@ -92,7 +90,14 @@
       "press": [{"set": "cab.brake_lever", "to": "2"}],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.014]]}
     },
-    {"part": "switch_horn", "kind": "button", "name": "Horn (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 20]]}},
+    {
+      "part": "switch_horn",
+      "kind": "button",
+      "name": "Horn",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 20]]},
+      "press": [{"set": "cab.horn.low", "to": "cab.own.fuse_horn"}],
+      "release": [{"set": "cab.horn.low", "to": "0"}]
+    },
     {
       "part": "switch_release",
       "kind": "button",
@@ -102,8 +107,10 @@
     {
       "part": "switch_doors_close",
       "kind": "button",
-      "name": "Close the doors (not simulated yet)",
-      "turn": {"axis": "x", "points": [[0, 0], [1, 20]]}
+      "name": "Close the doors",
+      "turn": {"axis": "x", "points": [[0, 0], [1, 20]]},
+      "press": [{"set": "cab.doors.close", "to": "1"}],
+      "release": [{"set": "cab.doors.close", "to": "0"}]
     },
     {
       "part": "switch_lamps",
@@ -116,10 +123,10 @@
     {
       "part": "switch_wiper",
       "kind": "switch",
-      "name": "Wiper (not simulated yet)",
-      "variable": "cab.own.wiper",
-      "positions": [0, 1],
-      "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
+      "name": "Wiper",
+      "variable": "cab.wiper",
+      "positions": [0, 2],
+      "turn": {"axis": "x", "points": [[0, -18], [2, 18]]}
     },
     {
       "part": "switch_light",
@@ -148,7 +155,7 @@
     {
       "part": "switch_door_side",
       "kind": "switch",
-      "name": "Doors to be released: none, right, both, left (not simulated yet)",
+      "name": "Doors to be released: none, right, both, left",
       "variable": "cab.own.door_side",
       "positions": [0, 1, 2, 3],
       "turn": {"axis": "z", "points": [[0, 0], [3, -270]]}
@@ -164,8 +171,8 @@
     {
       "part": "switch_main",
       "kind": "switch",
-      "name": "Main switch of the locomotive (not simulated yet)",
-      "variable": "cab.own.main_switch",
+      "name": "Main switch of the locomotive",
+      "variable": "cab.main_switch",
       "positions": [0, 1],
       "turn": {"axis": "x", "points": [[0, -18], [1, 18]]}
     },
@@ -210,8 +217,11 @@
     {
       "part": "button_doors_open",
       "kind": "button",
-      "name": "Release the doors (not simulated yet)",
-      "press": [],
+      "name": "Release the doors",
+      "press": [
+        {"set": "cab.doors.release_left", "to": "cab.own.door_side >= 2"},
+        {"set": "cab.doors.release_right", "to": "cab.own.door_side == 1 or cab.own.door_side == 2"}
+      ],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
     },
     {
@@ -316,7 +326,7 @@
     {
       "part": "breaker_horn",
       "kind": "switch",
-      "name": "Fuse: horn (not simulated yet)",
+      "name": "Fuse: horn",
       "variable": "cab.own.fuse_horn",
       "positions": [0, 1],
       "turn": {"axis": "x", "points": [[0, -35], [1, 0]]}

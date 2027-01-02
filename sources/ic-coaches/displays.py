@@ -136,11 +136,11 @@ def needle(part, value, low, top, start=-130):
 
 
 def gauges():
-    """The needles. There is no battery and no main reservoir in the simulation: those two rest at zero."""
+    """The needles. There is no battery in the simulation: that one rests at zero."""
     lie = lambda part, at: {"part": part, "value": "0", "turn": turn("y", (0, at), (1, at))}
     return [needle("needle_speed", "loco.speed_kmh", 0, 250), needle("needle_target", "cab.afb.speed_kmh", 0, 250),
             needle("needle_force", "(train.traction_force - train.dynamic_brake_force) / 1000", -300, 300),
-            needle("needle_pipe", "loco.brake.pipe_pressure", 0, 12), lie("needle_reservoir", -130),
+            needle("needle_pipe", "loco.brake.pipe_pressure", 0, 12), needle("needle_reservoir", "train.main_reservoir_pressure", 0, 12),
             needle("needle_cylinder", "loco.brake.cylinder_pressure", 0, 10), needle("needle_direct", "cab.direct_brake * 3.8", 0, 10), lie("needle_battery", -60),
             {"part": "hand_hour", "value": "world.time_of_day / 3600 % 12", "turn": turn("y", (0, 0), (12, 360))},
             {"part": "hand_minute", "value": "world.time_of_day / 60 % 60", "turn": turn("y", (0, 0), (60, 360))},
@@ -177,14 +177,15 @@ def controls():
         # First the key goes in, then it is turned, then a direction can be chosen. It waits below the desk until it is needed.
         press("lock_key", "Key: insert", [to("cab.key", "cab.key == 0 ? 1 : cab.key")], 0),
         {"part": "switch_key", "kind": "switch", "name": "Key: turn, or take out in neutral", "variable": "cab.key", "positions": [0, 1, 2], "slide": turn("z", (0, -0.08), (1, 0), (2, 0)), "turn": turn("z", (0, 0), (1, 0), (2, -90))},
-        # From here on nothing happens yet.
-        flick("switch_horn", "Horn" + LATER, 12), flick("switch_pillar_horn", "Horn" + LATER),
+        # From here on most of them do nothing yet.
+        {**flick("switch_horn", "Horn", 12), "press": [to("cab.horn.low")], "release": [to("cab.horn.low", "0")]}, {**flick("switch_pillar_horn", "Horn"), "press": [to("cab.horn.low")], "release": [to("cab.horn.low", "0")]},
         flick("switch_pzb_order", "Train protection: order" + LATER), flick("switch_pzb_free", "Train protection: free" + LATER), flick("switch_pzb_watchful", "Train protection: acknowledge" + LATER),
-        flick("switch_doors_left", "Doors on the left" + LATER), flick("switch_doors_close", "Close the doors" + LATER), flick("switch_doors_right", "Doors on the right" + LATER),
-        flick("switch_pantograph", "Pantograph of the locomotive" + LATER), flick("switch_main", "Main switch of the locomotive" + LATER), flick("switch_bridge", "Bridge the emergency brake" + LATER),
+        {**flick("switch_doors_left", "Release the doors on the left"), "press": [to("cab.doors.release_left")]}, {**flick("switch_doors_right", "Release the doors on the right"), "press": [to("cab.doors.release_right")]},
+        {**flick("switch_doors_close", "Close the doors"), "press": [to("cab.doors.close")], "release": [to("cab.doors.close", "0")]},
+        flick("switch_pantograph", "Pantograph of the locomotive" + LATER), {**flick("switch_main", "Main switch of the locomotive: off or on"), "press": [to("cab.main_switch", "cab.main_switch ? 0 : 1")]}, flick("switch_bridge", "Bridge the emergency brake" + LATER),
         switch("switch_heating", "Power for the coaches", "train_power", [0, 1], bar),
         switch("switch_lamps", "Headlamps", "headlamps", [0, 1], bar), switch("switch_beam", "High beam", "high_beam", [0, 1], bar), switch("switch_tail", "Tail lamps", "tail_lamps", [0, 1], bar),
-        switch("switch_wipers", "Wipers", "wipers", [0, 1], bar), switch("switch_instruments", "Light of the instruments", "instrument_light", [0, 1], bar), switch("switch_light", "Light in the cab", "cab_light", [0, 1], bar),
+        {"part": "switch_wipers", "kind": "switch", "name": "Wipers", "variable": "cab.wiper", "positions": [0, 2], "turn": turn("x", (0, -14), (2, 14))}, switch("switch_instruments", "Light of the instruments", "instrument_light", [0, 1], bar), switch("switch_light", "Light in the cab", "cab_light", [0, 1], bar),
         switch("switch_pillar_light", "Reading light", "reading_light", [0, 1], knob), switch("switch_pillar_heat", "Heating of the windscreen", "screen_heating", [0, 1], knob),
         press("button_pillar_test", "Test the lamps" + LATER), press("button_buzzer", "Call the crew" + LATER),
         {"part": "pedal_sifa", "kind": "button", "name": "Vigilance device" + LATER, "turn": turn("x", (0, 0), (1, 6))},
