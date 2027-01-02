@@ -108,19 +108,25 @@
     {
       "part": "switch_pzb_order",
       "kind": "button",
-      "name": "Train protection: order (not simulated yet)",
+      "name": "Train protection: order (Befehl)",
+      "press": [{"set": "cab.pzb.override"}],
+      "release": [{"set": "cab.pzb.override", "to": "0"}],
       "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
     },
     {
       "part": "switch_pzb_free",
       "kind": "button",
-      "name": "Train protection: free (not simulated yet)",
+      "name": "Train protection: free (Frei)",
+      "press": [{"set": "cab.pzb.release"}],
+      "release": [{"set": "cab.pzb.release", "to": "0"}],
       "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
     },
     {
       "part": "switch_pzb_watchful",
       "kind": "button",
-      "name": "Train protection: acknowledge (not simulated yet)",
+      "name": "Train protection: acknowledge (Wachsam)",
+      "press": [{"set": "cab.pzb.acknowledge"}],
+      "release": [{"set": "cab.pzb.acknowledge", "to": "0"}],
       "turn": {"axis": "x", "points": [[0, 0], [1, 18]]}
     },
     {
@@ -245,7 +251,7 @@
       "press": [],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
     },
-    {"part": "pedal_sifa", "kind": "button", "name": "Vigilance device (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 6]]}},
+    {"part": "pedal_sifa", "kind": "button", "name": "Vigilance device (Sifa)", "press": [{"set": "cab.sifa.pedal"}], "release": [{"set": "cab.sifa.pedal", "to": "0"}], "turn": {"axis": "x", "points": [[0, 0], [1, 6]]}},
     {
       "part": "switch_cabinet_1",
       "kind": "switch",

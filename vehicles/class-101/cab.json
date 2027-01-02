@@ -169,20 +169,25 @@
     {
       "part": "button_pzb_order",
       "kind": "button",
-      "name": "Train protection: order (Befehl) (not simulated yet)",
-      "press": [],
+      "name": "Train protection: order (Befehl)",
+      "press": [{"set": "cab.pzb.override"}],
+      "release": [{"set": "cab.pzb.override", "to": "0"}],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.003]]}
     },
     {
       "part": "switch_pzb_free",
       "kind": "button",
-      "name": "Train protection: free (Frei) (not simulated yet)",
+      "name": "Train protection: free (Frei)",
+      "press": [{"set": "cab.pzb.release"}],
+      "release": [{"set": "cab.pzb.release", "to": "0"}],
       "turn": {"axis": "x", "points": [[0, 0], [1, -17]]}
     },
     {
       "part": "switch_pzb_watchful",
       "kind": "button",
-      "name": "Train protection: acknowledge (Wachsam) (not simulated yet)",
+      "name": "Train protection: acknowledge (Wachsam)",
+      "press": [{"set": "cab.pzb.acknowledge"}],
+      "release": [{"set": "cab.pzb.acknowledge", "to": "0"}],
       "turn": {"axis": "x", "points": [[0, 0], [1, -17]]}
     },
     {
@@ -292,7 +297,9 @@
     {
       "part": "pedal_sifa",
       "kind": "button",
-      "name": "Vigilance device (Sifa) (not simulated yet)",
+      "name": "Vigilance device (Sifa)",
+      "press": [{"set": "cab.sifa.pedal"}],
+      "release": [{"set": "cab.sifa.pedal", "to": "0"}],
       "turn": {"axis": "x", "points": [[0, 0], [1, -3]]}
     },
     {"part": "pedal_horn", "kind": "button", "name": "Horn (not simulated yet)", "press": [], "slide": {"axis": "z", "points": [[0, 0], [1, -0.008]]}},
@@ -387,14 +394,17 @@
     {
       "part": "switch_watchful_right",
       "kind": "button",
-      "name": "Train protection: acknowledge (Wachsam) (not simulated yet)",
+      "name": "Train protection: acknowledge (Wachsam)",
+      "press": [{"set": "cab.pzb.acknowledge"}],
+      "release": [{"set": "cab.pzb.acknowledge", "to": "0"}],
       "turn": {"axis": "x", "points": [[0, 0], [1, -17]]}
     },
     {
       "part": "button_free_right",
       "kind": "button",
-      "name": "Train protection: free (Frei) (not simulated yet)",
-      "press": [],
+      "name": "Train protection: free (Frei)",
+      "press": [{"set": "cab.pzb.release"}],
+      "release": [{"set": "cab.pzb.release", "to": "0"}],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.003]]}
     },
     {
@@ -415,14 +425,17 @@
     {
       "part": "switch_watchful_left",
       "kind": "button",
-      "name": "Train protection: acknowledge (Wachsam) (not simulated yet)",
+      "name": "Train protection: acknowledge (Wachsam)",
+      "press": [{"set": "cab.pzb.acknowledge"}],
+      "release": [{"set": "cab.pzb.acknowledge", "to": "0"}],
       "turn": {"axis": "x", "points": [[0, 0], [1, -17]]}
     },
     {
       "part": "button_free_left",
       "kind": "button",
-      "name": "Train protection: free (Frei) (not simulated yet)",
-      "press": [],
+      "name": "Train protection: free (Frei)",
+      "press": [{"set": "cab.pzb.release"}],
+      "release": [{"set": "cab.pzb.release", "to": "0"}],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.003]]}
     },
     {
@@ -562,25 +575,25 @@
     {"part": "lamp_braking", "on": "cab.own.lamp_test", "colour": "#ffb070"},
     {"part": "lamp_train_power", "on": "cab.own.lamp_test", "colour": "#fff2d0"},
     {"part": "lamp_doors", "on": "cab.own.lamp_test", "colour": "#ffd040"},
-    {"part": "lamp_sifa", "on": "cab.own.lamp_test", "colour": "#fff2d0"},
+    {"part": "lamp_sifa", "on": "cab.sifa.lamp or cab.own.lamp_test", "colour": "#fff2d0"},
     {"part": "lamp_ebrake", "on": "cab.own.lamp_test or loco.dynamic_brake_force > 500", "colour": "#ffe8b0"},
     {"part": "lamp_main", "on": "cab.own.lamp_test", "colour": "#ffe8b0"},
     {"part": "lamp_alarm", "on": "cab.own.lamp_test", "colour": "#ff4040"},
-    {"part": "lamp_55", "on": "cab.own.lamp_test", "colour": "#70b8ff"},
-    {"part": "lamp_70", "on": "cab.own.lamp_test", "colour": "#70b8ff"},
-    {"part": "lamp_85", "on": "cab.own.lamp_test", "colour": "#70b8ff"},
+    {"part": "lamp_55", "on": "cab.pzb.lamp_55 or cab.own.lamp_test", "colour": "#70b8ff"},
+    {"part": "lamp_70", "on": "cab.pzb.lamp_70 or cab.own.lamp_test", "colour": "#70b8ff"},
+    {"part": "lamp_85", "on": "cab.pzb.lamp_85 or cab.own.lamp_test", "colour": "#70b8ff"},
     {"part": "lamp_h", "on": "cab.own.lamp_test", "colour": "#ff4040"},
     {"part": "lamp_e40", "on": "cab.own.lamp_test", "colour": "#fff2d0"},
     {"part": "lamp_ende", "on": "cab.own.lamp_test", "colour": "#ffd040"},
     {"part": "lamp_b", "on": "cab.own.lamp_test", "colour": "#70b8ff"},
     {"part": "lamp_ue", "on": "cab.own.lamp_test", "colour": "#70b8ff"},
-    {"part": "lamp_befehl", "on": "cab.own.lamp_test", "colour": "#fff2d0"},
-    {"part": "lamp_500hz", "on": "cab.own.lamp_test", "colour": "#ff4040"},
-    {"part": "lamp_1000hz", "on": "cab.own.lamp_test", "colour": "#ffd040"},
-    {"part": "lamp_g", "on": "cab.own.lamp_test", "colour": "#ff4040"},
+    {"part": "lamp_befehl", "on": "cab.pzb.lamp_40 or cab.own.lamp_test", "colour": "#fff2d0"},
+    {"part": "lamp_500hz", "on": "cab.pzb.lamp_500 and not cab.pzb.brakes or cab.own.lamp_test", "colour": "#ff4040"},
+    {"part": "lamp_1000hz", "on": "cab.pzb.lamp_1000 or cab.own.lamp_test", "colour": "#ffd040"},
+    {"part": "lamp_g", "on": "cab.pzb.too_fast or cab.own.lamp_test", "colour": "#ff4040"},
     {"part": "lamp_el", "on": "cab.own.lamp_test", "colour": "#d0e8ff"},
     {"part": "lamp_v40", "on": "cab.own.lamp_test", "colour": "#fff2d0"},
-    {"part": "lamp_s", "on": "cab.own.lamp_test", "colour": "#ff4040"},
+    {"part": "lamp_s", "on": "cab.pzb.brakes or cab.own.lamp_test", "colour": "#ff4040"},
     {"part": "lamp_fault", "on": "cab.own.lamp_test", "colour": "#fff2d0"},
     {"part": "lamp_parking", "on": "cab.parking_brake or cab.own.lamp_test", "colour": "#ffc020"}
   ],
