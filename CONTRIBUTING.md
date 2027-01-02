@@ -8,6 +8,7 @@ The [modelling guide](docs/modelling-guide.md) tells how the first model was mad
 - **Only what you may share.** Made by you, or under one of the licences CC0, CC BY or CC BY-SA 4.0. Nothing from other games.
 - **No real brands or logos**, also not those of railways. Invent something: here, trains run for WB or Flexi-Train.
 - **Models of other people** need a free licence that says so on the page they are from. Put that page into `source` in `vehicle.json`.
+- **Sounds are real recordings**, nothing synthetic, and nothing without a free licence on the page where its author published it. Every file has its author, page and licence in `sounds.json`.
 - **Numbers need a source** in a comment in `physics.json`. Say so where a value is an estimate.
 - Everything is in English.
 
@@ -18,6 +19,7 @@ The [modelling guide](docs/modelling-guide.md) tells how the first model was mad
 | Model | 40 MB, 150 000 triangles |
 | Texture | 4096 x 4096 pixels |
 | One livery | 60 MB |
+| All sounds of a vehicle | 20 MB |
 
 ## Checking a vehicle yourself
 

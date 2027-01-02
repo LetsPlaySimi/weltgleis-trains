@@ -91,7 +91,7 @@ tidy() {
   return $failed
 }
 
-files_in() { jq -r '.vehicles[] | .file, (.liveries[] | .file, .picture // empty)' "$1" | sort -u; }
+files_in() { jq -r '.vehicles[] | .file, (.sounds // empty | .file), (.liveries[] | .file, .picture // empty)' "$1" | sort -u; }
 
 # ----
 
