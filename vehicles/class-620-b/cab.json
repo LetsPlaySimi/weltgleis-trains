@@ -107,19 +107,25 @@
     {
       "part": "switch_pzb_order",
       "kind": "button",
-      "name": "Train protection: order (not simulated yet)",
+      "name": "Train protection: order (Befehl)",
+      "press": [{"set": "cab.pzb.override"}],
+      "release": [{"set": "cab.pzb.override", "to": "0"}],
       "turn": {"axis": "x", "points": [[0, 0], [1, 20]]}
     },
     {
       "part": "switch_pzb_free",
       "kind": "button",
-      "name": "Train protection: free (not simulated yet)",
+      "name": "Train protection: free (Frei)",
+      "press": [{"set": "cab.pzb.release"}],
+      "release": [{"set": "cab.pzb.release", "to": "0"}],
       "turn": {"axis": "x", "points": [[0, 0], [1, 20]]}
     },
     {
       "part": "switch_pzb_watchful",
       "kind": "button",
-      "name": "Train protection: acknowledge (not simulated yet)",
+      "name": "Train protection: acknowledge (Wachsam)",
+      "press": [{"set": "cab.pzb.acknowledge"}],
+      "release": [{"set": "cab.pzb.acknowledge", "to": "0"}],
       "turn": {"axis": "x", "points": [[0, 0], [1, 20]]}
     },
     {"part": "switch_microphone", "kind": "button", "name": "Microphone (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 20]]}},
@@ -318,7 +324,7 @@
       "press": [],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
     },
-    {"part": "pedal_sifa", "kind": "button", "name": "Vigilance device (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 5]]}},
+    {"part": "pedal_sifa", "kind": "button", "name": "Vigilance device (Sifa)", "press": [{"set": "cab.sifa.pedal"}], "release": [{"set": "cab.sifa.pedal", "to": "0"}], "turn": {"axis": "x", "points": [[0, 0], [1, 5]]}},
     {
       "part": "switch_sifa",
       "kind": "switch",
@@ -392,7 +398,7 @@
     {"part": "needle_reservoir", "value": "train.main_reservoir_pressure", "turn": {"axis": "y", "points": [[0, 0], [12, 258]]}}
   ],
   "lamps": [
-    {"part": "lamp_sifa", "on": "cab.own.lamp_test", "colour": "#f4f4ec"},
+    {"part": "lamp_sifa", "on": "cab.sifa.lamp or cab.own.lamp_test", "colour": "#f4f4ec"},
     {"part": "lamp_beam", "on": "cab.own.lamp_test", "colour": "#3aa0ff"},
     {"part": "lamp_sand", "on": "cab.key == 2 and (cab.sander) or cab.own.lamp_test", "colour": "#ffb020"},
     {"part": "lamp_doors_left", "on": "cab.key == 2 and (cab.doors.release_left) or cab.own.lamp_test", "colour": "#f4f4ec"},
@@ -407,14 +413,14 @@
     {"part": "lamp_magnet", "on": "cab.own.lamp_test", "colour": "#ffb020"},
     {"part": "lamp_brake_test", "on": "cab.own.lamp_test", "colour": "#f4f4ec"},
     {"part": "lamp_parking", "on": "cab.key == 2 and (cab.parking_brake) or cab.own.lamp_test", "colour": "#ff3020"},
-    {"part": "lamp_pzb_55", "on": "cab.own.lamp_test", "colour": "#3aa0ff"},
-    {"part": "lamp_pzb_70", "on": "cab.own.lamp_test", "colour": "#3aa0ff"},
-    {"part": "lamp_pzb_85", "on": "cab.own.lamp_test", "colour": "#3aa0ff"},
+    {"part": "lamp_pzb_55", "on": "cab.pzb.lamp_55 or cab.own.lamp_test", "colour": "#3aa0ff"},
+    {"part": "lamp_pzb_70", "on": "cab.pzb.lamp_70 or cab.own.lamp_test", "colour": "#3aa0ff"},
+    {"part": "lamp_pzb_85", "on": "cab.pzb.lamp_85 or cab.own.lamp_test", "colour": "#3aa0ff"},
     {"part": "lamp_pzb_40", "on": "cab.own.lamp_test", "colour": "#3aa0ff"},
     {"part": "lamp_pzb_60", "on": "cab.own.lamp_test", "colour": "#3aa0ff"},
-    {"part": "lamp_pzb_befehl", "on": "cab.own.lamp_test", "colour": "#f4f4ec"},
-    {"part": "lamp_pzb_500hz", "on": "cab.own.lamp_test", "colour": "#ff3020"},
-    {"part": "lamp_pzb_1000hz", "on": "cab.own.lamp_test", "colour": "#ffb020"}
+    {"part": "lamp_pzb_befehl", "on": "cab.pzb.lamp_40 or cab.own.lamp_test", "colour": "#f4f4ec"},
+    {"part": "lamp_pzb_500hz", "on": "cab.pzb.lamp_500 or cab.own.lamp_test", "colour": "#ff3020"},
+    {"part": "lamp_pzb_1000hz", "on": "cab.pzb.lamp_1000 or cab.own.lamp_test", "colour": "#ffb020"}
   ],
   "screens": [
     {

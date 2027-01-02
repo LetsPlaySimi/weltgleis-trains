@@ -195,20 +195,25 @@
     {
       "part": "button_pzb_order",
       "kind": "button",
-      "name": "Train protection: order (not simulated yet)",
-      "press": [],
+      "name": "Train protection: order (Befehl)",
+      "press": [{"set": "cab.pzb.override"}],
+      "release": [{"set": "cab.pzb.override", "to": "0"}],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
     },
     {
       "part": "switch_pzb_free",
       "kind": "button",
-      "name": "Train protection: free (not simulated yet)",
+      "name": "Train protection: free (Frei)",
+      "press": [{"set": "cab.pzb.release"}],
+      "release": [{"set": "cab.pzb.release", "to": "0"}],
       "turn": {"axis": "x", "points": [[0, 0], [1, 20]]}
     },
     {
       "part": "switch_pzb_watchful",
       "kind": "button",
-      "name": "Train protection: acknowledge (not simulated yet)",
+      "name": "Train protection: acknowledge (Wachsam)",
+      "press": [{"set": "cab.pzb.acknowledge"}],
+      "release": [{"set": "cab.pzb.acknowledge", "to": "0"}],
       "turn": {"axis": "x", "points": [[0, 0], [1, 20]]}
     },
     {
@@ -342,21 +347,25 @@
     {
       "part": "switch_watchful_right",
       "kind": "button",
-      "name": "Train protection: acknowledge (not simulated yet)",
+      "name": "Train protection: acknowledge (Wachsam)",
+      "press": [{"set": "cab.pzb.acknowledge"}],
+      "release": [{"set": "cab.pzb.acknowledge", "to": "0"}],
       "turn": {"axis": "x", "points": [[0, 0], [1, 20]]}
     },
     {
       "part": "button_order_right",
       "kind": "button",
-      "name": "Train protection: order (not simulated yet)",
-      "press": [],
+      "name": "Train protection: order (Befehl)",
+      "press": [{"set": "cab.pzb.override"}],
+      "release": [{"set": "cab.pzb.override", "to": "0"}],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
     },
     {
       "part": "button_free_right",
       "kind": "button",
-      "name": "Train protection: free (not simulated yet)",
-      "press": [],
+      "name": "Train protection: free (Frei)",
+      "press": [{"set": "cab.pzb.release"}],
+      "release": [{"set": "cab.pzb.release", "to": "0"}],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
     },
     {
@@ -377,21 +386,25 @@
     {
       "part": "switch_watchful_left",
       "kind": "button",
-      "name": "Train protection: acknowledge (not simulated yet)",
+      "name": "Train protection: acknowledge (Wachsam)",
+      "press": [{"set": "cab.pzb.acknowledge"}],
+      "release": [{"set": "cab.pzb.acknowledge", "to": "0"}],
       "turn": {"axis": "x", "points": [[0, 0], [1, 20]]}
     },
     {
       "part": "button_order_left",
       "kind": "button",
-      "name": "Train protection: order (not simulated yet)",
-      "press": [],
+      "name": "Train protection: order (Befehl)",
+      "press": [{"set": "cab.pzb.override"}],
+      "release": [{"set": "cab.pzb.override", "to": "0"}],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
     },
     {
       "part": "button_free_left",
       "kind": "button",
-      "name": "Train protection: free (not simulated yet)",
-      "press": [],
+      "name": "Train protection: free (Frei)",
+      "press": [{"set": "cab.pzb.release"}],
+      "release": [{"set": "cab.pzb.release", "to": "0"}],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.0035]]}
     },
     {
@@ -409,7 +422,7 @@
       "press": [{"set": "cab.brake_lever", "to": "2"}],
       "slide": {"axis": "z", "points": [[0, 0], [1, -0.006]]}
     },
-    {"part": "pedal_sifa", "kind": "button", "name": "Vigilance device (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 5]]}},
+    {"part": "pedal_sifa", "kind": "button", "name": "Vigilance device (Sifa)", "press": [{"set": "cab.sifa.pedal"}], "release": [{"set": "cab.sifa.pedal", "to": "0"}], "turn": {"axis": "x", "points": [[0, 0], [1, 5]]}},
     {"part": "pedal_right", "kind": "button", "name": "Foot switch (not simulated yet)", "turn": {"axis": "x", "points": [[0, 0], [1, 4]]}},
     {
       "part": "switch_lzb",
