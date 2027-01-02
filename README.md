@@ -24,6 +24,7 @@ The game shows a vehicle without a `model.glb` as a coloured box.
 
 The format, and how to make a model in Blender, is described [in the main repository](https://github.com/LetsPlaySimi/weltgleis/blob/main/docs/train-format.md). [Sounds](https://github.com/LetsPlaySimi/weltgleis/blob/main/docs/sound.md) have a page of their own.
 How the class 193 was made, from the first photo to the published vehicle, with all that was learned on the way, is in the [modelling guide](docs/modelling-guide.md).
+How a vehicle gets its sound, and what was learned about recordings, is in the [sound guide](docs/sound-guide.md).
 
 After every change on `main`, a GitHub Action puts vehicles and liveries into archives and uploads them with an index to the release [`trains`](https://github.com/LetsPlaySimi/weltgleis-trains/releases/tag/trains). Do not edit the release by hand: the next change replaces it.
 
